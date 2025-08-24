@@ -2,6 +2,7 @@
 
 import { useState, useEffect, FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link'; // <-- 1. IMPORTAR LINK
 
 interface Denuncia {
   id: string;
@@ -128,8 +129,12 @@ export default function DashboardPage() {
             </thead>
             <tbody>
               {denuncias.map((d) => (
-                <tr key={d.id}>
-                  <td>{d.codigo_denuncia}</td>
+                <tr key={d.id} style={styles.tableRow}>
+                  <td>
+                    <Link href={`/dashboard/denuncia/${d.id}`} style={styles.link}>
+                      {d.codigo_denuncia}
+                    </Link>
+                  </td>
                   <td>{d.estado}</td>
                   <td>{d.falta}</td>
                   <td>{new Date(d.fecha_creacion).toLocaleDateString()}</td>
@@ -153,4 +158,6 @@ const styles = {
     textarea: { display: 'block', width: '100%', padding: '0.8rem', marginBottom: '1rem', border: '1px solid #ccc', borderRadius: '4px', minHeight: '100px' },
     button: { padding: '0.8rem 1.5rem', border: 'none', backgroundColor: '#007bff', color: 'white', borderRadius: '5px', cursor: 'pointer' },
     table: { width: '100%', borderCollapse: 'collapse', marginTop: '1rem' },
+    tableRow: { cursor: 'pointer' },
+    link: { textDecoration: 'none', color: '#007bff', fontWeight: 'bold' },
 };

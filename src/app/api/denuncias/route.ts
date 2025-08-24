@@ -16,8 +16,7 @@ const verifyToken = (token: string) => {
 
 export async function POST(request: Request) {
   try {
-
-    const authHeader = headers().get('Authorization');
+    const authHeader = request.headers.get('Authorization');
     if (!authHeader || !authHeader.startsWith('Bearer ')) {
       return NextResponse.json({ error: 'No autorizado: Token no proporcionado' }, { status: 401 });
     }
@@ -69,9 +68,7 @@ export async function GET() {
       return NextResponse.json({ error: 'Token inválido' }, { status: 401 });
     }
 
-    // 2. Obtener las denuncias
     const denuncias = await prisma.denuncia.findMany({
-      // Ordenamos para ver las más recientes primero
       orderBy: {
         fecha_creacion: 'desc',
       },
