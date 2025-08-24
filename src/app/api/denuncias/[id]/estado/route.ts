@@ -1,7 +1,8 @@
+// app/api/denuncias/[id]/estado/route.ts
+
 import { NextResponse } from 'next/server';
-import { PrismaClient } from '@prisma/client';
+import { PrismaClient, EstadoDenuncia } from '@prisma/client';
 import jwt from 'jsonwebtoken';
-import { headers } from 'next/headers';
 
 const prisma = new PrismaClient();
 
@@ -15,16 +16,18 @@ const verifyToken = (token: string) => {
 
 export async function PATCH(
   request: Request,
-  { params }: { params: { id: string } }
+  context: { params: { id: string } }
 ) {
   try {
-    const token = headers().get('Authorization')?.split(' ')[1];
+    const denunciaId = context.params.id;
+    const authHeader = request.headers.get('Authorization');
+    const token = authHeader?.split(' ')[1];
     const decoded: any = token ? verifyToken(token) : null;
+    
     if (!decoded) {
       return NextResponse.json({ error: 'No autorizado' }, { status: 401 });
     }
-    
-    const denunciaId = params.id;
+
     const { estado } = await request.json();
 
     if (!Object.values(EstadoDenuncia).includes(estado)) {
@@ -37,7 +40,9 @@ export async function PATCH(
     });
 
     return NextResponse.json(updatedDenuncia);
+    
   } catch (error) {
+    console.error("Error al actualizar estado:", error);
     return NextResponse.json({ error: 'Error interno del servidor' }, { status: 500 });
   }
 }
