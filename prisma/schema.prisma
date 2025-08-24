@@ -29,7 +29,34 @@ model User {
   activo        Boolean  @default(true)
   fecha_creacion DateTime @default(now())
 
-  // Relación con Role
   rol     Role     @relation(fields: [rol_id], references: [id])
   rol_id  Int
+  denuncias     Denuncia[]
+}
+
+enum TipoFalta {
+  leve
+  grave
+  gravisima
+}
+
+enum EstadoDenuncia {
+  observacion
+  admitida
+  rechazada
+}
+
+model Denuncia {
+  id                String   @id @default(uuid())
+  codigo_denuncia   String   @unique
+  denunciantes      Json
+  denunciados       Json
+  relato_hechos     String   @db.Text
+  falta             TipoFalta
+  estado            EstadoDenuncia @default(observacion)
+  fecha_creacion    DateTime @default(now())
+  fecha_actualizacion DateTime? @updatedAt
+
+  fiscalizador    User     @relation(fields: [fiscalizador_asignado_id], references: [id])
+  fiscalizador_asignado_id String
 }

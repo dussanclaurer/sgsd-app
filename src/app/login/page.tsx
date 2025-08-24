@@ -1,25 +1,19 @@
-// app/login/page.tsx
-
-"use client"; // Directiva necesaria para usar hooks de React (useState, etc.)
+"use client"; 
 
 import { useState, FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 
 export default function LoginPage() {
-  // Estados para guardar lo que el usuario escribe en los campos del formulario
   const [nombre_usuario, setNombreUsuario] = useState('');
   const [password, setPassword] = useState('');
-  const [error, setError] = useState<string | null>(null); // Estado para manejar mensajes de error
+  const [error, setError] = useState<string | null>(null); 
+  const router = useRouter(); 
 
-  const router = useRouter(); // Hook para redirigir al usuario
-
-  // --- Función que se ejecuta al enviar el formulario ---
   const handleSubmit = async (event: FormEvent) => {
-    event.preventDefault(); // Evita que la página se recargue al enviar
-    setError(null); // Limpia errores anteriores
+    event.preventDefault(); 
+    setError(null); 
 
     try {
-      // Hacemos la llamada a nuestra API de login
       const response = await fetch('/api/auth/login', {
         method: 'POST',
         headers: {
@@ -29,29 +23,18 @@ export default function LoginPage() {
       });
 
       const data = await response.json();
-
-      // Si la respuesta no es exitosa (ej: status 401), mostramos el error
       if (!response.ok) {
         throw new Error(data.error || 'Algo salió mal');
       }
 
-      // --- ÉXITO ---
-      // Si el login es correcto, la API nos devuelve un token
-      console.log('¡Login exitoso! Token:', data.token);
-      alert('¡Inicio de sesión exitoso!');
-
-      // En una aplicación real, guardaríamos el token (ej: en cookies)
-      // y redirigiríamos al usuario al panel principal.
-      // router.push('/dashboard'); 
-
+      localStorage.setItem('authToken', data.token);
+      router.push('/dashboard');
+      
     } catch (err: any) {
-      // Si ocurre un error, lo mostramos al usuario
-      console.error(err);
       setError(err.message);
     }
   };
 
-  // --- Estructura visual del componente (JSX) ---
   return (
     <div style={styles.container}>
       <form onSubmit={handleSubmit} style={styles.form}>
@@ -92,7 +75,6 @@ export default function LoginPage() {
   );
 }
 
-// Estilos básicos para que no se vea tan simple
 const styles = {
   container: { display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh', backgroundColor: '#f0f2f5' },
   form: { padding: '40px', backgroundColor: 'white', borderRadius: '8px', boxShadow: '0 4px 8px rgba(0,0,0,0.1)', width: '350px' },
