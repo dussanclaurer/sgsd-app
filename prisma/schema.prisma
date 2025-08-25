@@ -29,6 +29,7 @@ model User {
   activo        Boolean  @default(true)
   fecha_creacion DateTime @default(now())
 
+  evidenciasSubidas Evidencia[]
   rol     Role     @relation(fields: [rol_id], references: [id])
   rol_id  Int
   denuncias     Denuncia[]
@@ -46,6 +47,7 @@ enum EstadoDenuncia {
   rechazada
 }
 
+// Modelo para las Denuncias
 model Denuncia {
   id                String   @id @default(uuid())
   codigo_denuncia   String   @unique
@@ -57,6 +59,23 @@ model Denuncia {
   fecha_creacion    DateTime @default(now())
   fecha_actualizacion DateTime? @updatedAt
 
+  evidencias   Evidencia[]
   fiscalizador    User     @relation(fields: [fiscalizador_asignado_id], references: [id])
   fiscalizador_asignado_id String
+}
+
+// Modelo para las Evidencias
+model Evidencia {
+  id              String   @id @default(uuid())
+  url_archivo     String   
+  nombre_archivo  String?
+  tipo_archivo    String?
+  descripcion     String?  @db.Text
+  fecha_subida    DateTime @default(now())
+
+  denuncia    Denuncia @relation(fields: [denuncia_id], references: [id], onDelete: Cascade)
+  denuncia_id String
+
+  subido_por    User     @relation(fields: [subido_por_id], references: [id])
+  subido_por_id String
 }

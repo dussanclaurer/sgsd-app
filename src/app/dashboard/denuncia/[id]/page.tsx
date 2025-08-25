@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, FormEvent } from 'react'; // CORRECCIÓN: Se añadió FormEvent
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 
@@ -15,6 +15,14 @@ interface DenunciaDetalle {
   fecha_creacion: string;
 }
 
+interface Evidencia {
+  id: string;
+  url_archivo: string;
+  nombre_archivo: string;
+  descripcion: string;
+  fecha_subida: string;
+}
+
 export default function DenunciaDetailPage() {
   const [denuncia, setDenuncia] = useState<DenunciaDetalle | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -23,6 +31,9 @@ export default function DenunciaDetailPage() {
   const params = useParams(); 
   const router = useRouter();
   const id = params.id as string;
+  const [evidencias, setEvidencias] = useState<Evidencia[]>([]);
+  const [file, setFile] = useState<File | null>(null);
+  const [description, setDescription] = useState('');
 
   useEffect(() => {
     if (!id) return;
@@ -38,12 +49,18 @@ export default function DenunciaDetailPage() {
           headers: { 'Authorization': `Bearer ${token}` },
         });
 
-        if (!response.ok) {
-          throw new Error('La denuncia no existe o no tienes permiso para verla.');
-        }
+        if (!response.ok) throw new Error('No se pudo cargar la denuncia.');
+        const denunciaData = await response.json();
+        setDenuncia(denunciaData);
 
-        const data = await response.json();
-        setDenuncia(data);
+        if (denunciaData.estado === 'admitida') {
+          const evidenciasRes = await fetch(`/api/denuncias/${id}/evidencias`, {
+            headers: { 'Authorization': `Bearer ${token}` },
+          });
+          if (!evidenciasRes.ok) throw new Error('No se pudieron cargar las evidencias.');
+          const evidenciasData = await evidenciasRes.json();
+          setEvidencias(evidenciasData);
+        }
       } catch (err: any) {
         setError(err.message);
       } finally {
@@ -79,6 +96,43 @@ export default function DenunciaDetailPage() {
     }
   };
 
+  const handleEvidenceSubmit = async (event: FormEvent) => {
+    event.preventDefault();
+    if (!file) {
+      alert('Por favor, selecciona un archivo.');
+      return;
+    }
+
+    const token = localStorage.getItem('authToken');
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('description', description);
+
+    try {
+      const response = await fetch(`/api/denuncias/${id}/evidencias`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+        },
+        body: formData,
+      });
+
+      if (!response.ok) {
+        const errData = await response.json();
+        throw new Error(errData.error || 'Error al subir el archivo.');
+      }
+
+      const newEvidence = await response.json();
+      setEvidencias([newEvidence, ...evidencias]);
+      setFile(null); 
+      setDescription(''); 
+      alert('Evidencia subida correctamente.');
+
+    } catch (err: any) {
+      alert(err.message);
+    }
+  };
+
 
   if (isLoading) return <p style={styles.message}>Cargando detalles...</p>;
   if (error) return <p style={styles.message}>{error}</p>;
@@ -92,7 +146,6 @@ export default function DenunciaDetailPage() {
       </header>
 
       <main style={styles.main}>
-        {/* Sección de acciones */}
         {denuncia.estado === 'observacion' && (
           <div style={{ ...styles.card, ...styles.actionsCard }}>
             <h2>Acciones</h2>
@@ -104,7 +157,6 @@ export default function DenunciaDetailPage() {
           </div>
         )}
         
-        {/* Sección de información */}
         <div style={styles.card}>
           <h2>Información del Caso</h2>
           <p><strong>Estado Actual:</strong> <span style={styles.statusBadge}>{denuncia.estado.replace('_', ' ')}</span></p>
@@ -119,6 +171,42 @@ export default function DenunciaDetailPage() {
           <h3>Relato de los Hechos</h3>
           <p>{denuncia.relato_hechos}</p>
         </div>
+
+        {denuncia.estado === 'admitida' && (
+          <>
+            <div style={{...styles.card, ...styles.actionsCard}}>
+              <h2>Cargar Evidencia</h2>
+              <form onSubmit={handleEvidenceSubmit}>
+                <div style={styles.inputGroup}>
+                  <label htmlFor="file-upload">Seleccionar archivo</label>
+                  <input id="file-upload" type="file" onChange={(e) => setFile(e.target.files ? e.target.files[0] : null)} required style={styles.input}/>
+                </div>
+                <div style={styles.inputGroup}>
+                  <label htmlFor="description">Descripción</label>
+                  <textarea id="description" value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Breve descripción de la evidencia" style={styles.textarea}></textarea>
+                </div>
+                <button type="submit" style={styles.button}>Subir Evidencia</button>
+              </form>
+            </div>
+
+            <div style={styles.card}>
+              <h2>Evidencias del Caso</h2>
+              {evidencias.length > 0 ? (
+                <ul style={styles.evidenceList}>
+                  {evidencias.map((ev) => (
+                    <li key={ev.id} style={styles.evidenceItem}>
+                      <a href={ev.url_archivo} target="_blank" rel="noopener noreferrer" style={styles.link}>{ev.nombre_archivo}</a>
+                      <p>{ev.descripcion}</p>
+                      <small>Subido el: {new Date(ev.fecha_subida).toLocaleString()}</small>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p>Aún no se han cargado evidencias para este caso.</p>
+              )}
+            </div>
+          </>
+        )}
       </main>
     </div>
   );
@@ -137,5 +225,11 @@ const styles = {
     statusBadge: { padding: '0.3rem 0.6rem', borderRadius: '12px', color: 'white', backgroundColor: '#6c757d', textTransform: 'capitalize' },
     hr: { border: 'none', borderTop: '1px solid #eee', margin: '1.5rem 0' },
     pre: { backgroundColor: '#f8f9fa', padding: '1rem', borderRadius: '4px', whiteSpace: 'pre-wrap' },
-    message: { textAlign: 'center', fontSize: '1.2rem', padding: '4rem' }
+    message: { textAlign: 'center', fontSize: '1.2rem', padding: '4rem' },
+    inputGroup: { marginBottom: '1rem' },
+    input: { width: '100%', padding: '0.5rem', marginTop: '0.5rem' },
+    textarea: { width: '100%', padding: '0.5rem', minHeight: '80px', marginTop: '0.5rem' },
+    evidenceList: { listStyle: 'none', padding: 0 },
+    evidenceItem: { borderBottom: '1px solid #eee', padding: '1rem 0' },
+    link: { color: '#007bff', textDecoration: 'none' }
 };
