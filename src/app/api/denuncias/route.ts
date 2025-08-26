@@ -1,3 +1,5 @@
+// app/api/denuncias/route.ts
+
 import { NextResponse } from 'next/server';
 import { PrismaClient } from '@prisma/client';
 import jwt from 'jsonwebtoken';
@@ -57,7 +59,8 @@ export async function POST(request: Request) {
 
 export async function GET() {
   try {
-    const authHeader = headers().get('Authorization');
+    const authHeaders = await headers();
+    const authHeader = authHeaders.get('Authorization');
     if (!authHeader || !authHeader.startsWith('Bearer ')) {
       return NextResponse.json({ error: 'No autorizado' }, { status: 401 });
     }

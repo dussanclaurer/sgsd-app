@@ -157,7 +157,7 @@ const styles = {
     input: { display: 'block', width: '100%', padding: '0.8rem', marginBottom: '1rem', border: '1px solid #ccc', borderRadius: '4px' },
     textarea: { display: 'block', width: '100%', padding: '0.8rem', marginBottom: '1rem', border: '1px solid #ccc', borderRadius: '4px', minHeight: '100px' },
     button: { padding: '0.8rem 1.5rem', border: 'none', backgroundColor: '#007bff', color: 'white', borderRadius: '5px', cursor: 'pointer' },
-    table: { width: '100%', borderCollapse: 'collapse', marginTop: '1rem' },
+    table: { width: '100%', borderCollapse: 'collapse' as 'collapse', marginTop: '1rem' },
     tableRow: { cursor: 'pointer' },
     link: { textDecoration: 'none', color: '#007bff', fontWeight: 'bold' },
 };

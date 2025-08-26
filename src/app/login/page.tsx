@@ -76,12 +76,12 @@ export default function LoginPage() {
 }
 
 const styles = {
-  container: { display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh', backgroundColor: '#f0f2f5' },
-  form: { padding: '40px', backgroundColor: 'white', borderRadius: '8px', boxShadow: '0 4px 8px rgba(0,0,0,0.1)', width: '350px' },
-  title: { textAlign: 'center', marginBottom: '24px', color: '#333' },
-  inputGroup: { marginBottom: '20px' },
-  label: { display: 'block', marginBottom: '8px', color: '#555' },
-  input: { width: '100%', padding: '10px', borderRadius: '4px', border: '1px solid #ccc' },
-  button: { width: '100%', padding: '12px', backgroundColor: '#007bff', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '16px' },
-  error: { color: 'red', textAlign: 'center', marginBottom: '16px' }
+  container: { display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh', backgroundColor: '#f0f2f5' } as React.CSSProperties,
+  form: { padding: '40px', backgroundColor: 'white', borderRadius: '8px', boxShadow: '0 4px 8px rgba(0,0,0,0.1)', width: '350px' } as React.CSSProperties,
+  title: { textAlign: 'center' as const, marginBottom: '24px', color: '#333' } as React.CSSProperties,
+  inputGroup: { marginBottom: '20px' } as React.CSSProperties,
+  label: { display: 'block', marginBottom: '8px', color: '#555' } as React.CSSProperties,
+  input: { width: '100%', padding: '10px', borderRadius: '4px', border: '1px solid #ccc' } as React.CSSProperties,
+  button: { width: '100%', padding: '12px', backgroundColor: '#007bff', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '16px' } as React.CSSProperties,
+  error: { color: 'red', textAlign: 'center' as const, marginBottom: '16px' } as React.CSSProperties
 };
