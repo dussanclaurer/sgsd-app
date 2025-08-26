@@ -33,6 +33,7 @@ model User {
   rol     Role     @relation(fields: [rol_id], references: [id])
   rol_id  Int
   denuncias     Denuncia[]
+  informesCreados  InformeFinal[]
 }
 
 enum TipoFalta {
@@ -62,6 +63,7 @@ model Denuncia {
   evidencias   Evidencia[]
   fiscalizador    User     @relation(fields: [fiscalizador_asignado_id], references: [id])
   fiscalizador_asignado_id String
+  informeFinal InformeFinal? // Una denuncia puede tener un informe (o ninguno)
 }
 
 // Modelo para las Evidencias
@@ -78,4 +80,18 @@ model Evidencia {
 
   subido_por    User     @relation(fields: [subido_por_id], references: [id])
   subido_por_id String
+}
+
+model InformeFinal {
+  id              String   @id @default(uuid())
+  contenido       String   @db.Text
+  fecha_creacion  DateTime @default(now())
+
+  // Relación con la Denuncia (una denuncia solo tiene un informe)
+  denuncia    Denuncia @relation(fields: [denuncia_id], references: [id])
+  denuncia_id String   @unique // La relación es única
+
+  // Relación con el Usuario que lo creó
+  creado_por    User     @relation(fields: [creado_por_id], references: [id])
+  creado_por_id String
 }

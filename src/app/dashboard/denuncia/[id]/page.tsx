@@ -23,21 +23,30 @@ interface Evidencia {
   fecha_subida: string;
 }
 
+interface InformeFinal {
+  id: string;
+  contenido: string;
+  fecha_creacion: string;
+}
+
 export default function DenunciaDetailPage() {
   const [denuncia, setDenuncia] = useState<DenunciaDetalle | null>(null);
+  const [evidencias, setEvidencias] = useState<Evidencia[]>([]);
+  const [informe, setInforme] = useState<InformeFinal | null>(null);
+  const [informeContenido, setInformeContenido] = useState('');
+
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   
-  const params = useParams(); 
   const router = useRouter();
+  const params = useParams(); 
   const id = params.id as string;
-  const [evidencias, setEvidencias] = useState<Evidencia[]>([]);
   const [file, setFile] = useState<File | null>(null);
   const [description, setDescription] = useState('');
 
   useEffect(() => {
     if (!id) return;
-    const fetchDenuncia = async () => {
+    const fetchData  = async () => {
       const token = localStorage.getItem('authToken');
       if (!token) {
         router.push('/login');
@@ -60,6 +69,14 @@ export default function DenunciaDetailPage() {
           if (!evidenciasRes.ok) throw new Error('No se pudieron cargar las evidencias.');
           const evidenciasData = await evidenciasRes.json();
           setEvidencias(evidenciasData);
+
+          const informeRes = await fetch(`/api/denuncias/${id}/informe`, {
+            headers: { 'Authorization': `Bearer ${token}` },
+          });
+          if (informeRes.status === 200) {
+            const informeData = await informeRes.json();
+            setInforme(informeData);
+          }
         }
       } catch (err: any) {
         setError(err.message);
@@ -68,7 +85,7 @@ export default function DenunciaDetailPage() {
       }
     };
 
-    fetchDenuncia();
+    fetchData ();
   }, [id, router]);
 
   const handleUpdateState = async (newState: 'admitida' | 'rechazada') => {
@@ -133,6 +150,33 @@ export default function DenunciaDetailPage() {
     }
   };
 
+  const handleReportSubmit = async (event: FormEvent) => {
+    event.preventDefault();
+    const token = localStorage.getItem('authToken');
+
+    try {
+      const response = await fetch(`/api/denuncias/${id}/informe`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`,
+        },
+        body: JSON.stringify({ contenido: informeContenido }),
+      });
+
+      if (!response.ok) {
+        const errData = await response.json();
+        throw new Error(errData.error || 'Error al guardar el informe.');
+      }
+
+      const nuevoInforme = await response.json();
+      setInforme(nuevoInforme); 
+      alert('Informe final guardado correctamente.');
+
+    } catch (err: any) {
+      alert(err.message);
+    }
+  };
 
   if (isLoading) return <p style={styles.message}>Cargando detalles...</p>;
   if (error) return <p style={styles.message}>{error}</p>;
@@ -206,6 +250,33 @@ export default function DenunciaDetailPage() {
               )}
             </div>
           </>
+        )}
+        {/* NUEVO: Sección de Informe Final (solo si está admitida) */}
+        {denuncia.estado === 'admitida' && (
+          <div style={styles.card}>
+            <h2>Informe Final</h2>
+            {informe ? (
+              // Si ya existe un informe, lo mostramos
+              <div>
+                <p><strong>Fecha de Creación:</strong> {new Date(informe.fecha_creacion).toLocaleString()}</p>
+                <hr style={styles.hr}/>
+                <div style={styles.pre}>{informe.contenido}</div>
+              </div>
+            ) : (
+              // Si no existe, mostramos el formulario para crearlo
+              <form onSubmit={handleReportSubmit}>
+                <p>Redacte las conclusiones finales de la investigación en este informe. Una vez guardado, no podrá ser modificado.</p>
+                <textarea
+                  value={informeContenido}
+                  onChange={(e) => setInformeContenido(e.target.value)}
+                  required
+                  placeholder="Escriba aquí el contenido del informe..."
+                  style={{...styles.textarea, minHeight: '200px'}}
+                />
+                <button type="submit" style={styles.button}>Guardar Informe Final</button>
+              </form>
+            )}
+          </div>
         )}
       </main>
     </div>
