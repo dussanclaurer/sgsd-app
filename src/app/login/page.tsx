@@ -5,14 +5,12 @@
 import { useState, FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 
-// NUEVO: Importamos los componentes de Shadcn/ui
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 export default function LoginPage() {
-  // --- La lógica del componente (estados y funciones) no cambia en absoluto ---
   const [nombre_usuario, setNombreUsuario] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -38,15 +36,12 @@ export default function LoginPage() {
     }
   };
 
-  // --- El JSX es lo que vamos a transformar por completo ---
   return (
     <main className="flex items-center justify-center min-h-screen bg-slate-100 dark:bg-slate-900 p-4">
       <Card className="w-full max-w-sm">
         <CardHeader>
           <CardTitle className="text-2xl">Iniciar Sesión</CardTitle>
-          <CardDescription>
-            Ingresa tu nombre de usuario y contraseña para acceder al sistema.
-          </CardDescription>
+          <CardDescription>Ingresa tu nombre de usuario y contraseña para continuar</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
@@ -55,7 +50,6 @@ export default function LoginPage() {
               <Input
                 id="username"
                 type="text"
-                placeholder="ej: admin"
                 value={nombre_usuario}
                 onChange={(e) => setNombreUsuario(e.target.value)}
                 required

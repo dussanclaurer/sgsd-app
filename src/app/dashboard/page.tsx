@@ -2,7 +2,16 @@
 
 import { useState, useEffect, FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
-import Link from 'next/link'; // <-- 1. IMPORTAR LINK
+import Link from 'next/link'; 
+
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Textarea } from '@/components/ui/textarea';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Badge } from '@/components/ui/badge'; 
+
 
 interface Denuncia {
   id: string;
@@ -85,79 +94,112 @@ export default function DashboardPage() {
     }
   };
 
-  if (isLoading) return <p>Cargando...</p>;
+  const getStatusVariant = (status: string) => {
+    switch (status) {
+      case 'admitida':
+        return 'default';
+      case 'rechazada':
+        return 'destructive';
+      case 'observacion':
+      default:
+        return 'secondary';
+    }
+  };
+
+  if (isLoading) return <div className="flex justify-center items-center h-screen"><p>Cargando...</p></div>;
 
   return (
-    <div style={styles.page}>
-      <header style={styles.header}>
-        <h1>Panel de Fiscalización</h1>
-        <button onClick={() => {
-            localStorage.removeItem('authToken');
-            router.push('/login');
-        }} style={styles.logoutButton}>Cerrar Sesión</button>
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
+      <header className="sticky top-0 z-10 border-b bg-background/95 backdrop-blur">
+        <div className="container flex h-16 items-center justify-between px-4 md:px-6">
+          <h1 className="text-xl font-bold">Panel de Fiscalización</h1>
+          <Button variant="outline" onClick={() => {
+              localStorage.removeItem('authToken');
+              router.push('/login');
+          }}>Cerrar Sesión</Button>
+        </div>
       </header>
 
-      <main style={styles.main}>
-        {/* Sección para crear nueva denuncia */}
-        <div style={styles.card}>
-          <h2>Registrar Nueva Denuncia</h2>
-          <form onSubmit={handleCreateDenuncia}>
-            <input name="denunciante" placeholder="Nombre del denunciante" required style={styles.input} />
-            <input name="denunciado" placeholder="Nombre del denunciado" required style={styles.input} />
-            <textarea name="relato" placeholder="Relato de los hechos" required style={styles.textarea}></textarea>
-            <select name="falta" required style={styles.input}>
-              <option value="leve">Leve</option>
-              <option value="grave">Grave</option>
-              <option value="gravisima">Gravísima</option>
-            </select>
-            <button type="submit" style={styles.button}>Crear Denuncia</button>
-          </form>
-        </div>
+      <main className="container grid gap-8 p-4 md:p-6">
+        {/* Formulario de Nueva Denuncia */}
+        <Card>
+          <CardHeader>
+            <CardTitle>Registrar Nueva Denuncia</CardTitle>
+            <CardDescription>Completa los siguientes campos para crear un nuevo caso.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={handleCreateDenuncia} className="grid md:grid-cols-2 gap-6">
+              <div className="space-y-2">
+                <label>Denunciante(s)</label>
+                <Input name="denunciante" placeholder="Nombre del denunciante" required />
+              </div>
+              <div className="space-y-2">
+                <label>Denunciado(s)</label>
+                <Input name="denunciado" placeholder="Nombre del denunciado" required />
+              </div>
+              <div className="space-y-2 md:col-span-2">
+                <label>Relato de los hechos</label>
+                <Textarea name="relato" placeholder="Describe detalladamente los hechos..." required />
+              </div>
+              <div className="space-y-2">
+                <label>Tipo de Falta</label>
+                <Select name="falta" required>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Selecciona la gravedad" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="leve">Leve</SelectItem>
+                    <SelectItem value="grave">Grave</SelectItem>
+                    <SelectItem value="gravisima">Gravísima</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="md:col-span-2 flex justify-end">
+                <Button type="submit">Crear Denuncia</Button>
+              </div>
+            </form>
+          </CardContent>
+        </Card>
 
-        {/* Sección para listar denuncias existentes */}
-        <div style={styles.card}>
-          <h2>Historial de Denuncias</h2>
-          {error && <p style={{ color: 'red' }}>{error}</p>}
-          <table style={styles.table}>
-            <thead>
-              <tr>
-                <th>Código</th>
-                <th>Estado</th>
-                <th>Tipo de Falta</th>
-                <th>Fecha de Creación</th>
-              </tr>
-            </thead>
-            <tbody>
-              {denuncias.map((d) => (
-                <tr key={d.id} style={styles.tableRow}>
-                  <td>
-                    <Link href={`/dashboard/denuncia/${d.id}`} style={styles.link}>
-                      {d.codigo_denuncia}
-                    </Link>
-                  </td>
-                  <td>{d.estado}</td>
-                  <td>{d.falta}</td>
-                  <td>{new Date(d.fecha_creacion).toLocaleDateString()}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        {/* Historial de Denuncias */}
+        <Card>
+          <CardHeader>
+            <CardTitle>Historial de Denuncias</CardTitle>
+            <CardDescription>Lista de todos los casos registrados.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            {error && <p className="text-sm font-medium text-red-500">{error}</p>}
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="w-[200px]">Código</TableHead>
+                  <TableHead>Estado</TableHead>
+                  <TableHead>Tipo de Falta</TableHead>
+                  <TableHead className="text-right">Fecha de Creación</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {denuncias.map((d) => (
+                  <TableRow key={d.id}>
+                    <TableCell className="font-medium">
+                      <Link href={`/dashboard/denuncia/${d.id}`} className="text-primary hover:underline">
+                        {d.codigo_denuncia}
+                      </Link>
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant={getStatusVariant(d.estado) as any}>
+                        {d.estado.replace('_', ' ')}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="capitalize">{d.falta}</TableCell>
+                    <TableCell className="text-right">{new Date(d.fecha_creacion).toLocaleDateString()}</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
       </main>
     </div>
   );
 }
-
-const styles = {
-    page: { fontFamily: 'sans-serif', backgroundColor: '#f0f2f5' },
-    header: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '1rem 2rem', backgroundColor: 'white', borderBottom: '1px solid #ddd' },
-    logoutButton: { padding: '0.5rem 1rem', border: 'none', backgroundColor: '#dc3545', color: 'white', borderRadius: '5px', cursor: 'pointer' },
-    main: { padding: '2rem' },
-    card: { backgroundColor: 'white', padding: '2rem', borderRadius: '8px', boxShadow: '0 2px 4px rgba(0,0,0,0.1)', marginBottom: '2rem' },
-    input: { display: 'block', width: '100%', padding: '0.8rem', marginBottom: '1rem', border: '1px solid #ccc', borderRadius: '4px' },
-    textarea: { display: 'block', width: '100%', padding: '0.8rem', marginBottom: '1rem', border: '1px solid #ccc', borderRadius: '4px', minHeight: '100px' },
-    button: { padding: '0.8rem 1.5rem', border: 'none', backgroundColor: '#007bff', color: 'white', borderRadius: '5px', cursor: 'pointer' },
-    table: { width: '100%', borderCollapse: 'collapse' as 'collapse', marginTop: '1rem' },
-    tableRow: { cursor: 'pointer' },
-    link: { textDecoration: 'none', color: '#007bff', fontWeight: 'bold' },
-};

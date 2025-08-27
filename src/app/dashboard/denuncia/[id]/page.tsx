@@ -4,6 +4,13 @@ import { useState, useEffect, FormEvent } from 'react'; // CORRECCIÓN: Se añad
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Separator } from '@/components/ui/separator';
+
 interface DenunciaDetalle {
   id: string;
   codigo_denuncia: string;
@@ -178,129 +185,136 @@ export default function DenunciaDetailPage() {
     }
   };
 
-  if (isLoading) return <p style={styles.message}>Cargando detalles...</p>;
-  if (error) return <p style={styles.message}>{error}</p>;
-  if (!denuncia) return <p style={styles.message}>Denuncia no encontrada.</p>;
+  const getStatusVariant = (status: string) => {
+    switch (status) {
+      case 'admitida':
+        return 'default';
+      case 'rechazada':
+        return 'destructive';
+      case 'observacion':
+      default:
+        return 'secondary';
+    }
+  };
+
+  if (isLoading) return <div className="flex justify-center items-center h-screen"><p>Cargando...</p></div>;
+  if (error) return <p className="text-destructive text-center py-10">{error}</p>;
+  if (!denuncia) return <p className="text-center py-10">Denuncia no encontrada.</p>;
 
   return (
-    <div style={styles.page}>
-      <header style={styles.header}>
-        <Link href="/dashboard" style={styles.backLink}>← Volver al Dashboard</Link>
-        <h1>Detalles de la Denuncia: {denuncia.codigo_denuncia}</h1>
-      </header>
+        <div className="min-h-screen bg-slate-50 dark:bg-slate-950 pb-10">
+            <header className="sticky top-0 z-10 border-b bg-background/95 backdrop-blur">
+                <div className="container flex h-16 items-center justify-between px-4 md:px-6">
+                    <Button variant="outline" asChild>
+                        <Link href="/dashboard">← Volver al Dashboard</Link>
+                    </Button>
+                    <h1 className="text-xl font-bold text-center">{denuncia.codigo_denuncia}</h1>
+                    <Badge variant={getStatusVariant(denuncia.estado) as any} className="text-sm">
+                        {denuncia.estado.replace('_', ' ')}
+                    </Badge>
+                </div>
+            </header>
 
-      <main style={styles.main}>
-        {denuncia.estado === 'observacion' && (
-          <div style={{ ...styles.card, ...styles.actionsCard }}>
-            <h2>Acciones</h2>
-            <p>La denuncia está en observación. Puede admitirla para continuar la investigación o rechazarla.</p>
-            <div>
-              <button onClick={() => handleUpdateState('admitida')} style={{...styles.button, ...styles.admitirButton}}>Admitir Denuncia</button>
-              <button onClick={() => handleUpdateState('rechazada')} style={{...styles.button, ...styles.rechazarButton}}>Rechazar Denuncia</button>
-            </div>
-          </div>
-        )}
-        
-        <div style={styles.card}>
-          <h2>Información del Caso</h2>
-          <p><strong>Estado Actual:</strong> <span style={styles.statusBadge}>{denuncia.estado.replace('_', ' ')}</span></p>
-          <p><strong>Tipo de Falta:</strong> {denuncia.falta}</p>
-          <p><strong>Fecha de Registro:</strong> {new Date(denuncia.fecha_creacion).toLocaleString()}</p>
-          <hr style={styles.hr}/>
-          <h3>Denunciante(s)</h3>
-          <pre style={styles.pre}>{JSON.stringify(denuncia.denunciantes, null, 2)}</pre>
-          <h3>Denunciado(s)</h3>
-          <pre style={styles.pre}>{JSON.stringify(denuncia.denunciados, null, 2)}</pre>
-          <hr style={styles.hr}/>
-          <h3>Relato de los Hechos</h3>
-          <p>{denuncia.relato_hechos}</p>
+            <main className="container grid md:grid-cols-3 gap-8 p-4 md:p-6">
+                {/* Columna Izquierda: Información Principal */}
+                <div className="md:col-span-2 space-y-8">
+                    {/* Tarjeta de Acciones */}
+                    {denuncia.estado === 'observacion' && (
+                        <Card>
+                            <CardHeader>
+                                <CardTitle>Acciones Pendientes</CardTitle>
+                                <CardDescription>La denuncia está en observación. Puede admitirla para continuar o rechazarla.</CardDescription>
+                            </CardHeader>
+                            <CardContent className="flex gap-4">
+                                <Button onClick={() => handleUpdateState('admitida')}>Admitir Denuncia</Button>
+                                <Button variant="destructive" onClick={() => handleUpdateState('rechazada')}>Rechazar Denuncia</Button>
+                            </CardContent>
+                        </Card>
+                    )}
+
+                    {/* Tarjeta de Información del Caso */}
+                    <Card>
+                        <CardHeader><CardTitle>Información del Caso</CardTitle></CardHeader>
+                        <CardContent className="space-y-4">
+                            <div>
+                                <h3 className="font-semibold">Relato de los Hechos</h3>
+                                <p className="text-muted-foreground">{denuncia.relato_hechos}</p>
+                            </div>
+                            <Separator />
+                            <div>
+                                <h3 className="font-semibold">Tipo de Falta</h3>
+                                <p className="capitalize text-muted-foreground">{denuncia.falta}</p>
+                            </div>
+                        </CardContent>
+                    </Card>
+
+                    {/* Tarjeta de Evidencias (si está admitida) */}
+                    {denuncia.estado === 'admitida' && (
+                        <Card>
+                            <CardHeader>
+                                <CardTitle>Evidencias del Caso</CardTitle>
+                                <CardDescription>Adjunta y revisa los documentos de prueba.</CardDescription>
+                            </CardHeader>
+                            <CardContent>
+                                <form onSubmit={handleEvidenceSubmit} className="flex flex-col gap-4 p-4 border rounded-lg mb-6">
+                                    <Input type="file" onChange={(e) => setFile(e.target.files ? e.target.files[0] : null)} required />
+                                    <Textarea value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Breve descripción de la evidencia" />
+                                    <Button type="submit" className="self-end">Subir Evidencia</Button>
+                                </form>
+                                <Separator />
+                                <ul className="mt-4 space-y-4">
+                                  {evidencias.length > 0 ? evidencias.map((ev) => (
+                                    <li key={ev.id} className="border-b pb-2">
+                                      <a href={ev.url_archivo} target="_blank" rel="noopener noreferrer" className="text-primary font-semibold hover:underline">{ev.nombre_archivo}</a>
+                                      <p className="text-sm text-muted-foreground">{ev.descripcion}</p>
+                                    </li>
+                                  )) : <p className="text-sm text-muted-foreground">Aún no se han cargado evidencias.</p>}
+                                </ul>
+                            </CardContent>
+                        </Card>
+                    )}
+
+                    {/* Tarjeta de Informe Final (si está admitida) */}
+                    {denuncia.estado === 'admitida' && (
+                        <Card>
+                            <CardHeader><CardTitle>Informe Final</CardTitle></CardHeader>
+                            <CardContent>
+                                {informe ? (
+                                    <div className="space-y-2">
+                                        <p className="text-sm text-muted-foreground">Creado el: {new Date(informe.fecha_creacion).toLocaleString()}</p>
+                                        <div className="prose dark:prose-invert max-w-none p-4 border rounded-md bg-slate-50 dark:bg-slate-900">
+                                            <p>{informe.contenido}</p>
+                                        </div>
+                                    </div>
+                                ) : (
+                                    <form onSubmit={handleReportSubmit} className="space-y-4">
+                                        <Textarea value={informeContenido} onChange={(e) => setInformeContenido(e.target.value)} required placeholder="Redacte las conclusiones finales..." className="min-h-[200px]" />
+                                        <Button type="submit" className="w-full">Guardar Informe Final</Button>
+                                    </form>
+                                )}
+                            </CardContent>
+                        </Card>
+                    )}
+                </div>
+
+                {/* Columna Derecha: Involucrados */}
+                <div className="space-y-8">
+                    <Card>
+                        <CardHeader><CardTitle>Involucrados</CardTitle></CardHeader>
+                        <CardContent className="space-y-4">
+                            <div>
+                                <h3 className="font-semibold">Denunciante(s)</h3>
+                                <pre className="text-sm bg-slate-100 dark:bg-slate-900 p-2 rounded-md">{JSON.stringify(denuncia.denunciantes, null, 2)}</pre>
+                            </div>
+                            <Separator />
+                            <div>
+                                <h3 className="font-semibold">Denunciado(s)</h3>
+                                <pre className="text-sm bg-slate-100 dark:bg-slate-900 p-2 rounded-md">{JSON.stringify(denuncia.denunciados, null, 2)}</pre>
+                            </div>
+                        </CardContent>
+                    </Card>
+                </div>
+            </main>
         </div>
-
-        {denuncia.estado === 'admitida' && (
-          <>
-            <div style={{...styles.card, ...styles.actionsCard}}>
-              <h2>Cargar Evidencia</h2>
-              <form onSubmit={handleEvidenceSubmit}>
-                <div style={styles.inputGroup}>
-                  <label htmlFor="file-upload">Seleccionar archivo</label>
-                  <input id="file-upload" type="file" onChange={(e) => setFile(e.target.files ? e.target.files[0] : null)} required style={styles.input}/>
-                </div>
-                <div style={styles.inputGroup}>
-                  <label htmlFor="description">Descripción</label>
-                  <textarea id="description" value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Breve descripción de la evidencia" style={styles.textarea}></textarea>
-                </div>
-                <button type="submit" style={styles.button}>Subir Evidencia</button>
-              </form>
-            </div>
-
-            <div style={styles.card}>
-              <h2>Evidencias del Caso</h2>
-              {evidencias.length > 0 ? (
-                <ul style={styles.evidenceList}>
-                  {evidencias.map((ev) => (
-                    <li key={ev.id} style={styles.evidenceItem}>
-                      <a href={ev.url_archivo} target="_blank" rel="noopener noreferrer" style={styles.link}>{ev.nombre_archivo}</a>
-                      <p>{ev.descripcion}</p>
-                      <small>Subido el: {new Date(ev.fecha_subida).toLocaleString()}</small>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p>Aún no se han cargado evidencias para este caso.</p>
-              )}
-            </div>
-          </>
-        )}
-        {/* NUEVO: Sección de Informe Final (solo si está admitida) */}
-        {denuncia.estado === 'admitida' && (
-          <div style={styles.card}>
-            <h2>Informe Final</h2>
-            {informe ? (
-              // Si ya existe un informe, lo mostramos
-              <div>
-                <p><strong>Fecha de Creación:</strong> {new Date(informe.fecha_creacion).toLocaleString()}</p>
-                <hr style={styles.hr}/>
-                <div style={styles.pre}>{informe.contenido}</div>
-              </div>
-            ) : (
-              // Si no existe, mostramos el formulario para crearlo
-              <form onSubmit={handleReportSubmit}>
-                <p>Redacte las conclusiones finales de la investigación en este informe. Una vez guardado, no podrá ser modificado.</p>
-                <textarea
-                  value={informeContenido}
-                  onChange={(e) => setInformeContenido(e.target.value)}
-                  required
-                  placeholder="Escriba aquí el contenido del informe..."
-                  style={{...styles.textarea, minHeight: '200px'}}
-                />
-                <button type="submit" style={styles.button}>Guardar Informe Final</button>
-              </form>
-            )}
-          </div>
-        )}
-      </main>
-    </div>
-  );
+    );
 }
-
-const styles = {
-    page: { fontFamily: 'sans-serif', backgroundColor: '#f0f2f5', minHeight: '100vh' },
-    header: { padding: '1rem 2rem', backgroundColor: 'white', borderBottom: '1px solid #ddd' },
-    backLink: { textDecoration: 'none', color: '#555', marginBottom: '1rem', display: 'inline-block' },
-    main: { padding: '2rem' },
-    card: { backgroundColor: 'white', padding: '2rem', borderRadius: '8px', boxShadow: '0 2px 4px rgba(0,0,0,0.1)', marginBottom: '2rem' },
-    actionsCard: { backgroundColor: '#eef2f7' },
-    button: { padding: '0.8rem 1.5rem', border: 'none', borderRadius: '5px', cursor: 'pointer', color: 'white', marginRight: '1rem' },
-    admitirButton: { backgroundColor: '#28a745' },
-    rechazarButton: { backgroundColor: '#dc3545' },
-    statusBadge: { padding: '0.3rem 0.6rem', borderRadius: '12px', color: 'white', backgroundColor: '#6c757d', textTransform: 'capitalize' as const },
-    hr: { border: 'none', borderTop: '1px solid #eee', margin: '1.5rem 0' },
-    pre: { backgroundColor: '#f8f9fa', padding: '1rem', borderRadius: '4px', whiteSpace: 'pre-wrap' },
-    message: { textAlign: 'center' as const, fontSize: '1.2rem', padding: '4rem' },
-    inputGroup: { marginBottom: '1rem' },
-    input: { width: '100%', padding: '0.5rem', marginTop: '0.5rem' },
-    textarea: { width: '100%', padding: '0.5rem', minHeight: '80px', marginTop: '0.5rem' },
-    evidenceList: { listStyle: 'none', padding: 0 },
-    evidenceItem: { borderBottom: '1px solid #eee', padding: '1rem 0' },
-    link: { color: '#007bff', textDecoration: 'none' }
-};
