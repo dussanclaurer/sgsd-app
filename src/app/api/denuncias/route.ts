@@ -57,24 +57,24 @@ export async function POST(request: Request) {
   }
 }
 
-export async function GET() {
+export async function GET(request: Request) {
   try {
     const authHeaders = await headers();
     const authHeader = authHeaders.get('Authorization');
     if (!authHeader || !authHeader.startsWith('Bearer ')) {
       return NextResponse.json({ error: 'No autorizado' }, { status: 401 });
     }
-    const token = authHeader.split(' ')[1];
-    const decoded: any = verifyToken(token);
 
-    if (!decoded) {
-      return NextResponse.json({ error: 'Token inválido' }, { status: 401 });
-    }
+    const { searchParams } = new URL(request.url);
+    const limitParam = searchParams.get('limit');
+    
+    const take = limitParam ? parseInt(limitParam, 10) : undefined;
 
     const denuncias = await prisma.denuncia.findMany({
       orderBy: {
-        fecha_creacion: 'desc',
+        fecha_creacion: 'desc', 
       },
+      take: take, 
     });
 
     return NextResponse.json(denuncias);
