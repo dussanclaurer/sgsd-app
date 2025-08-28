@@ -38,16 +38,17 @@ export async function GET(request: Request, context: { params: { id: string } })
 export async function POST(request: Request, context: { params: { id: string } }) {
     const token = request.headers.get('Authorization')?.split(' ')[1];
     const decoded: any = token ? verifyToken(token) : null;
+    
     if (!decoded) {
         return NextResponse.json({ error: 'No autorizado' }, { status: 401 });
     }
 
     try {
         const denunciaId = context.params.id;
-        const { contenido } = await request.json();
+        const { antecedentes, marco_normativo, analisis_desarrollo, conclusiones, recomendaciones } = await request.json();
 
-        if (!contenido) {
-            return NextResponse.json({ error: 'El contenido del informe no puede estar vacío' }, { status: 400 });
+        if (!antecedentes || !conclusiones || !recomendaciones) {
+            return NextResponse.json({ error: 'Antecedentes, Conclusiones y Recomendaciones son campos requeridos.' }, { status: 400 });
         }
 
         const denuncia = await prisma.denuncia.findUnique({ where: { id: denunciaId } });
@@ -57,9 +58,13 @@ export async function POST(request: Request, context: { params: { id: string } }
 
         const nuevoInforme = await prisma.informeFinal.create({
             data: {
-                contenido,
                 denuncia_id: denunciaId,
                 creado_por_id: decoded.userId,
+                antecedentes,
+                marco_normativo,
+                analisis_desarrollo,
+                conclusiones,
+                recomendaciones,
             },
         });
 

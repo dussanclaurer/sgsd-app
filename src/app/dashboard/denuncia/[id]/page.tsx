@@ -2,7 +2,8 @@
 
 "use client";
 
-import { useState, useEffect, FormEvent } from 'react'; 
+import { useState, useEffect, FormEvent } from 'react';
+import { FileDown } from 'lucide-react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 
@@ -14,6 +15,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Separator } from '@/components/ui/separator';
 import { toast } from "sonner";
 
+
 interface DenunciaDetalle {
   id: string;
   codigo_denuncia: string;
@@ -22,8 +24,8 @@ interface DenunciaDetalle {
   relato_hechos: string;
   fecha_creacion: string;
 
-  denunciantes: { nombre: string }[]; 
-  denunciados: { nombre: string }[];   
+  denunciantes: { nombre: string }[];
+  denunciados: { nombre: string }[];
 }
 
 interface Evidencia {
@@ -36,8 +38,12 @@ interface Evidencia {
 
 interface InformeFinal {
   id: string;
-  contenido: string;
   fecha_creacion: string;
+  antecedentes: string;
+  marco_normativo: string;
+  analisis_desarrollo: string;
+  conclusiones: string;
+  recomendaciones: string;
 }
 
 export default function DenunciaDetailPage() {
@@ -48,16 +54,16 @@ export default function DenunciaDetailPage() {
 
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  
+
   const router = useRouter();
-  const params = useParams(); 
+  const params = useParams();
   const id = params.id as string;
   const [file, setFile] = useState<File | null>(null);
   const [description, setDescription] = useState('');
 
   useEffect(() => {
     if (!id) return;
-    const fetchData  = async () => {
+    const fetchData = async () => {
       const token = localStorage.getItem('authToken');
       if (!token) {
         router.push('/login');
@@ -96,7 +102,7 @@ export default function DenunciaDetailPage() {
       }
     };
 
-    fetchData ();
+    fetchData();
   }, [id, router]);
 
   const handleUpdateState = async (newState: 'admitida' | 'rechazada') => {
@@ -116,7 +122,7 @@ export default function DenunciaDetailPage() {
       }
 
       const updatedDenuncia = await response.json();
-      setDenuncia(updatedDenuncia); 
+      setDenuncia(updatedDenuncia);
       toast.success(`Denuncia ${newState} correctamente.`);
 
     } catch (err: any) {
@@ -152,8 +158,8 @@ export default function DenunciaDetailPage() {
 
       const newEvidence = await response.json();
       setEvidencias([newEvidence, ...evidencias]);
-      setFile(null); 
-      setDescription(''); 
+      setFile(null);
+      setDescription('');
       toast.success('Evidencia subida correctamente.');
 
     } catch (err: any) {
@@ -164,6 +170,15 @@ export default function DenunciaDetailPage() {
   const handleReportSubmit = async (event: FormEvent) => {
     event.preventDefault();
     const token = localStorage.getItem('authToken');
+    const formData = new FormData(event.currentTarget as HTMLFormElement);
+
+    const informeData = {
+      antecedentes: formData.get('antecedentes'),
+      marco_normativo: formData.get('marco_normativo'),
+      analisis_desarrollo: formData.get('analisis_desarrollo'),
+      conclusiones: formData.get('conclusiones'),
+      recomendaciones: formData.get('recomendaciones'),
+    };
 
     try {
       const response = await fetch(`/api/denuncias/${id}/informe`, {
@@ -172,7 +187,7 @@ export default function DenunciaDetailPage() {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${token}`,
         },
-        body: JSON.stringify({ contenido: informeContenido }),
+        body: JSON.stringify(informeData),
       });
 
       if (!response.ok) {
@@ -181,11 +196,43 @@ export default function DenunciaDetailPage() {
       }
 
       const nuevoInforme = await response.json();
-      setInforme(nuevoInforme); 
+      setInforme(nuevoInforme);
       toast.success('Informe final guardado correctamente.');
 
     } catch (err: any) {
       toast.error(err.message);
+    }
+  };
+
+  const handleExportPDF = async () => {
+    const token = localStorage.getItem('authToken');
+    toast.info("Generando PDF... por favor, espera.");
+
+    try {
+      const response = await fetch(`/api/denuncias/${denuncia!.id}/informe/export`, {
+        method: 'GET',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error('No se pudo generar el PDF.');
+      }
+
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Informe-${denuncia!.codigo_denuncia}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.URL.revokeObjectURL(url);
+
+    } catch (error: any) {
+      toast.error(error.message);
     }
   };
 
@@ -206,137 +253,185 @@ export default function DenunciaDetailPage() {
   if (!denuncia) return <p className="text-center py-10">Denuncia no encontrada.</p>;
 
   return (
-        <div className="min-h-screen bg-slate-50 dark:bg-slate-950 pb-10">
-            <header className="sticky top-0 z-10 border-b bg-background/95 backdrop-blur">
-                <div className="container flex h-16 items-center justify-between px-4 md:px-6">
-                    <Button variant="outline" asChild>
-                        <Link href="/dashboard">← Volver al Dashboard</Link>
-                    </Button>
-                    <h1 className="text-xl font-bold text-center">{denuncia.codigo_denuncia}</h1>
-                    <Badge variant={getStatusVariant(denuncia.estado) as any} className="text-sm">
-                        {denuncia.estado.replace('_', ' ')}
-                    </Badge>
-                </div>
-            </header>
-
-            <main className="container grid md:grid-cols-3 gap-8 p-4 md:p-6">
-                {/* Columna Izquierda: Información Principal */}
-                <div className="md:col-span-2 space-y-8">
-                    {/* Tarjeta de Acciones */}
-                    {denuncia.estado === 'observacion' && (
-                        <Card>
-                            <CardHeader>
-                                <CardTitle>Acciones Pendientes</CardTitle>
-                                <CardDescription>La denuncia está en observación. Puede admitirla para continuar o rechazarla.</CardDescription>
-                            </CardHeader>
-                            <CardContent className="flex gap-4">
-                                <Button onClick={() => handleUpdateState('admitida')}>Admitir Denuncia</Button>
-                                <Button variant="destructive" onClick={() => handleUpdateState('rechazada')}>Rechazar Denuncia</Button>
-                            </CardContent>
-                        </Card>
-                    )}
-
-                    {/* Tarjeta de Información del Caso */}
-                    <Card>
-                        <CardHeader><CardTitle>Información del Caso</CardTitle></CardHeader>
-                        <CardContent className="space-y-4">
-                            <div>
-                                <h3 className="font-semibold">Relato de los Hechos</h3>
-                                <p className="text-muted-foreground">{denuncia.relato_hechos}</p>
-                            </div>
-                            <Separator />
-                            <div>
-                                <h3 className="font-semibold">Tipo de Falta</h3>
-                                <p className="capitalize text-muted-foreground">{denuncia.falta}</p>
-                            </div>
-                        </CardContent>
-                    </Card>
-
-                    {/* Tarjeta de Evidencias (si está admitida) */}
-                    {denuncia.estado === 'admitida' && (
-                        <Card>
-                            <CardHeader>
-                                <CardTitle>Evidencias del Caso</CardTitle>
-                                <CardDescription>Adjunta y revisa los documentos de prueba.</CardDescription>
-                            </CardHeader>
-                            <CardContent>
-                                <form onSubmit={handleEvidenceSubmit} className="flex flex-col gap-4 p-4 border rounded-lg mb-6">
-                                    <Input type="file" onChange={(e) => setFile(e.target.files ? e.target.files[0] : null)} required />
-                                    <Textarea value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Breve descripción de la evidencia" />
-                                    <Button type="submit" className="self-end">Subir Evidencia</Button>
-                                </form>
-                                <Separator />
-                                <ul className="mt-4 space-y-4">
-                                  {evidencias.length > 0 ? evidencias.map((ev) => (
-                                    <li key={ev.id} className="border-b pb-2">
-                                      <a href={ev.url_archivo} target="_blank" rel="noopener noreferrer" className="text-primary font-semibold hover:underline">{ev.nombre_archivo}</a>
-                                      <p className="text-sm text-muted-foreground">{ev.descripcion}</p>
-                                    </li>
-                                  )) : <p className="text-sm text-muted-foreground">Aún no se han cargado evidencias.</p>}
-                                </ul>
-                            </CardContent>
-                        </Card>
-                    )}
-
-                    {/* Tarjeta de Informe Final (si está admitida) */}
-                    {denuncia.estado === 'admitida' && (
-                        <Card>
-                            <CardHeader><CardTitle>Informe Final</CardTitle></CardHeader>
-                            <CardContent>
-                                {informe ? (
-                                    <div className="space-y-2">
-                                        <p className="text-sm text-muted-foreground">Creado el: {new Date(informe.fecha_creacion).toLocaleString()}</p>
-                                        <div className="prose dark:prose-invert max-w-none p-4 border rounded-md bg-slate-50 dark:bg-slate-900">
-                                            <p>{informe.contenido}</p>
-                                        </div>
-                                    </div>
-                                ) : (
-                                    <form onSubmit={handleReportSubmit} className="space-y-4">
-                                        <Textarea value={informeContenido} onChange={(e) => setInformeContenido(e.target.value)} required placeholder="Redacte las conclusiones finales..." className="min-h-[200px]" />
-                                        <Button type="submit" className="w-full">Guardar Informe Final</Button>
-                                    </form>
-                                )}
-                            </CardContent>
-                        </Card>
-                    )}
-                </div>
-
-                {/* Columna Derecha: Involucrados */}
-                <div className="space-y-8">
-                    <Card>
-                        <CardHeader><CardTitle>Involucrados</CardTitle></CardHeader>
-                        <CardContent className="space-y-4">
-                            <div>
-                                <h3 className="font-semibold mb-2">Denunciante</h3>
-                                {/* Usamos .map para renderizar cada nombre de forma legible */}
-                                {denuncia.denunciantes.length > 0 ? (
-                                    <ul className="list-disc list-inside space-y-1 text-muted-foreground">
-                                        {denuncia.denunciantes.map((persona, index) => (
-                                            <li key={index}>{persona.nombre}</li>
-                                        ))}
-                                    </ul>
-                                ) : (
-                                    <p className="text-muted-foreground">No se especificaron denunciantes.</p>
-                                )}
-                            </div>
-                            <Separator />
-                            <div>
-                                <h3 className="font-semibold mb-2">Denunciado(s)</h3>
-                                {/* Hacemos lo mismo para los denunciados */}
-                                {denuncia.denunciados.length > 0 ? (
-                                    <ul className="list-disc list-inside space-y-1 text-muted-foreground">
-                                        {denuncia.denunciados.map((persona, index) => (
-                                            <li key={index}>{persona.nombre}</li>
-                                        ))}
-                                    </ul>
-                                ) : (
-                                    <p className="text-muted-foreground">No se especificaron denunciados.</p>
-                                )}
-                            </div>
-                        </CardContent>
-                    </Card>
-                </div>
-            </main>
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 pb-10">
+      <header className="sticky top-0 z-10 border-b bg-background/95 backdrop-blur">
+        <div className="container flex h-16 items-center justify-between px-4 md:px-6">
+          <Button variant="outline" asChild>
+            <Link href="/dashboard">← Volver al Dashboard</Link>
+          </Button>
+          <h1 className="text-xl font-bold text-center">{denuncia.codigo_denuncia}</h1>
+          <Badge variant={getStatusVariant(denuncia.estado) as any} className="text-sm">
+            {denuncia.estado.replace('_', ' ')}
+          </Badge>
         </div>
-    );
+      </header>
+
+      <main className="container grid md:grid-cols-3 gap-8 p-4 md:p-6">
+        {/* Columna Izquierda: Información Principal */}
+        <div className="md:col-span-2 space-y-8">
+          {/* Tarjeta de Acciones */}
+          {denuncia.estado === 'observacion' && (
+            <Card>
+              <CardHeader>
+                <CardTitle>Acciones Pendientes</CardTitle>
+                <CardDescription>La denuncia está en observación. Puede admitirla para continuar o rechazarla.</CardDescription>
+              </CardHeader>
+              <CardContent className="flex gap-4">
+                <Button onClick={() => handleUpdateState('admitida')}>Admitir Denuncia</Button>
+                <Button variant="destructive" onClick={() => handleUpdateState('rechazada')}>Rechazar Denuncia</Button>
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Tarjeta de Información del Caso */}
+          <Card>
+            <CardHeader><CardTitle>Información del Caso</CardTitle></CardHeader>
+            <CardContent className="space-y-4">
+              <div>
+                <h3 className="font-semibold">Relato de los Hechos</h3>
+                <p className="text-muted-foreground">{denuncia.relato_hechos}</p>
+              </div>
+              <Separator />
+              <div>
+                <h3 className="font-semibold">Tipo de Falta</h3>
+                <p className="capitalize text-muted-foreground">{denuncia.falta}</p>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Tarjeta de Evidencias (si está admitida) */}
+          {denuncia.estado === 'admitida' && (
+            <Card>
+              <CardHeader>
+                <CardTitle>Evidencias del Caso</CardTitle>
+                <CardDescription>Adjunta y revisa los documentos de prueba.</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <form onSubmit={handleEvidenceSubmit} className="flex flex-col gap-4 p-4 border rounded-lg mb-6">
+                  <Input type="file" onChange={(e) => setFile(e.target.files ? e.target.files[0] : null)} required />
+                  <Textarea value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Breve descripción de la evidencia" />
+                  <Button type="submit" className="self-end">Subir Evidencia</Button>
+                </form>
+                <Separator />
+                <ul className="mt-4 space-y-4">
+                  {evidencias.length > 0 ? evidencias.map((ev) => (
+                    <li key={ev.id} className="border-b pb-2">
+                      <a href={ev.url_archivo} target="_blank" rel="noopener noreferrer" className="text-primary font-semibold hover:underline">{ev.nombre_archivo}</a>
+                      <p className="text-sm text-muted-foreground">{ev.descripcion}</p>
+                    </li>
+                  )) : <p className="text-sm text-muted-foreground">Aún no se han cargado evidencias.</p>}
+                </ul>
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Tarjeta de Informe Final (si está admitida) */}
+          {denuncia.estado === 'admitida' && (
+            <Card>
+              <CardHeader>
+                <CardTitle>Informe Final</CardTitle>
+                <CardDescription>Redacta las 5 secciones del informe. Una vez guardado, no podrá ser modificado.</CardDescription>
+              </CardHeader>
+              <CardContent>
+                {informe ? (
+                  <div className="space-y-6">
+                    {/* NUEVO: Botón de Exportación */}
+                    <div className="flex justify-between items-center mb-4">
+                      <p className="text-sm text-muted-foreground">Creado el: {new Date(informe.fecha_creacion).toLocaleString()}</p>
+                      <Button variant="outline" size="sm" onClick={handleExportPDF}>
+                        <FileDown className="mr-2 h-4 w-4" />
+                        Exportar a PDF
+                      </Button>
+                    </div>
+                    <Separator className="mb-4" />
+                    <section>
+                      <h3 className="font-semibold border-b pb-2 mb-2">1. Antecedentes</h3>
+                      <p className="prose dark:prose-invert max-w-none text-sm text-muted-foreground">{informe.antecedentes}</p>
+                    </section>
+                    <section>
+                      <h3 className="font-semibold border-b pb-2 mb-2">2. Marco Normativo</h3>
+                      <p className="prose dark:prose-invert max-w-none text-sm text-muted-foreground">{informe.marco_normativo}</p>
+                    </section>
+                    <section>
+                      <h3 className="font-semibold border-b pb-2 mb-2">3. Análisis y Desarrollo del Caso</h3>
+                      <p className="prose dark:prose-invert max-w-none text-sm text-muted-foreground">{informe.analisis_desarrollo}</p>
+                    </section>
+                    <section>
+                      <h3 className="font-semibold border-b pb-2 mb-2">4. Conclusiones</h3>
+                      <p className="prose dark:prose-invert max-w-none text-sm text-muted-foreground">{informe.conclusiones}</p>
+                    </section>
+                    <section>
+                      <h3 className="font-semibold border-b pb-2 mb-2">5. Recomendaciones</h3>
+                      <p className="prose dark:prose-invert max-w-none text-sm text-muted-foreground">{informe.recomendaciones}</p>
+                    </section>
+                  </div>
+                ) : (
+                  // El formulario ahora tiene 5 textareas
+                  <form onSubmit={handleReportSubmit} className="space-y-4">
+                    <div className="space-y-2">
+                      <label>1. Antecedentes</label>
+                      <Textarea name="antecedentes" required className="min-h-[100px]" />
+                    </div>
+                    <div className="space-y-2">
+                      <label>2. Marco Normativo</label>
+                      <Textarea name="marco_normativo" className="min-h-[100px]" />
+                    </div>
+                    <div className="space-y-2">
+                      <label>3. Análisis y Desarrollo del Caso</label>
+                      <Textarea name="analisis_desarrollo" className="min-h-[150px]" />
+                    </div>
+                    <div className="space-y-2">
+                      <label>4. Conclusiones</label>
+                      <Textarea name="conclusiones" required className="min-h-[150px]" />
+                    </div>
+                    <div className="space-y-2">
+                      <label>5. Recomendaciones</label>
+                      <Textarea name="recomendaciones" required className="min-h-[100px]" />
+                    </div>
+                    <Button type="submit" className="w-full">Guardar Informe Final</Button>
+                  </form>
+                )}
+              </CardContent>
+            </Card>
+          )}
+        </div>
+
+        {/* Columna Derecha: Involucrados */}
+        <div className="space-y-8">
+          <Card>
+            <CardHeader><CardTitle>Involucrados</CardTitle></CardHeader>
+            <CardContent className="space-y-4">
+              <div>
+                <h3 className="font-semibold mb-2">Denunciante</h3>
+                {/* Usamos .map para renderizar cada nombre de forma legible */}
+                {denuncia.denunciantes.length > 0 ? (
+                  <ul className="list-disc list-inside space-y-1 text-muted-foreground">
+                    {denuncia.denunciantes.map((persona, index) => (
+                      <li key={index}>{persona.nombre}</li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="text-muted-foreground">No se especificaron denunciantes.</p>
+                )}
+              </div>
+              <Separator />
+              <div>
+                <h3 className="font-semibold mb-2">Denunciado(s)</h3>
+                {/* Hacemos lo mismo para los denunciados */}
+                {denuncia.denunciados.length > 0 ? (
+                  <ul className="list-disc list-inside space-y-1 text-muted-foreground">
+                    {denuncia.denunciados.map((persona, index) => (
+                      <li key={index}>{persona.nombre}</li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="text-muted-foreground">No se especificaron denunciados.</p>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      </main>
+    </div>
+  );
 }

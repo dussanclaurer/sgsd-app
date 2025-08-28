@@ -83,16 +83,20 @@ model Evidencia {
   subido_por_id String
 }
 
+// Modelo para el informe final
 model InformeFinal {
   id              String   @id @default(uuid())
-  contenido       String   @db.Text
   fecha_creacion  DateTime @default(now())
 
-  // Relación con la Denuncia (una denuncia solo tiene un informe)
-  denuncia    Denuncia @relation(fields: [denuncia_id], references: [id])
-  denuncia_id String   @unique // La relación es única
+  antecedentes        String   @db.Text
+  marco_normativo     String   @db.Text
+  analisis_desarrollo String   @db.Text
+  conclusiones        String   @db.Text
+  recomendaciones     String   @db.Text
 
-  // Relación con el Usuario que lo creó
+  denuncia    Denuncia @relation(fields: [denuncia_id], references: [id])
+  denuncia_id String   @unique 
+
   creado_por    User     @relation(fields: [creado_por_id], references: [id])
   creado_por_id String
 }
