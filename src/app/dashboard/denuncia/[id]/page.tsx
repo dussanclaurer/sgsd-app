@@ -1,6 +1,8 @@
+// app/dashboard/denuncia/[id]/page.tsx
+
 "use client";
 
-import { useState, useEffect, FormEvent } from 'react'; // CORRECCIÓN: Se añadió FormEvent
+import { useState, useEffect, FormEvent } from 'react'; 
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 
@@ -10,6 +12,7 @@ import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Separator } from '@/components/ui/separator';
+import { toast } from "sonner";
 
 interface DenunciaDetalle {
   id: string;
@@ -17,9 +20,10 @@ interface DenunciaDetalle {
   estado: string;
   falta: string;
   relato_hechos: string;
-  denunciantes: any; 
-  denunciados: any;
   fecha_creacion: string;
+
+  denunciantes: { nombre: string }[]; 
+  denunciados: { nombre: string }[];   
 }
 
 interface Evidencia {
@@ -113,17 +117,17 @@ export default function DenunciaDetailPage() {
 
       const updatedDenuncia = await response.json();
       setDenuncia(updatedDenuncia); 
-      alert(`Denuncia ${newState} correctamente.`);
+      toast.success(`Denuncia ${newState} correctamente.`);
 
     } catch (err: any) {
-      alert(err.message);
+      toast.error(err.message);
     }
   };
 
   const handleEvidenceSubmit = async (event: FormEvent) => {
     event.preventDefault();
     if (!file) {
-      alert('Por favor, selecciona un archivo.');
+      toast.error('Por favor, selecciona un archivo.');
       return;
     }
 
@@ -150,10 +154,10 @@ export default function DenunciaDetailPage() {
       setEvidencias([newEvidence, ...evidencias]);
       setFile(null); 
       setDescription(''); 
-      alert('Evidencia subida correctamente.');
+      toast.success('Evidencia subida correctamente.');
 
     } catch (err: any) {
-      alert(err.message);
+      toast.error(err.message);
     }
   };
 
@@ -178,10 +182,10 @@ export default function DenunciaDetailPage() {
 
       const nuevoInforme = await response.json();
       setInforme(nuevoInforme); 
-      alert('Informe final guardado correctamente.');
+      toast.success('Informe final guardado correctamente.');
 
     } catch (err: any) {
-      alert(err.message);
+      toast.error(err.message);
     }
   };
 
@@ -303,13 +307,31 @@ export default function DenunciaDetailPage() {
                         <CardHeader><CardTitle>Involucrados</CardTitle></CardHeader>
                         <CardContent className="space-y-4">
                             <div>
-                                <h3 className="font-semibold">Denunciante(s)</h3>
-                                <pre className="text-sm bg-slate-100 dark:bg-slate-900 p-2 rounded-md">{JSON.stringify(denuncia.denunciantes, null, 2)}</pre>
+                                <h3 className="font-semibold mb-2">Denunciante</h3>
+                                {/* Usamos .map para renderizar cada nombre de forma legible */}
+                                {denuncia.denunciantes.length > 0 ? (
+                                    <ul className="list-disc list-inside space-y-1 text-muted-foreground">
+                                        {denuncia.denunciantes.map((persona, index) => (
+                                            <li key={index}>{persona.nombre}</li>
+                                        ))}
+                                    </ul>
+                                ) : (
+                                    <p className="text-muted-foreground">No se especificaron denunciantes.</p>
+                                )}
                             </div>
                             <Separator />
                             <div>
-                                <h3 className="font-semibold">Denunciado(s)</h3>
-                                <pre className="text-sm bg-slate-100 dark:bg-slate-900 p-2 rounded-md">{JSON.stringify(denuncia.denunciados, null, 2)}</pre>
+                                <h3 className="font-semibold mb-2">Denunciado(s)</h3>
+                                {/* Hacemos lo mismo para los denunciados */}
+                                {denuncia.denunciados.length > 0 ? (
+                                    <ul className="list-disc list-inside space-y-1 text-muted-foreground">
+                                        {denuncia.denunciados.map((persona, index) => (
+                                            <li key={index}>{persona.nombre}</li>
+                                        ))}
+                                    </ul>
+                                ) : (
+                                    <p className="text-muted-foreground">No se especificaron denunciados.</p>
+                                )}
                             </div>
                         </CardContent>
                     </Card>

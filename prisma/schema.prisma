@@ -52,6 +52,7 @@ enum EstadoDenuncia {
 model Denuncia {
   id                String   @id @default(uuid())
   codigo_denuncia   String   @unique
+  ciudad            String? 
   denunciantes      Json
   denunciados       Json
   relato_hechos     String   @db.Text

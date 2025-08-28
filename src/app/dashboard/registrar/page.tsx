@@ -9,8 +9,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { toast } from "sonner"; 
+import { Separator } from '@/components/ui/separator';
 import { FormEvent } from 'react';
+import { toast } from "sonner";
 
 export default function RegistrarDenunciaPage() {
     const router = useRouter();
@@ -20,10 +21,18 @@ export default function RegistrarDenunciaPage() {
         const token = localStorage.getItem('authToken');
         const formData = new FormData(event.currentTarget);
         
+        // Creamos la nueva estructura de datos basada en el acta
         const nuevaDenuncia = {
-            denunciantes: [{ nombre: formData.get('denunciante') }],
-            denunciados: [{ nombre: formData.get('denunciado') }],
-            relato_hechos: formData.get('relato'),
+            ciudad: formData.get('ciudad'),
+            denunciantes: [{ 
+                nombre: formData.get('denunciante_nombre'),
+                ci: formData.get('denunciante_ci')
+            }],
+            denunciados: [{ 
+                nombre: formData.get('denunciado_nombre'),
+                cargo: formData.get('denunciado_cargo')
+            }],
+            relato_hechos: formData.get('relato_hechos'),
             falta: formData.get('falta'),
         };
 
@@ -55,50 +64,88 @@ export default function RegistrarDenunciaPage() {
             <header className="sticky top-0 z-10 border-b bg-background/95 backdrop-blur">
                 <div className="container flex h-16 items-center px-4 md:px-6">
                     <Button variant="outline" asChild>
-                        <Link href="/dashboard">← Volver al Dashboard</Link>
+                        <Link href="/dashboard">← Volver</Link>
                     </Button>
                 </div>
             </header>
 
             <main className="container flex justify-center p-4 md:p-6">
-                <Card className="w-full max-w-4xl">
-                    <CardHeader>
-                        <CardTitle className="text-2xl">Registrar Nueva Denuncia</CardTitle>
-                        <CardDescription>Completa todos los campos para iniciar un nuevo caso de fiscalización.</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                        <form onSubmit={handleCreateDenuncia} className="grid md:grid-cols-2 gap-6">
+                <form onSubmit={handleCreateDenuncia} className="w-full max-w-4xl">
+                    <Card>
+                        <CardHeader className="text-center">
+                            <CardTitle className="text-2xl">Acta de Recepción de Denuncia</CardTitle>
+                            <CardDescription>Unidad de Control y Fiscalización</CardDescription>
+                        </CardHeader>
+                        <CardContent className="space-y-6">
+                            {/* SECCIÓN CIUDAD Y FECHA */}
                             <div className="space-y-2">
-                                <label>Denunciante(s)</label>
-                                <Input name="denunciante" placeholder="Nombre completo del denunciante" required />
+                                <label>Ciudad de Recepción</label>
+                                <Input name="ciudad" placeholder="Ej: Trinidad" required />
+                                <p className="text-sm text-muted-foreground">La fecha y hora se registrarán automáticamente.</p>
                             </div>
-                            <div className="space-y-2">
-                                <label>Denunciado(s)</label>
-                                <Input name="denunciado" placeholder="Nombre completo del denunciado" required />
+                            
+                            <Separator />
+
+                            {/* SECCIÓN DENUNCIANTE */}
+                            <div className="space-y-4">
+                                <h3 className="text-lg font-semibold">Datos del Denunciante</h3>
+                                <div className="grid md:grid-cols-2 gap-4">
+                                    <div className="space-y-2">
+                                        <label>Nombre(s) Completo(s)</label>
+                                        <Input name="denunciante_nombre" required />
+                                    </div>
+                                    <div className="space-y-2">
+                                        <label>Cédula de Identidad</label>
+                                        <Input name="denunciante_ci" required />
+                                    </div>
+                                </div>
                             </div>
-                            <div className="space-y-2 md:col-span-2">
-                                <label>Relato de los hechos</label>
-                                <Textarea name="relato" placeholder="Describe detalladamente los hechos, lugares y fechas..." required className="min-h-[150px]" />
+
+                            <Separator />
+
+                            {/* SECCIÓN DENUNCIADO */}
+                            <div className="space-y-4">
+                                <h3 className="text-lg font-semibold">Datos del Denunciado</h3>
+                                <div className="grid md:grid-cols-2 gap-4">
+                                    <div className="space-y-2">
+                                        <label>Nombre(s) Completo(s)</label>
+                                        <Input name="denunciado_nombre" required />
+                                    </div>
+                                    <div className="space-y-2">
+                                        <label>Cargo</label>
+                                        <Input name="denunciado_cargo" placeholder="Ej: Juez, Secretario, etc." required />
+                                    </div>
+                                </div>
                             </div>
-                            <div className="space-y-2">
-                                <label>Tipo de Falta</label>
-                                <Select name="falta" required>
-                                    <SelectTrigger>
-                                        <SelectValue placeholder="Selecciona la gravedad de la falta" />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        <SelectItem value="leve">Leve</SelectItem>
-                                        <SelectItem value="grave">Grave</SelectItem>
-                                        <SelectItem value="gravisima">Gravísima</SelectItem>
-                                    </SelectContent>
-                                </Select>
+                            
+                            <Separator />
+
+                            {/* SECCIÓN HECHOS Y FALTAS */}
+                             <div className="space-y-4">
+                                <h3 className="text-lg font-semibold">Descripción de la Denuncia</h3>
+                                <div className="space-y-2">
+                                    <label>Relato de los Hechos</label>
+                                    <Textarea name="relato_hechos" placeholder="Describe detalladamente los hechos, lugares y fechas..." required className="min-h-[150px]" />
+                                </div>
+                                 <div className="space-y-2">
+                                    <label>Presunta Comisión de Faltas</label>
+                                    <Select name="falta" required>
+                                        <SelectTrigger><SelectValue placeholder="Selecciona la gravedad de la falta" /></SelectTrigger>
+                                        <SelectContent>
+                                            <SelectItem value="leve">Leves</SelectItem>
+                                            <SelectItem value="grave">Graves</SelectItem>
+                                            <SelectItem value="gravisima">Gravísimas</SelectItem>
+                                        </SelectContent>
+                                    </Select>
+                                </div>
                             </div>
-                            <div className="md:col-span-2 flex justify-end">
+
+                            <div className="flex justify-end pt-4">
                                 <Button type="submit" size="lg">Registrar Denuncia</Button>
                             </div>
-                        </form>
-                    </CardContent>
-                </Card>
+                        </CardContent>
+                    </Card>
+                </form>
             </main>
         </div>
     );

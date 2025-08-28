@@ -18,21 +18,21 @@ const verifyToken = (token: string) => {
 
 export async function POST(request: Request) {
   try {
-    const authHeader = request.headers.get('Authorization');
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
-      return NextResponse.json({ error: 'No autorizado: Token no proporcionado' }, { status: 401 });
-    }
-    const token = authHeader.split(' ')[1];
-    const decoded: any = verifyToken(token);
+    const token = request.headers.get('Authorization')?.split(' ')[1];
+    const decoded: any = token ? verifyToken(token) : null;
 
     if (!decoded) {
       return NextResponse.json({ error: 'No autorizado: Token inválido' }, { status: 401 });
     }
     
-    const fiscalizadorId = decoded.userId; 
+    const fiscalizadorId = decoded.userId;
 
     const body = await request.json();
-    const { denunciantes, denunciados, relato_hechos, falta } = body;
+    const { ciudad, denunciantes, denunciados, relato_hechos, falta } = body;
+
+    if (!ciudad || !denunciantes || !denunciados || !relato_hechos || !falta) {
+        return NextResponse.json({ error: "Faltan campos requeridos del acta." }, { status: 400 });
+    }
 
     const year = new Date().getFullYear();
     const count = await prisma.denuncia.count({ where: { fecha_creacion: { gte: new Date(`${year}-01-01`) } } });
@@ -41,18 +41,19 @@ export async function POST(request: Request) {
     const nuevaDenuncia = await prisma.denuncia.create({
       data: {
         codigo_denuncia,
-        denunciantes,
-        denunciados,
+        ciudad, 
+        denunciantes, 
+        denunciados, 
         relato_hechos,
-        falta, 
-        fiscalizador_asignado_id: fiscalizadorId, 
+        falta,
+        fiscalizador_asignado_id: fiscalizadorId,
       },
     });
 
     return NextResponse.json(nuevaDenuncia, { status: 201 });
 
   } catch (error: any) {
-    console.error(error);
+    console.error("Error al crear denuncia:", error);
     return NextResponse.json({ error: 'Error interno del servidor' }, { status: 500 });
   }
 }
