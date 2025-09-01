@@ -14,6 +14,9 @@ export async function POST(request: Request) {
 
     const user = await prisma.user.findUnique({
       where: { nombre_usuario },
+      include: {
+        rol: true,
+      },
     });
 
     if (!user) {
@@ -26,11 +29,13 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Credenciales inválidas' }, { status: 401 });
     }
     
-    // La clave secreta para el token debe estar en .env
     const JWT_SECRET = process.env.JWT_SECRET || 'default-secret-key';
 
     const token = jwt.sign(
-      { userId: user.id, rolId: user.rol_id, nombre: user.nombre },
+      { userId: user.id, 
+        nombre: user.nombre,
+        rol: user.rol.nombre
+      },
       JWT_SECRET,
       { expiresIn: '8h' }
     );

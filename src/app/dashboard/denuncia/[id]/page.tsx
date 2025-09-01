@@ -6,6 +6,7 @@ import { useState, useEffect, FormEvent } from 'react';
 import { FileDown } from 'lucide-react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { useAuth } from '@/contexts/AuthContext';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -14,6 +15,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Separator } from '@/components/ui/separator';
 import { toast } from "sonner";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 
 interface DenunciaDetalle {
@@ -56,20 +58,20 @@ interface InformeFinal {
 }
 
 export default function DenunciaDetailPage() {
+  const { user, isLoading: isAuthLoading } = useAuth();
   const [denuncia, setDenuncia] = useState<DenunciaDetalle | null>(null);
   const [evidencias, setEvidencias] = useState<Evidencia[]>([]);
   const [informe, setInforme] = useState<InformeFinal | null>(null);
   const [cronograma, setCronograma] = useState<Cronograma | null>(null);
-  const [userRole, setUserRole] = useState('Tecnico'); 
-
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
+  const [userRole, setUserRole] = useState('Tecnico');
   const router = useRouter();
   const params = useParams();
   const id = params.id as string;
   const [file, setFile] = useState<File | null>(null);
   const [description, setDescription] = useState('');
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
 
   useEffect(() => {
     if (!id) return;
@@ -321,8 +323,13 @@ export default function DenunciaDetailPage() {
   if (error) return <p className="text-destructive text-center py-10">{error}</p>;
   if (!denuncia) return <p className="text-center py-10">Denuncia no encontrada.</p>;
 
+  const isCronogramaApproved = cronograma?.estado === 'APROBADO';
+  const userIsTecnico = user?.rol === 'tecnico_control';
+  const userIsEncargado = user?.rol === 'encargado_fiscalizacion';
+
+
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 pb-10">
+    <div className="min-h-screen bg-slate-50">
       <header className="sticky top-0 z-10 border-b bg-background/95 backdrop-blur">
         <div className="container flex h-16 items-center justify-between px-4 md:px-6">
           <Button variant="outline" asChild>
@@ -336,15 +343,27 @@ export default function DenunciaDetailPage() {
       </header>
 
       <main className="container grid md:grid-cols-3 gap-8 p-4 md:p-6">
-        {/* Columna Izquierda: Información Principal */}
+        {/* Columna Izquierda: Pestañas de Proceso */}
         <div className="md:col-span-2 space-y-8">
-          {/* Tarjeta de Acciones */}
-          {denuncia.estado === 'observacion' && (
+          {/* Tarjeta de Información del Caso */}
+          <Card>
+            <CardHeader><CardTitle>Información del Caso</CardTitle></CardHeader>
+            <CardContent className="space-y-4">
+              <div>
+                <h3 className="font-semibold">Relato de los Hechos</h3>
+                <p className="text-sm text-muted-foreground">{denuncia.relato_hechos}</p>
+              </div>
+              <Separator />
+              <div>
+                <h3 className="font-semibold">Tipo de Falta</h3>
+                <p className="text-sm capitalize text-muted-foreground">{denuncia.falta}</p>
+              </div>
+            </CardContent>
+          </Card>
+          {/* Tarjeta de Acciones Iniciales */}
+          {denuncia.estado === 'observacion' && userIsTecnico && (
             <Card>
-              <CardHeader>
-                <CardTitle>Acciones Pendientes</CardTitle>
-                <CardDescription>La denuncia está en observación. Puede admitirla para continuar o rechazarla.</CardDescription>
-              </CardHeader>
+              <CardHeader><CardTitle>Acciones Pendientes</CardTitle></CardHeader>
               <CardContent className="flex gap-4">
                 <Button onClick={() => handleUpdateState('admitida')}>Admitir Denuncia</Button>
                 <Button variant="destructive" onClick={() => handleUpdateState('rechazada')}>Rechazar Denuncia</Button>
@@ -352,198 +371,109 @@ export default function DenunciaDetailPage() {
             </Card>
           )}
 
-          {/* Tarjeta de Información del Caso */}
-          <Card>
-            <CardHeader><CardTitle>Información del Caso</CardTitle></CardHeader>
-            <CardContent className="space-y-4">
-              <div>
-                <h3 className="font-semibold">Relato de los Hechos</h3>
-                <p className="text-muted-foreground">{denuncia.relato_hechos}</p>
-              </div>
-              <Separator />
-              <div>
-                <h3 className="font-semibold">Tipo de Falta</h3>
-                <p className="capitalize text-muted-foreground">{denuncia.falta}</p>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* NUEVO: Tarjeta de Planificación y Plazos (solo si está admitida) */}
+          {/* Sistema de Pestañas para denuncias admitidas */}
           {denuncia.estado === 'admitida' && (
-            <Card>
-              <CardHeader>
-                <CardTitle>Planificación y Plazos</CardTitle>
-                <CardDescription>Gestión del cronograma de trabajo según Art. 27 del procedimiento.</CardDescription>
-              </CardHeader>
-              <CardContent>
-                {/* Escenario 1: No se ha creado un cronograma */}
-                {!cronograma && userRole === 'Tecnico' && (
-                  <form onSubmit={handleCreateCronograma} className="space-y-4">
-                    <p className="text-sm text-muted-foreground">La denuncia ha sido admitida. Elabora el cronograma de trabajo para la aprobación del Encargado.</p>
-                    <Textarea name="descripcion_actividades" placeholder="Detalla las actividades a realizar..." required className="min-h-[120px]" />
-                    <Button type="submit">Enviar Cronograma para Aprobación</Button>
-                  </form>
-                )}
-                {!cronograma && userRole === 'Encargado' && (
-                  <p className="text-sm text-muted-foreground">Esperando que el Técnico elabore el cronograma de trabajo.</p>
-                )}
+            <Tabs defaultValue="planificacion" className="w-full">
+              <TabsList className="grid w-full grid-cols-2">
+                <TabsTrigger value="planificacion">1. Planificación</TabsTrigger>
+                <TabsTrigger value="evidencias" disabled={!isCronogramaApproved}>2. Gestión de Evidencias</TabsTrigger>
+              </TabsList>
 
-                {/* Escenario 2: El cronograma está PENDIENTE de aprobación */}
-                {cronograma && cronograma.estado === 'PENDIENTE' && (
-                  <div className="space-y-4">
-                    <div className="flex justify-between items-center">
-                      <h3 className="font-semibold">Cronograma Pendiente</h3>
-                      <Badge variant="secondary">Pendiente de Aprobación</Badge>
-                    </div>
-                    <p className="text-sm p-4 border rounded-md bg-slate-50">{cronograma.descripcion_actividades}</p>
-                    {userRole === 'Encargado' && (
-                      <div className="flex gap-4 pt-2">
-                        <Button onClick={() => handleUpdateCronogramaStatus('APROBADO')}>Aprobar</Button>
-                        <Button variant="destructive" onClick={() => handleUpdateCronogramaStatus('RECHAZADO')}>Rechazar</Button>
+              {/* Contenido Pestaña 1: Planificación */}
+              <TabsContent value="planificacion">
+                <Card>
+                  <CardHeader>
+                    <CardTitle>Planificación y Cronograma</CardTitle>
+                    <CardDescription>Pasos a seguir según el Art. 27 del procedimiento.</CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    {/* Lógica condicional del cronograma usando roles reales */}
+                    {!cronograma && userIsTecnico && (<form onSubmit={handleCreateCronograma}>{
+                      <div className="space-y-2">
+                        <p className="text-sm text-muted-foreground">La denuncia ha sido admitida. Elabora el cronograma de trabajo para la aprobación del Encargado.</p>
+                        <Textarea name="descripcion_actividades" placeholder="Detalla las actividades a realizar..." required className="min-h-[120px]" />
+                        <Button type="submit">Enviar Cronograma para Aprobación</Button>
+                      </div>
+                    }</form>)}
+                    {!cronograma && userIsEncargado && (<p>Esperando elaboración...</p>)}
+                    {cronograma?.estado === 'PENDIENTE' && (
+                      <div>
+                        <p>{cronograma.descripcion_actividades}</p>
+                        {userIsEncargado && (
+                          <div className="flex gap-4 pt-4">
+                            <Button onClick={() => handleUpdateCronogramaStatus('APROBADO')}>Aprobar</Button>
+                            <Button variant="destructive" onClick={() => handleUpdateCronogramaStatus('RECHAZADO')}>Rechazar</Button>
+                          </div>
+                        )}
                       </div>
                     )}
-                  </div>
-                )}
+                    {isCronogramaApproved && (<p>{cronograma.descripcion_actividades}</p>)}
+                  </CardContent>
+                </Card>
+              </TabsContent>
 
-                {/* Escenario 3: El cronograma está APROBADO */}
-                {cronograma && cronograma.estado === 'APROBADO' && (
-                  <div className="space-y-4">
-                    <div className="flex justify-between items-center">
-                      <h3 className="font-semibold">Cronograma Aprobado</h3>
-                      <Badge variant="default">Aprobado</Badge>
-                    </div>
-                    <p className="text-sm p-4 border rounded-md bg-slate-50">{cronograma.descripcion_actividades}</p>
-                    {cronograma.fecha_limite_inicial && (
-                      <div className="p-4 border-l-4 border-primary bg-primary/10 rounded-r-lg">
-                        <h4 className="font-bold">Plazo para Informe Final</h4>
-                        <p className="text-lg">
-                          {new Date(cronograma.fecha_limite_inicial).toLocaleDateString('es-ES', { year: 'numeric', month: 'long', day: 'numeric' })}
-                        </p>
-                      </div>
-                    )}
-                  </div>
-                )}
-
-                {/* Escenario 4: El cronograma fue RECHAZADO */}
-                {cronograma && cronograma.estado === 'RECHAZADO' && (
-                  <div className="space-y-4">
-                    <div className="flex justify-between items-center">
-                      <h3 className="font-semibold">Cronograma Observado</h3>
-                      <Badge variant="destructive">Rechazado</Badge>
-                    </div>
-                    <p className="text-sm p-4 border rounded-md bg-slate-50">{cronograma.descripcion_actividades}</p>
-                    {/* Aquí podríamos añadir lógica para que el técnico lo edite y re-envíe */}
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-          )}
-
-          {/* Tarjeta de Evidencias (si está admitida) */}
-          {denuncia.estado === 'admitida' && (
-            <Card>
-              <CardHeader>
-                <CardTitle>Evidencias del Caso</CardTitle>
-                <CardDescription>Adjunta y revisa los documentos de prueba.</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <form onSubmit={handleEvidenceSubmit} className="flex flex-col gap-4 p-4 border rounded-lg mb-6">
-                  <Input type="file" onChange={(e) => setFile(e.target.files ? e.target.files[0] : null)} required />
-                  <Textarea value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Breve descripción de la evidencia" />
-                  <Button type="submit" className="self-end">Subir Evidencia</Button>
-                </form>
-                <Separator />
-                <ul className="mt-4 space-y-4">
-                  {evidencias.length > 0 ? evidencias.map((ev) => (
-                    <li key={ev.id} className="border-b pb-2">
-                      <a href={ev.url_archivo} target="_blank" rel="noopener noreferrer" className="text-primary font-semibold hover:underline">{ev.nombre_archivo}</a>
-                      <p className="text-sm text-muted-foreground">{ev.descripcion}</p>
-                    </li>
-                  )) : <p className="text-sm text-muted-foreground">Aún no se han cargado evidencias.</p>}
-                </ul>
-              </CardContent>
-            </Card>
-          )}
-
-          {/* Tarjeta de Informe Final (si está admitida) */}
-          {denuncia.estado === 'admitida' && (
-            <Card>
-              <CardHeader>
-                <CardTitle>Informe Final</CardTitle>
-                <CardDescription>Redacta las 5 secciones del informe. Una vez guardado, no podrá ser modificado.</CardDescription>
-              </CardHeader>
-              <CardContent>
-                {informe ? (
-                  <div className="space-y-6">
-                    {/* NUEVO: Botón de Exportación */}
-                    <div className="flex justify-between items-center mb-4">
-                      <p className="text-sm text-muted-foreground">Creado el: {new Date(informe.fecha_creacion).toLocaleString()}</p>
-                      <Button variant="outline" size="sm" onClick={handleExportPDF}>
-                        <FileDown className="mr-2 h-4 w-4" />
-                        Exportar a PDF
-                      </Button>
-                    </div>
-                    <Separator className="mb-4" />
-                    <section>
-                      <h3 className="font-semibold border-b pb-2 mb-2">1. Antecedentes</h3>
-                      <p className="prose dark:prose-invert max-w-none text-sm text-muted-foreground">{informe.antecedentes}</p>
-                    </section>
-                    <section>
-                      <h3 className="font-semibold border-b pb-2 mb-2">2. Marco Normativo</h3>
-                      <p className="prose dark:prose-invert max-w-none text-sm text-muted-foreground">{informe.marco_normativo}</p>
-                    </section>
-                    <section>
-                      <h3 className="font-semibold border-b pb-2 mb-2">3. Análisis y Desarrollo del Caso</h3>
-                      <p className="prose dark:prose-invert max-w-none text-sm text-muted-foreground">{informe.analisis_desarrollo}</p>
-                    </section>
-                    <section>
-                      <h3 className="font-semibold border-b pb-2 mb-2">4. Conclusiones</h3>
-                      <p className="prose dark:prose-invert max-w-none text-sm text-muted-foreground">{informe.conclusiones}</p>
-                    </section>
-                    <section>
-                      <h3 className="font-semibold border-b pb-2 mb-2">5. Recomendaciones</h3>
-                      <p className="prose dark:prose-invert max-w-none text-sm text-muted-foreground">{informe.recomendaciones}</p>
-                    </section>
-                  </div>
-                ) : (
-                  // El formulario ahora tiene 5 textareas
-                  <form onSubmit={handleReportSubmit} className="space-y-4">
-                    <div className="space-y-2">
-                      <label>1. Antecedentes</label>
-                      <Textarea name="antecedentes" required className="min-h-[100px]" />
-                    </div>
-                    <div className="space-y-2">
-                      <label>2. Marco Normativo</label>
-                      <Textarea name="marco_normativo" className="min-h-[100px]" />
-                    </div>
-                    <div className="space-y-2">
-                      <label>3. Análisis y Desarrollo del Caso</label>
-                      <Textarea name="analisis_desarrollo" className="min-h-[150px]" />
-                    </div>
-                    <div className="space-y-2">
-                      <label>4. Conclusiones</label>
-                      <Textarea name="conclusiones" required className="min-h-[150px]" />
-                    </div>
-                    <div className="space-y-2">
-                      <label>5. Recomendaciones</label>
-                      <Textarea name="recomendaciones" required className="min-h-[100px]" />
-                    </div>
-                    <Button type="submit" className="w-full">Guardar Informe Final</Button>
-                  </form>
-                )}
-              </CardContent>
-            </Card>
+              {/* Contenido Pestaña 2: Evidencias */}
+              <TabsContent value="evidencias">
+                <Card>
+                  <CardHeader><CardTitle>Gestión de Evidencias</CardTitle></CardHeader>
+                  <CardContent>
+                    <form onSubmit={handleEvidenceSubmit} className="flex flex-col gap-4 p-4 border rounded-lg mb-6">
+                      <Input type="file" onChange={(e) => setFile(e.target.files ? e.target.files[0] : null)} required />
+                      <Textarea value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Breve descripción de la evidencia" />
+                      <Button type="submit" className="self-end">Subir Evidencia</Button>
+                    </form>
+                    <Separator />
+                    <ul className="mt-4 space-y-4">
+                      {evidencias.length > 0 ? evidencias.map((ev) => (
+                        <li key={ev.id} className="border-b pb-2">
+                          <a href={ev.url_archivo} target="_blank" rel="noopener noreferrer" className="text-primary font-semibold hover:underline">{ev.nombre_archivo}</a>
+                          <p className="text-sm text-muted-foreground">{ev.descripcion}</p>
+                        </li>
+                      )) : <p className="text-sm text-muted-foreground">Aún no se han cargado evidencias.</p>}
+                    </ul>
+                  </CardContent>
+                </Card>
+              </TabsContent>
+            </Tabs>
           )}
         </div>
 
-        {/* Columna Derecha: Involucrados */}
+        {/* Columna Derecha: Información y Acciones Finales */}
         <div className="space-y-8">
+          {/* Tarjeta de Plazos */}
+          {isCronogramaApproved && (
+            <Card>
+              <CardHeader><CardTitle>Plazos Clave</CardTitle></CardHeader>
+              <CardContent>
+                {cronograma.fecha_limite_inicial && <p><strong>Fecha Límite:</strong> {new Date(cronograma.fecha_limite_inicial).toLocaleDateString()}</p>}
+                {/* Futura lógica de ampliación */}
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Tarjeta de Informe Final */}
+          <Card>
+            <CardHeader><CardTitle>Informe Final</CardTitle></CardHeader>
+            <CardContent>
+              <p className="text-sm text-muted-foreground mb-4">Una vez completada la investigación, redacta el informe.</p>
+              <Button className="w-full" disabled={!isCronogramaApproved || !!informe} asChild>
+                <Link href={
+                  informe
+                    ? `/dashboard/denuncia/${denuncia.id}/informe/ver`
+                    : `/dashboard/denuncia/${denuncia.id}/informe`
+                }>
+                  {informe ? 'Ver Informe Final' : 'Redactar Informe'}
+                </Link>
+              </Button>
+            </CardContent>
+          </Card>
+
+          {/* Tarjeta de Involucrados */}
           <Card>
             <CardHeader><CardTitle>Involucrados</CardTitle></CardHeader>
             <CardContent className="space-y-4">
               <div>
                 <h3 className="font-semibold mb-2">Denunciante</h3>
-                {/* Usamos .map para renderizar cada nombre de forma legible */}
                 {denuncia.denunciantes.length > 0 ? (
                   <ul className="list-disc list-inside space-y-1 text-muted-foreground">
                     {denuncia.denunciantes.map((persona, index) => (
@@ -557,7 +487,6 @@ export default function DenunciaDetailPage() {
               <Separator />
               <div>
                 <h3 className="font-semibold mb-2">Denunciado(s)</h3>
-                {/* Hacemos lo mismo para los denunciados */}
                 {denuncia.denunciados.length > 0 ? (
                   <ul className="list-disc list-inside space-y-1 text-muted-foreground">
                     {denuncia.denunciados.map((persona, index) => (
