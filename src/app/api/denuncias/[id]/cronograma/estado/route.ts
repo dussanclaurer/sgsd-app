@@ -1,0 +1,68 @@
+// app/api/denuncias/[id]/cronograma/estado/route.ts
+
+import { NextResponse } from 'next/server';
+import { PrismaClient, EstadoCronograma } from '@prisma/client';
+import jwt from 'jsonwebtoken';
+
+const prisma = new PrismaClient();
+
+const verifyToken = (token: string) => {
+    try {
+        return jwt.verify(token, process.env.JWT_SECRET || 'default-secret-key');
+    } catch (error) {
+        return null;
+    }
+};
+
+function addBusinessDays(startDate: Date, days: number): Date {
+    let currentDate = new Date(startDate);
+    let addedDays = 0;
+    while (addedDays < days) {
+        currentDate.setDate(currentDate.getDate() + 1);
+        const dayOfWeek = currentDate.getDay(); 
+        if (dayOfWeek !== 0 && dayOfWeek !== 6) {
+            addedDays++;
+        }
+    }
+    return currentDate;
+}
+
+export async function PATCH(request: Request, context: { params: { id: string } }) {
+    const token = request.headers.get('Authorization')?.split(' ')[1];
+    const decoded: any = token ? verifyToken(token) : null;
+    if (!decoded) {
+        return NextResponse.json({ error: 'No autorizado' }, { status: 401 });
+    }
+    
+    // Aquí podríamos añadir una lógica para verificar que el usuario tenga el rol de "Encargado"
+
+    try {
+        const denunciaId = context.params.id;
+        const { estado } = await request.json();
+
+        if (estado !== EstadoCronograma.APROBADO && estado !== EstadoCronograma.RECHAZADO) {
+            return NextResponse.json({ error: 'Estado no válido.' }, { status: 400 });
+        }
+
+        const dataToUpdate: any = {
+            estado: estado,
+        };
+
+        if (estado === EstadoCronograma.APROBADO) {
+            const fechaAprobacion = new Date();
+            dataToUpdate.fecha_aprobacion = fechaAprobacion;
+            dataToUpdate.fecha_limite_inicial = addBusinessDays(fechaAprobacion, 10);
+        }
+
+        const cronogramaActualizado = await prisma.cronograma.update({
+            where: { denuncia_id: denunciaId },
+            data: dataToUpdate,
+        });
+
+        return NextResponse.json(cronogramaActualizado);
+
+    } catch (error) {
+        console.error("Error al actualizar el estado del cronograma:", error);
+        return NextResponse.json({ error: 'Error interno del servidor.' }, { status: 500 });
+    }
+}

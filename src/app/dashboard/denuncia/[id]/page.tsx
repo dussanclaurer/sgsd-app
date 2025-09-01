@@ -36,6 +36,15 @@ interface Evidencia {
   fecha_subida: string;
 }
 
+interface Cronograma {
+  id: string;
+  descripcion_actividades: string;
+  estado: 'PENDIENTE' | 'APROBADO' | 'RECHAZADO';
+  fecha_creacion: string;
+  fecha_aprobacion: string | null;
+  fecha_limite_inicial: string | null;
+}
+
 interface InformeFinal {
   id: string;
   fecha_creacion: string;
@@ -50,7 +59,8 @@ export default function DenunciaDetailPage() {
   const [denuncia, setDenuncia] = useState<DenunciaDetalle | null>(null);
   const [evidencias, setEvidencias] = useState<Evidencia[]>([]);
   const [informe, setInforme] = useState<InformeFinal | null>(null);
-  const [informeContenido, setInformeContenido] = useState('');
+  const [cronograma, setCronograma] = useState<Cronograma | null>(null);
+  const [userRole, setUserRole] = useState('Tecnico'); 
 
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -74,6 +84,15 @@ export default function DenunciaDetailPage() {
         const response = await fetch(`/api/denuncias/${id}`, {
           headers: { 'Authorization': `Bearer ${token}` },
         });
+
+        const cronogramaRes = await fetch(`/api/denuncias/${id}/cronograma`, {
+          headers: { 'Authorization': `Bearer ${token}` },
+        });
+
+        if (cronogramaRes.ok) {
+          const cronogramaData = await cronogramaRes.json();
+          setCronograma(cronogramaData);
+        }
 
         if (!response.ok) throw new Error('No se pudo cargar la denuncia.');
         const denunciaData = await response.json();
@@ -236,6 +255,56 @@ export default function DenunciaDetailPage() {
     }
   };
 
+  const handleCreateCronograma = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    const descripcion = formData.get('descripcion_actividades') as string;
+
+    const token = localStorage.getItem('authToken');
+    try {
+      const response = await fetch(`/api/denuncias/${id}/cronograma`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`,
+        },
+        body: JSON.stringify({ descripcion_actividades: descripcion }),
+      });
+      if (!response.ok) {
+        const errData = await response.json();
+        throw new Error(errData.error || 'Error al crear el cronograma.');
+      }
+      const nuevoCronograma = await response.json();
+      setCronograma(nuevoCronograma);
+      toast.success('Cronograma creado correctamente.');
+    } catch (err: any) {
+      toast.error(err.message);
+    }
+  };
+
+  const handleUpdateCronogramaStatus = async (newStatus: 'APROBADO' | 'RECHAZADO') => {
+    const token = localStorage.getItem('authToken');
+    try {
+      const response = await fetch(`/api/denuncias/${id}/cronograma/estado`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`,
+        },
+        body: JSON.stringify({ estado: newStatus }),
+      });
+      if (!response.ok) {
+        const errData = await response.json();
+        throw new Error(errData.error || 'Error al actualizar el estado del cronograma.');
+      }
+      const cronogramaActualizado = await response.json();
+      setCronograma(cronogramaActualizado);
+      toast.success(`Cronograma ${newStatus === 'APROBADO' ? 'aprobado' : 'rechazado'} correctamente.`);
+    } catch (err: any) {
+      toast.error(err.message);
+    }
+  };
+
   const getStatusVariant = (status: string) => {
     switch (status) {
       case 'admitida':
@@ -298,6 +367,77 @@ export default function DenunciaDetailPage() {
               </div>
             </CardContent>
           </Card>
+
+          {/* NUEVO: Tarjeta de Planificación y Plazos (solo si está admitida) */}
+          {denuncia.estado === 'admitida' && (
+            <Card>
+              <CardHeader>
+                <CardTitle>Planificación y Plazos</CardTitle>
+                <CardDescription>Gestión del cronograma de trabajo según Art. 27 del procedimiento.</CardDescription>
+              </CardHeader>
+              <CardContent>
+                {/* Escenario 1: No se ha creado un cronograma */}
+                {!cronograma && userRole === 'Tecnico' && (
+                  <form onSubmit={handleCreateCronograma} className="space-y-4">
+                    <p className="text-sm text-muted-foreground">La denuncia ha sido admitida. Elabora el cronograma de trabajo para la aprobación del Encargado.</p>
+                    <Textarea name="descripcion_actividades" placeholder="Detalla las actividades a realizar..." required className="min-h-[120px]" />
+                    <Button type="submit">Enviar Cronograma para Aprobación</Button>
+                  </form>
+                )}
+                {!cronograma && userRole === 'Encargado' && (
+                  <p className="text-sm text-muted-foreground">Esperando que el Técnico elabore el cronograma de trabajo.</p>
+                )}
+
+                {/* Escenario 2: El cronograma está PENDIENTE de aprobación */}
+                {cronograma && cronograma.estado === 'PENDIENTE' && (
+                  <div className="space-y-4">
+                    <div className="flex justify-between items-center">
+                      <h3 className="font-semibold">Cronograma Pendiente</h3>
+                      <Badge variant="secondary">Pendiente de Aprobación</Badge>
+                    </div>
+                    <p className="text-sm p-4 border rounded-md bg-slate-50">{cronograma.descripcion_actividades}</p>
+                    {userRole === 'Encargado' && (
+                      <div className="flex gap-4 pt-2">
+                        <Button onClick={() => handleUpdateCronogramaStatus('APROBADO')}>Aprobar</Button>
+                        <Button variant="destructive" onClick={() => handleUpdateCronogramaStatus('RECHAZADO')}>Rechazar</Button>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* Escenario 3: El cronograma está APROBADO */}
+                {cronograma && cronograma.estado === 'APROBADO' && (
+                  <div className="space-y-4">
+                    <div className="flex justify-between items-center">
+                      <h3 className="font-semibold">Cronograma Aprobado</h3>
+                      <Badge variant="default">Aprobado</Badge>
+                    </div>
+                    <p className="text-sm p-4 border rounded-md bg-slate-50">{cronograma.descripcion_actividades}</p>
+                    {cronograma.fecha_limite_inicial && (
+                      <div className="p-4 border-l-4 border-primary bg-primary/10 rounded-r-lg">
+                        <h4 className="font-bold">Plazo para Informe Final</h4>
+                        <p className="text-lg">
+                          {new Date(cronograma.fecha_limite_inicial).toLocaleDateString('es-ES', { year: 'numeric', month: 'long', day: 'numeric' })}
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* Escenario 4: El cronograma fue RECHAZADO */}
+                {cronograma && cronograma.estado === 'RECHAZADO' && (
+                  <div className="space-y-4">
+                    <div className="flex justify-between items-center">
+                      <h3 className="font-semibold">Cronograma Observado</h3>
+                      <Badge variant="destructive">Rechazado</Badge>
+                    </div>
+                    <p className="text-sm p-4 border rounded-md bg-slate-50">{cronograma.descripcion_actividades}</p>
+                    {/* Aquí podríamos añadir lógica para que el técnico lo edite y re-envíe */}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          )}
 
           {/* Tarjeta de Evidencias (si está admitida) */}
           {denuncia.estado === 'admitida' && (
