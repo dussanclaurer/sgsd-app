@@ -71,3 +71,41 @@ export async function POST(request: Request, context: { params: { id: string } }
         return NextResponse.json({ error: 'Error al crear el cronograma.' }, { status: 500 });
     }
 }
+
+export async function PATCH(request: Request, context: { params: { id: string } }) {
+    const token = request.headers.get('Authorization')?.split(' ')[1];
+    const decoded: any = token ? verifyToken(token) : null;
+    if (!decoded) {
+        return NextResponse.json({ error: 'No autorizado' }, { status: 401 });
+    }
+
+    try {
+        const denunciaId = context.params.id;
+        const { descripcion_actividades } = await request.json();
+
+        if (!descripcion_actividades) {
+            return NextResponse.json({ error: 'La descripción es requerida para reenviar.' }, { status: 400 });
+        }
+
+        const cronogramaExistente = await prisma.cronograma.findUnique({
+            where: { denuncia_id: denunciaId },
+        });
+
+        if (!cronogramaExistente || cronogramaExistente.estado !== 'RECHAZADO') {
+            return NextResponse.json({ error: 'Solo se puede editar un cronograma rechazado.' }, { status: 403 });
+        }
+
+        const cronogramaActualizado = await prisma.cronograma.update({
+            where: { denuncia_id: denunciaId },
+            data: {
+                descripcion_actividades: descripcion_actividades,
+                estado: 'PENDIENTE',
+            },
+        });
+
+        return NextResponse.json(cronogramaActualizado);
+    } catch (error) {
+        console.error("Error al actualizar cronograma:", error);
+        return NextResponse.json({ error: 'Error interno del servidor.' }, { status: 500 });
+    }
+}

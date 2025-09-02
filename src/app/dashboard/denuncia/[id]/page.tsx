@@ -3,7 +3,6 @@
 "use client";
 
 import { useState, useEffect, FormEvent } from 'react';
-import { FileDown } from 'lucide-react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/contexts/AuthContext';
@@ -16,6 +15,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { Separator } from '@/components/ui/separator';
 import { toast } from "sonner";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+
+import { Clock, CheckCircle, XCircle, FileText, RefreshCw, AlertCircle, Info} from 'lucide-react';
 
 
 interface DenunciaDetalle {
@@ -188,75 +189,6 @@ export default function DenunciaDetailPage() {
     }
   };
 
-  const handleReportSubmit = async (event: FormEvent) => {
-    event.preventDefault();
-    const token = localStorage.getItem('authToken');
-    const formData = new FormData(event.currentTarget as HTMLFormElement);
-
-    const informeData = {
-      antecedentes: formData.get('antecedentes'),
-      marco_normativo: formData.get('marco_normativo'),
-      analisis_desarrollo: formData.get('analisis_desarrollo'),
-      conclusiones: formData.get('conclusiones'),
-      recomendaciones: formData.get('recomendaciones'),
-    };
-
-    try {
-      const response = await fetch(`/api/denuncias/${id}/informe`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`,
-        },
-        body: JSON.stringify(informeData),
-      });
-
-      if (!response.ok) {
-        const errData = await response.json();
-        throw new Error(errData.error || 'Error al guardar el informe.');
-      }
-
-      const nuevoInforme = await response.json();
-      setInforme(nuevoInforme);
-      toast.success('Informe final guardado correctamente.');
-
-    } catch (err: any) {
-      toast.error(err.message);
-    }
-  };
-
-  const handleExportPDF = async () => {
-    const token = localStorage.getItem('authToken');
-    toast.info("Generando PDF... por favor, espera.");
-
-    try {
-      const response = await fetch(`/api/denuncias/${denuncia!.id}/informe/export`, {
-        method: 'GET',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-        },
-      });
-
-      if (!response.ok) {
-        throw new Error('No se pudo generar el PDF.');
-      }
-
-      const blob = await response.blob();
-      const url = window.URL.createObjectURL(blob);
-
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `Informe-${denuncia!.codigo_denuncia}.pdf`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      window.URL.revokeObjectURL(url);
-
-    } catch (error: any) {
-      toast.error(error.message);
-    }
-  };
-
   const handleCreateCronograma = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
@@ -302,6 +234,30 @@ export default function DenunciaDetailPage() {
       const cronogramaActualizado = await response.json();
       setCronograma(cronogramaActualizado);
       toast.success(`Cronograma ${newStatus === 'APROBADO' ? 'aprobado' : 'rechazado'} correctamente.`);
+    } catch (err: any) {
+      toast.error(err.message);
+    }
+  };
+
+  const handleResubmitCronograma = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    const descripcion = formData.get('descripcion_actividades') as string;
+
+    const token = localStorage.getItem('authToken');
+    try {
+      const response = await fetch(`/api/denuncias/${id}/cronograma`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+        body: JSON.stringify({ descripcion_actividades: descripcion }),
+      });
+      if (!response.ok) {
+        const errData = await response.json();
+        throw new Error(errData.error || 'Error al reenviar el cronograma.');
+      }
+      const cronogramaActualizado = await response.json();
+      setCronograma(cronogramaActualizado);
+      toast.success('Cronograma reenviado para aprobación.');
     } catch (err: any) {
       toast.error(err.message);
     }
@@ -387,27 +343,160 @@ export default function DenunciaDetailPage() {
                     <CardDescription>Pasos a seguir según el Art. 27 del procedimiento.</CardDescription>
                   </CardHeader>
                   <CardContent>
-                    {/* Lógica condicional del cronograma usando roles reales */}
-                    {!cronograma && userIsTecnico && (<form onSubmit={handleCreateCronograma}>{
-                      <div className="space-y-2">
-                        <p className="text-sm text-muted-foreground">La denuncia ha sido admitida. Elabora el cronograma de trabajo para la aprobación del Encargado.</p>
-                        <Textarea name="descripcion_actividades" placeholder="Detalla las actividades a realizar..." required className="min-h-[120px]" />
-                        <Button type="submit">Enviar Cronograma para Aprobación</Button>
+                    {/* Estado: Sin cronograma - Técnico puede crear */}
+                    {!cronograma && userIsTecnico && (
+                      <form onSubmit={handleCreateCronograma} className="space-y-4">
+                        <div className="space-y-2">
+                          <p className="text-sm text-muted-foreground">
+                            La denuncia ha sido admitida. Elabora el cronograma de trabajo para la aprobación del Encargado.
+                          </p>
+                          <Textarea
+                            name="descripcion_actividades"
+                            placeholder="Detalla las actividades a realizar, plazos y responsables..."
+                            required
+                            className="min-h-[120px]"
+                          />
+                          <Button type="submit" className="mt-2">
+                            <FileText className="mr-2 h-4 w-4" />
+                            Enviar Cronograma para Aprobación
+                          </Button>
+                        </div>
+                      </form>
+                    )}
+
+                    {/* Estado: Sin cronograma - Encargado espera */}
+                    {!cronograma && userIsEncargado && (
+                      <div className="flex flex-col items-center justify-center py-8 text-center">
+                        <Clock className="h-12 w-12 text-muted-foreground mb-4" />
+                        <p className="text-muted-foreground">Esperando elaboración del cronograma por el técnico...</p>
                       </div>
-                    }</form>)}
-                    {!cronograma && userIsEncargado && (<p>Esperando elaboración...</p>)}
+                    )}
+
+                    {/* Estado: Cronograma PENDIENTE de aprobación */}
                     {cronograma?.estado === 'PENDIENTE' && (
-                      <div>
-                        <p>{cronograma.descripcion_actividades}</p>
+                      <div className="space-y-4">
+                        <div className="flex justify-between items-center">
+                          <h3 className="font-semibold">Cronograma en Revisión</h3>
+                          <Badge variant="outline" className="bg-yellow-100 text-yellow-800 border-yellow-200">
+                            <Clock className="mr-1 h-3 w-3" />
+                            Pendiente
+                          </Badge>
+                        </div>
+
+                        <div className="p-4 border rounded-md bg-muted/50">
+                          <p className="whitespace-pre-wrap">{cronograma.descripcion_actividades}</p>
+                        </div>
+
                         {userIsEncargado && (
                           <div className="flex gap-4 pt-4">
-                            <Button onClick={() => handleUpdateCronogramaStatus('APROBADO')}>Aprobar</Button>
-                            <Button variant="destructive" onClick={() => handleUpdateCronogramaStatus('RECHAZADO')}>Rechazar</Button>
+                            <Button
+                              onClick={() => handleUpdateCronogramaStatus('APROBADO')}
+                              className="bg-green-600 hover:bg-green-700"
+                            >
+                              <CheckCircle className="mr-2 h-4 w-4" />
+                              Aprobar
+                            </Button>
+                            <Button
+                              variant="destructive"
+                              onClick={() => handleUpdateCronogramaStatus('RECHAZADO')}
+                            >
+                              <XCircle className="mr-2 h-4 w-4" />
+                              Rechazar
+                            </Button>
+                          </div>
+                        )}
+
+                        {userIsTecnico && (
+                          <p className="text-sm text-muted-foreground">
+                            El cronograma está en revisión por el encargado. Serás notificado una vez se tome una decisión.
+                          </p>
+                        )}
+                      </div>
+                    )}
+
+                    {/* Estado: Cronograma APROBADO */}
+                    {cronograma?.estado === 'APROBADO' && (
+                      <div className="space-y-4">
+                        <div className="flex justify-between items-center">
+                          <h3 className="font-semibold">Cronograma Aprobado</h3>
+                          <Badge variant="outline" className="bg-green-100 text-green-800 border-green-200">
+                            <CheckCircle className="mr-1 h-3 w-3" />
+                            Aprobado
+                          </Badge>
+                        </div>
+
+                        <div className="p-4 border rounded-md bg-green-50">
+                          <p className="whitespace-pre-wrap">{cronograma.descripcion_actividades}</p>
+                        </div>
+
+                        <div className="bg-blue-50 p-4 rounded-md border border-blue-200">
+                          <div className="flex items-start">
+                            <Info className="h-5 w-5 text-blue-600 mr-3 mt-0.5 flex-shrink-0" />
+                            <div>
+                              <h4 className="font-medium text-blue-800">Próximos pasos</h4>
+                              <p className="text-sm text-blue-600 mt-1">
+                                El cronograma ha sido aprobado. Procede con la ejecución de las actividades según lo planificado.
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Mostrar fecha de aprobación si existe */}
+                        {cronograma.fecha_aprobacion && (
+                          <p className="text-sm text-muted-foreground">
+                            Aprobado el: {new Date(cronograma.fecha_aprobacion).toLocaleDateString()}
+                          </p>
+                        )}
+                      </div>
+                    )}
+
+                    {/* Estado: Cronograma RECHAZADO */}
+                    {cronograma?.estado === 'RECHAZADO' && (
+                      <div className="space-y-4">
+                        <div className="flex justify-between items-center">
+                          <h3 className="font-semibold">Cronograma Observado</h3>
+                          <Badge variant="destructive">
+                            <XCircle className="mr-1 h-3 w-3" />
+                            Rechazado
+                          </Badge>
+                        </div>
+
+                        {userIsTecnico ? (
+                          <form onSubmit={handleResubmitCronograma} className="space-y-4 pt-2">
+                            <div className="bg-amber-50 p-4 rounded-md border border-amber-200">
+                              <div className="flex items-start">
+                                <AlertCircle className="h-5 w-5 text-amber-600 mr-3 mt-0.5 flex-shrink-0" />
+                                <div>
+                                  <h4 className="font-medium text-amber-800">Correcciones requeridas</h4>
+                                  <p className="text-sm text-amber-600 mt-1">
+                                    El cronograma fue observado. Realiza las correcciones necesarias y reenvíalo para su aprobación.
+                                  </p>
+                                </div>
+                              </div>
+                            </div>
+                            <Textarea
+                              name="descripcion_actividades"
+                              defaultValue={cronograma.descripcion_actividades}
+                              required
+                              className="min-h-[120px]"
+                            />
+                            <Button type="submit">
+                              <RefreshCw className="mr-2 h-4 w-4" />
+                              Reenviar Cronograma
+                            </Button>
+                          </form>
+                        ) : (
+                          <div className="space-y-3">
+                            <div className="p-4 border rounded-md bg-muted/50">
+                              <p className="whitespace-pre-wrap">{cronograma.descripcion_actividades}</p>
+                            </div>
+                            <p className="text-sm text-muted-foreground">
+                              El técnico debe realizar las correcciones y reenviar el cronograma.
+                            </p>
                           </div>
                         )}
                       </div>
                     )}
-                    {isCronogramaApproved && (<p>{cronograma.descripcion_actividades}</p>)}
                   </CardContent>
                 </Card>
               </TabsContent>
