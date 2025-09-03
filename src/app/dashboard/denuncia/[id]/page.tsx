@@ -14,10 +14,10 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Separator } from '@/components/ui/separator';
 import { toast } from "sonner";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
-import { Clock, CheckCircle, XCircle, FileText, RefreshCw, AlertCircle, Info} from 'lucide-react';
-
+import { Clock, CheckCircle, XCircle, FileText, RefreshCw, AlertCircle, Info } from 'lucide-react';
 
 interface DenunciaDetalle {
   id: string;
@@ -46,6 +46,10 @@ interface Cronograma {
   fecha_creacion: string;
   fecha_aprobacion: string | null;
   fecha_limite_inicial: string | null;
+  ampliacion_solicitada: boolean;
+  estado_ampliacion: 'SOLICITADA' | 'APROBADA' | 'RECHAZADA' | null;
+  justificacion_ampliacion: string | null;
+  fecha_limite_final: string | null;
 }
 
 interface InformeFinal {
@@ -64,7 +68,6 @@ export default function DenunciaDetailPage() {
   const [evidencias, setEvidencias] = useState<Evidencia[]>([]);
   const [informe, setInforme] = useState<InformeFinal | null>(null);
   const [cronograma, setCronograma] = useState<Cronograma | null>(null);
-  const [userRole, setUserRole] = useState('Tecnico');
   const router = useRouter();
   const params = useParams();
   const id = params.id as string;
@@ -72,6 +75,9 @@ export default function DenunciaDetailPage() {
   const [description, setDescription] = useState('');
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [isExtensionDialogOpen, setIsExtensionDialogOpen] = useState(false);
+  const [justificacionAmplacion, setJustificacionAmplacion] = useState('');
+
 
 
   useEffect(() => {
@@ -258,6 +264,49 @@ export default function DenunciaDetailPage() {
       const cronogramaActualizado = await response.json();
       setCronograma(cronogramaActualizado);
       toast.success('Cronograma reenviado para aprobación.');
+    } catch (err: any) {
+      toast.error(err.message);
+    }
+  };
+
+  const handleRequestExtension = async (event: FormEvent) => {
+    event.preventDefault();
+    const token = localStorage.getItem('authToken');
+    try {
+      const response = await fetch(`/api/denuncias/${id}/cronograma/solicitar-ampliacion`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+        body: JSON.stringify({ justificacion: justificacionAmplacion }),
+      });
+      if (!response.ok) {
+        const errData = await response.json();
+        throw new Error(errData.error || 'Error al solicitar la ampliación.');
+      }
+      const cronogramaActualizado = await response.json();
+      setCronograma(cronogramaActualizado);
+      setIsExtensionDialogOpen(false);
+      setJustificacionAmplacion('');
+      toast.success('Solicitud de ampliación enviada.');
+    } catch (err: any) {
+      toast.error(err.message);
+    }
+  };
+
+  const handleApproveExtension = async (decision: 'APROBADA' | 'RECHAZADA') => {
+    const token = localStorage.getItem('authToken');
+    try {
+      const response = await fetch(`/api/denuncias/${id}/cronograma/aprobar-ampliacion`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+        body: JSON.stringify({ estado: decision }),
+      });
+      if (!response.ok) {
+        const errData = await response.json();
+        throw new Error(errData.error || 'Error al procesar la solicitud.');
+      }
+      const cronogramaActualizado = await response.json();
+      setCronograma(cronogramaActualizado);
+      toast.success(`Ampliación ${decision === 'APROBADA' ? 'aprobada' : 'rechazada'}.`);
     } catch (err: any) {
       toast.error(err.message);
     }
@@ -533,9 +582,56 @@ export default function DenunciaDetailPage() {
           {isCronogramaApproved && (
             <Card>
               <CardHeader><CardTitle>Plazos Clave</CardTitle></CardHeader>
-              <CardContent>
-                {cronograma.fecha_limite_inicial && <p><strong>Fecha Límite:</strong> {new Date(cronograma.fecha_limite_inicial).toLocaleDateString()}</p>}
-                {/* Futura lógica de ampliación */}
+              <CardContent className="space-y-4">
+                {/* Muestra la fecha límite final si existe, si no, la inicial asdfa*/}
+                <div>
+                  <h4 className="font-semibold">Fecha Límite para Informe</h4>
+                  <p className={`text-lg font-bold ${cronograma.fecha_limite_final ? 'text-green-600' : ''}`}>
+                    {new Date(cronograma.fecha_limite_final ?? cronograma.fecha_limite_inicial ?? '').toLocaleDateString('es-ES', { year: 'numeric', month: 'long', day: 'numeric' })}
+                  </p>
+                  {cronograma.fecha_limite_final && <Badge variant="default">Plazo Ampliado</Badge>}
+                </div>
+
+                <Separator />
+
+                {/* Lógica para el Técnico */}
+                {userIsTecnico && (
+                  <div>
+                    {(() => {
+                      if (!cronograma.ampliacion_solicitada && cronograma.fecha_limite_inicial) {
+                        const hoy = new Date();
+                        hoy.setHours(0, 0, 0, 0);
+
+                        const fechaLimite = new Date(cronograma.fecha_limite_inicial);
+                        fechaLimite.setHours(0, 0, 0, 0);
+
+                        if (hoy <= fechaLimite) {
+                          return (
+                            <Button onClick={() => setIsExtensionDialogOpen(true)}>
+                              Solicitar Ampliación de Plazo
+                            </Button>
+                          );
+                        }
+                      }
+                      return null;
+                    })()}
+                    {cronograma.estado_ampliacion === 'SOLICITADA' && <Badge variant="secondary">Solicitud de Ampliación Enviada</Badge>}
+                    {cronograma.estado_ampliacion === 'APROBADA' && <Badge variant="default">Ampliación Aprobada</Badge>}
+                    {cronograma.estado_ampliacion === 'RECHAZADA' && <Badge variant="destructive">Ampliación Rechazada</Badge>}
+                  </div>
+                )}
+
+                {/* Lógica para el Encargado */}
+                {userIsEncargado && cronograma.estado_ampliacion === 'SOLICITADA' && (
+                  <div className="p-4 bg-slate-100 rounded-lg space-y-4">
+                    <h4 className="font-semibold">Solicitud de Ampliación Pendiente</h4>
+                    <p className="text-sm border-l-4 pl-3 italic">"{cronograma.justificacion_ampliacion}"</p>
+                    <div className="flex gap-4">
+                      <Button size="sm" onClick={() => handleApproveExtension('APROBADA')}>Aprobar</Button>
+                      <Button size="sm" variant="destructive" onClick={() => handleApproveExtension('RECHAZADA')}>Rechazar</Button>
+                    </div>
+                  </div>
+                )}
               </CardContent>
             </Card>
           )}
@@ -588,6 +684,28 @@ export default function DenunciaDetailPage() {
               </div>
             </CardContent>
           </Card>
+          <Dialog open={isExtensionDialogOpen} onOpenChange={setIsExtensionDialogOpen}>
+            <DialogContent className="sm:max-w-[425px]">
+              <DialogHeader>
+                <DialogTitle>Solicitar Ampliación de Plazo</DialogTitle>
+                <DialogDescription>
+                  Justifica por qué necesitas una ampliación de 5 días hábiles. Esta acción solo se puede realizar una vez.
+                </DialogDescription>
+              </DialogHeader>
+              <form onSubmit={handleRequestExtension} className="space-y-4 py-4">
+                <Textarea
+                  placeholder="Escribe tu justificación aquí..."
+                  value={justificacionAmplacion}
+                  onChange={(e) => setJustificacionAmplacion(e.target.value)}
+                  required
+                  className="min-h-[100px]"
+                />
+                <DialogFooter>
+                  <Button type="submit">Enviar Solicitud</Button>
+                </DialogFooter>
+              </form>
+            </DialogContent>
+          </Dialog>
         </div>
       </main>
     </div>

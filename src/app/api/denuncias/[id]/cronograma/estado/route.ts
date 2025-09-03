@@ -34,7 +34,9 @@ export async function PATCH(request: Request, context: { params: { id: string } 
         return NextResponse.json({ error: 'No autorizado' }, { status: 401 });
     }
     
-    // Aquí podríamos añadir una lógica para verificar que el usuario tenga el rol de "Encargado"
+    if (decoded.rol !== 'encargado_fiscalizacion') {
+        return NextResponse.json({ error: 'Acceso denegado' }, { status: 403 });
+    }
 
     try {
         const denunciaId = context.params.id;
