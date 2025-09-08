@@ -45,10 +45,19 @@ export async function POST(request: Request, context: { params: { id: string } }
 
     try {
         const denunciaId = context.params.id;
-        const { antecedentes, marco_normativo, analisis_desarrollo, conclusiones, recomendaciones } = await request.json();
+        const { 
+            destinatario_nombre, 
+            destinatario_cargo, 
+            referencia,
+            antecedentes, 
+            marco_normativo, 
+            analisis_desarrollo, 
+            conclusiones, 
+            recomendaciones 
+        } = await request.json();
 
-        if (!antecedentes || !conclusiones || !recomendaciones) {
-            return NextResponse.json({ error: 'Antecedentes, Conclusiones y Recomendaciones son campos requeridos.' }, { status: 400 });
+        if (!destinatario_nombre || !referencia || !antecedentes || !conclusiones) {
+            return NextResponse.json({ error: 'Faltan campos requeridos del informe.' }, { status: 400 });
         }
 
         const denuncia = await prisma.denuncia.findUnique({ where: { id: denunciaId } });
@@ -60,6 +69,9 @@ export async function POST(request: Request, context: { params: { id: string } }
             data: {
                 denuncia_id: denunciaId,
                 creado_por_id: decoded.userId,
+                destinatario_nombre,
+                destinatario_cargo,
+                referencia,
                 antecedentes,
                 marco_normativo,
                 analisis_desarrollo,

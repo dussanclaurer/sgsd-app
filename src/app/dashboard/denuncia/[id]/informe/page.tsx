@@ -6,6 +6,8 @@ import { useRouter, useParams } from 'next/navigation';
 import Link from 'next/link';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from '@/components/ui/input';
+import { Separator } from "@/components/ui/separator";
 import { Textarea } from '@/components/ui/textarea';
 import { FormEvent } from 'react';
 import { toast } from "sonner";
@@ -19,8 +21,11 @@ export default function InformeFinalPage() {
         event.preventDefault();
         const token = localStorage.getItem('authToken');
         const formData = new FormData(event.currentTarget);
-        
+
         const informeData = {
+            destinatario_nombre: formData.get('destinatario_nombre') as string,
+            destinatario_cargo: formData.get('destinatario_cargo') as string,
+            referencia: formData.get('referencia') as string,
             antecedentes: formData.get('antecedentes') as string,
             marco_normativo: formData.get('marco_normativo') as string,
             analisis_desarrollo: formData.get('analisis_desarrollo') as string,
@@ -39,10 +44,10 @@ export default function InformeFinalPage() {
                 const errData = await response.json();
                 throw new Error(errData.error || 'Error al guardar el informe.');
             }
-            
+
             toast.success('Informe final guardado correctamente.');
-            router.push(`/dashboard/denuncia/${id}`); 
-            
+            router.push(`/dashboard/denuncia/${id}`);
+
         } catch (error: any) {
             toast.error(error.message);
         }
@@ -65,7 +70,25 @@ export default function InformeFinalPage() {
                             <CardTitle className="text-2xl">Redactar Informe Final</CardTitle>
                             <CardDescription>Complete las cinco secciones del informe. Esta acción es definitiva.</CardDescription>
                         </CardHeader>
-                        <CardContent className="space-y-4">
+                        <CardContent className="space-y-6">
+                            <h3 className="text-lg font-semibold border-b pb-2">Encabezado del Informe</h3>
+                            <div className="grid md:grid-cols-2 gap-4">
+                                <div className="space-y-2">
+                                    <label>A:</label>
+                                    <Input name="destinatario_nombre" placeholder="Nombre del Destinatario" required />
+                                </div>
+                                <div className="space-y-2">
+                                    <label>Cargo del Destinatario:</label>
+                                    <Input name="destinatario_cargo" placeholder="Cargo del Destinatario" required />
+                                </div>
+                            </div>
+                            <div className="space-y-2">
+                                <label>Referencia (REF):</label>
+                                <Input name="referencia" placeholder="Asunto del informe" required />
+                            </div>
+
+                            <Separator className="my-6" />
+
                             <div className="space-y-2">
                                 <label>1. Antecedentes</label>
                                 <Textarea name="antecedentes" required className="min-h-[100px]" />

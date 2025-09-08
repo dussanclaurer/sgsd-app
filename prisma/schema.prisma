@@ -88,14 +88,12 @@ model Cronograma {
   estado                   EstadoCronograma @default(PENDIENTE)
   fecha_aprobacion         DateTime?
 
-  // --- Campos para la gestión de plazos ---
   fecha_limite_inicial     DateTime? // Calculado: fecha_aprobacion + 10 días hábiles
   ampliacion_solicitada    Boolean  @default(false)
   estado_ampliacion        EstadoAmpliacion?
   justificacion_ampliacion String?  @db.Text // Razón por la que el técnico pide más tiempo
   fecha_limite_final       DateTime? // Calculado: fecha_limite_inicial + 5 días hábiles si se aprueba
 
-  // --- Relación con la Denuncia ---
   denuncia     Denuncia @relation(fields: [denuncia_id], references: [id])
   denuncia_id  String   @unique
 }
@@ -120,7 +118,9 @@ model Evidencia {
 model InformeFinal {
   id              String   @id @default(uuid())
   fecha_creacion  DateTime @default(now())
-
+  destinatario_cargo  String @default("")
+  destinatario_nombre String @default("")
+  referencia          String @default("")
   antecedentes        String   @db.Text
   marco_normativo     String   @db.Text
   analisis_desarrollo String   @db.Text
