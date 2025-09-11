@@ -356,7 +356,7 @@ export default function DenunciaDetailPage() {
             <CardContent className="space-y-4">
               <div>
                 <h3 className="font-semibold">Relato de los Hechos</h3>
-                <p className="text-sm text-muted-foreground">{denuncia.relato_hechos}</p>
+                <p className="whitespace-pre-wrap break-words">{denuncia.relato_hechos}</p>
               </div>
               <Separator />
               <div>
@@ -433,7 +433,7 @@ export default function DenunciaDetailPage() {
                         </div>
 
                         <div className="p-4 border rounded-md bg-muted/50">
-                          <p className="whitespace-pre-wrap">{cronograma.descripcion_actividades}</p>
+                          <p className="text-sm text-muted-foreground mt-2 whitespace-pre-wrap break-words">{cronograma.descripcion_actividades}</p>
                         </div>
 
                         {userIsEncargado && (
@@ -475,7 +475,7 @@ export default function DenunciaDetailPage() {
                         </div>
 
                         <div className="p-4 border rounded-md bg-green-50">
-                          <p className="whitespace-pre-wrap">{cronograma.descripcion_actividades}</p>
+                          <p className="text-sm p-4 border rounded-md bg-slate-50 whitespace-pre-wrap break-words">{cronograma.descripcion_actividades}</p>
                         </div>
 
                         <div className="bg-blue-50 p-4 rounded-md border border-blue-200">
@@ -537,7 +537,7 @@ export default function DenunciaDetailPage() {
                         ) : (
                           <div className="space-y-3">
                             <div className="p-4 border rounded-md bg-muted/50">
-                              <p className="whitespace-pre-wrap">{cronograma.descripcion_actividades}</p>
+                              <p className="text-sm p-4 border rounded-md bg-slate-50 whitespace-pre-wrap break-words">{cronograma.descripcion_actividades}</p>
                             </div>
                             <p className="text-sm text-muted-foreground">
                               El técnico debe realizar las correcciones y reenviar el cronograma.
