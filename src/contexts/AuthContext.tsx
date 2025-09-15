@@ -40,15 +40,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setIsLoading(false);
   }, []);
 
-  // --- NUEVA LÓGICA DE LOGIN ---
   const login = (token: string) => {
     localStorage.setItem('authToken', token);
     const decodedUser: AuthUser = jwtDecode(token);
     setUser(decodedUser);
-    router.push('/dashboard');
+    if (decodedUser.rol === 'administrador') {
+      router.push('/admin/usuarios');
+    } else {
+      router.push('/dashboard');
+    }
   };
 
-  // --- NUEVA LÓGICA DE LOGOUT ---
   const logout = () => {
     localStorage.removeItem('authToken');
     setUser(null);

@@ -28,6 +28,10 @@ export async function POST(request: Request) {
     if (!isPasswordCorrect) {
       return NextResponse.json({ error: 'Credenciales inválidas' }, { status: 401 });
     }
+
+    if (!user.activo) {
+      return NextResponse.json({ error: 'La cuenta de este usuario está desactivada.' }, { status: 403 }); 
+    }
     
     const JWT_SECRET = process.env.JWT_SECRET || 'default-secret-key';
 
