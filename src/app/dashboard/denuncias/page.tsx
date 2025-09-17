@@ -114,7 +114,6 @@ export default function HistorialDenunciasPage() {
                 ))}
               </TableBody>
             </Table>
-            {/* Aquí, en el futuro, podríamos añadir controles de paginación */}
           </CardContent>
         </Card>
       </main>

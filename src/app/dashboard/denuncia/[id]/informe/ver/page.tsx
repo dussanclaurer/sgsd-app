@@ -12,13 +12,13 @@ import { toast } from "sonner";
 import { FileDown } from 'lucide-react';
 
 interface InformeFinal {
-  id: string;
-  fecha_creacion: string;
-  antecedentes: string;
-  marco_normativo: string;
-  analisis_desarrollo: string;
-  conclusiones: string;
-  recomendaciones: string;
+    id: string;
+    fecha_creacion: string;
+    antecedentes: string;
+    marco_normativo: string;
+    analisis_desarrollo: string;
+    conclusiones: string;
+    recomendaciones: string;
 }
 
 export default function VerInformeFinalPage() {
@@ -71,8 +71,12 @@ export default function VerInformeFinalPage() {
             a.click();
             a.remove();
             window.URL.revokeObjectURL(url);
-        } catch (error: any) {
-            toast.error(error.message);
+        } catch (error) {
+            if (error instanceof Error) {
+                toast.error(error.message);
+            } else {
+                toast.error("Ocurrió un error inesperado.");
+            }
         }
     };
 
@@ -104,7 +108,7 @@ export default function VerInformeFinalPage() {
                             <p className="whitespace-pre-wrap text-justify">{informe.antecedentes}</p>
                         </section>
                         <Separator />
-                        <section>   
+                        <section>
                             <h2 className="text-lg font-semibold mb-2">2. Marco Normativo</h2>
                             <p className="whitespace-pre-wrap text-justify">{informe.marco_normativo}</p>
                         </section>

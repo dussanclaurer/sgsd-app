@@ -4,12 +4,13 @@
 
 import { useState, FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
-import { useAuth } from '@/contexts/AuthContext'; 
+import { useAuth } from '@/contexts/AuthContext';
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { toast } from "sonner";
 
 export default function LoginPage() {
   const [nombre_usuario, setNombreUsuario] = useState('');
@@ -34,8 +35,12 @@ export default function LoginPage() {
       localStorage.setItem('authToken', data.token);
       router.push('/dashboard');
       login(data.token);
-    } catch (err: any) {
-      setError(err.message);
+    } catch (error) {
+      if (error instanceof Error) {
+        toast.error(error.message);
+      } else {
+        toast.error("Ocurrió un error inesperado.");
+      }
     }
   };
 
@@ -68,7 +73,7 @@ export default function LoginPage() {
                 required
               />
             </div>
-            
+
             {error && (
               <p className="text-sm font-medium text-red-500">{error}</p>
             )}

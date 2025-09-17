@@ -123,8 +123,12 @@ export default function DenunciaDetailPage() {
             setInforme(informeData);
           }
         }
-      } catch (err: any) {
-        setError(err.message);
+      } catch (error) {
+        if (error instanceof Error) {
+          toast.error(error.message);
+        } else {
+          toast.error("Ocurrió un error inesperado.");
+        }
       } finally {
         setIsLoading(false);
       }
@@ -153,8 +157,12 @@ export default function DenunciaDetailPage() {
       setDenuncia(updatedDenuncia);
       toast.success(`Denuncia ${newState} correctamente.`);
 
-    } catch (err: any) {
-      toast.error(err.message);
+    } catch (error) {
+      if (error instanceof Error) {
+        toast.error(error.message);
+      } else {
+        toast.error("Ocurrió un error inesperado.");
+      }
     }
   };
 
@@ -190,8 +198,12 @@ export default function DenunciaDetailPage() {
       setDescription('');
       toast.success('Evidencia subida correctamente.');
 
-    } catch (err: any) {
-      toast.error(err.message);
+    } catch (error) {
+      if (error instanceof Error) {
+        toast.error(error.message);
+      } else {
+        toast.error("Ocurrió un error inesperado.");
+      }
     }
   };
 
@@ -217,8 +229,12 @@ export default function DenunciaDetailPage() {
       const nuevoCronograma = await response.json();
       setCronograma(nuevoCronograma);
       toast.success('Cronograma creado correctamente.');
-    } catch (err: any) {
-      toast.error(err.message);
+    } catch (error) {
+      if (error instanceof Error) {
+        toast.error(error.message);
+      } else {
+        toast.error("Ocurrió un error inesperado.");
+      }
     }
   };
 
@@ -240,8 +256,12 @@ export default function DenunciaDetailPage() {
       const cronogramaActualizado = await response.json();
       setCronograma(cronogramaActualizado);
       toast.success(`Cronograma ${newStatus === 'APROBADO' ? 'aprobado' : 'rechazado'} correctamente.`);
-    } catch (err: any) {
-      toast.error(err.message);
+    } catch (error) {
+      if (error instanceof Error) {
+        toast.error(error.message);
+      } else {
+        toast.error("Ocurrió un error inesperado.");
+      }
     }
   };
 
@@ -264,8 +284,12 @@ export default function DenunciaDetailPage() {
       const cronogramaActualizado = await response.json();
       setCronograma(cronogramaActualizado);
       toast.success('Cronograma reenviado para aprobación.');
-    } catch (err: any) {
-      toast.error(err.message);
+    } catch (error) {
+      if (error instanceof Error) {
+        toast.error(error.message);
+      } else {
+        toast.error("Ocurrió un error inesperado.");
+      }
     }
   };
 
@@ -287,8 +311,12 @@ export default function DenunciaDetailPage() {
       setIsExtensionDialogOpen(false);
       setJustificacionAmplacion('');
       toast.success('Solicitud de ampliación enviada.');
-    } catch (err: any) {
-      toast.error(err.message);
+    } catch (error) {
+      if (error instanceof Error) {
+        toast.error(error.message);
+      } else {
+        toast.error("Ocurrió un error inesperado.");
+      }
     }
   };
 
@@ -307,8 +335,12 @@ export default function DenunciaDetailPage() {
       const cronogramaActualizado = await response.json();
       setCronograma(cronogramaActualizado);
       toast.success(`Ampliación ${decision === 'APROBADA' ? 'aprobada' : 'rechazada'}.`);
-    } catch (err: any) {
-      toast.error(err.message);
+    } catch (error) {
+      if (error instanceof Error) {
+        toast.error(error.message);
+      } else {
+        toast.error("Ocurrió un error inesperado.");
+      }
     }
   };
 

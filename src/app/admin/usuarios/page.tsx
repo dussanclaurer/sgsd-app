@@ -68,9 +68,13 @@ export default function GestionUsuariosPage() {
       if (!response.ok) throw new Error("No se pudo actualizar el estado.");
       toast.success(`Usuario ${user.nombre} ${!user.activo ? 'activado' : 'desactivado'}.`);
       fetchData(); // Recargar la lista de usuarios
-    } catch (error: any) {
-      toast.error(error.message);
+    } catch (error) {
+    if (error instanceof Error) {
+        toast.error(error.message);
+    } else {
+        toast.error("Ocurrió un error inesperado.");
     }
+}
   };
 
   const handleCreateUser = async (event: FormEvent<HTMLFormElement>) => {
@@ -97,9 +101,13 @@ export default function GestionUsuariosPage() {
       toast.success(`Usuario ${data.nombre} creado exitosamente.`);
       setIsDialogOpen(false); 
       fetchData(); 
-    } catch (error: any) {
-      toast.error(error.message);
+    } catch (error) {
+    if (error instanceof Error) {
+        toast.error(error.message);
+    } else {
+        toast.error("Ocurrió un error inesperado.");
     }
+}
   };
 
   if (isLoading) return <p>Cargando usuarios...</p>;

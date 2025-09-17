@@ -3,6 +3,7 @@
 import { NextResponse } from 'next/server';
 import { PrismaClient } from '@prisma/client';
 import jwt from 'jsonwebtoken';
+import { toast } from 'sonner';
 
 const prisma = new PrismaClient();
 
@@ -82,10 +83,11 @@ export async function POST(request: Request, context: { params: { id: string } }
 
         return NextResponse.json(nuevoInforme, { status: 201 });
 
-    } catch (error: any) {
-        if (error.code === 'P2002') {
-            return NextResponse.json({ error: 'Ya existe un informe final para esta denuncia.' }, { status: 409 });
-        }
-        return NextResponse.json({ error: 'Error al crear el informe.' }, { status: 500 });
+    } catch (error) {
+    if (error instanceof Error) {
+        toast.error(error.message);
+    } else {
+        toast.error("Ocurrió un error inesperado.");
     }
+}
 }

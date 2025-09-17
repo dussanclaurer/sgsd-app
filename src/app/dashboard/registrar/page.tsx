@@ -20,15 +20,15 @@ export default function RegistrarDenunciaPage() {
         event.preventDefault();
         const token = localStorage.getItem('authToken');
         const formData = new FormData(event.currentTarget);
-        
+
         // Creamos la nueva estructura de datos basada en el acta
         const nuevaDenuncia = {
             ciudad: formData.get('ciudad'),
-            denunciantes: [{ 
+            denunciantes: [{
                 nombre: formData.get('denunciante_nombre'),
                 ci: formData.get('denunciante_ci')
             }],
-            denunciados: [{ 
+            denunciados: [{
                 nombre: formData.get('denunciado_nombre'),
                 cargo: formData.get('denunciado_cargo')
             }],
@@ -50,12 +50,16 @@ export default function RegistrarDenunciaPage() {
                 const errData = await response.json();
                 throw new Error(errData.error || 'Error al crear la denuncia');
             }
-            
-            toast.success('Denuncia registrada exitosamente.');
-            router.push('/dashboard'); 
 
-        } catch (error: any) {
-            toast.error(error.message);
+            toast.success('Denuncia registrada exitosamente.');
+            router.push('/dashboard');
+
+        } catch (error) {
+            if (error instanceof Error) {
+                toast.error(error.message);
+            } else {
+                toast.error("Ocurrió un error inesperado.");
+            }
         }
     };
 
@@ -83,7 +87,7 @@ export default function RegistrarDenunciaPage() {
                                 <Input name="ciudad" placeholder="Ej: Trinidad" required />
                                 <p className="text-sm text-muted-foreground">La fecha y hora se registrarán automáticamente.</p>
                             </div>
-                            
+
                             <Separator />
 
                             {/* SECCIÓN DENUNCIANTE */}
@@ -117,17 +121,17 @@ export default function RegistrarDenunciaPage() {
                                     </div>
                                 </div>
                             </div>
-                            
+
                             <Separator />
 
                             {/* SECCIÓN HECHOS Y FALTAS */}
-                             <div className="space-y-4">
+                            <div className="space-y-4">
                                 <h3 className="text-lg font-semibold">Descripción de la Denuncia</h3>
                                 <div className="space-y-2">
                                     <label>Relato de los Hechos</label>
                                     <Textarea name="relato_hechos" placeholder="Describe detalladamente los hechos, lugares y fechas..." required className="min-h-[150px]" />
                                 </div>
-                                 <div className="space-y-2">
+                                <div className="space-y-2">
                                     <label>Presunta Comisión de Faltas</label>
                                     <Select name="falta" required>
                                         <SelectTrigger><SelectValue placeholder="Selecciona la gravedad de la falta" /></SelectTrigger>
