@@ -1,6 +1,6 @@
 // app/api/denuncias/[id]/informe/export/route.ts
 
-import { NextResponse } from "next/server";
+import { NextResponse, NextRequest } from "next/server";
 import { PrismaClient } from "@prisma/client";
 import { PDFDocument, PDFFont, rgb } from "pdf-lib";
 import fontkit from "@pdf-lib/fontkit";
@@ -35,7 +35,7 @@ interface DrawTextOptions {
 }
 
 export async function GET(
-  request: Request,
+  request: NextRequest,
   context: { params: { id: string } }
 ) {
   const token = request.headers.get("Authorization")?.split(" ")[1];

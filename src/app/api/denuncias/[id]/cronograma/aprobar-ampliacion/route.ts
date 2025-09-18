@@ -1,6 +1,6 @@
 // app/api/denuncias/[id]/cronograma/aprobar-ampliacion/route.ts
 
-import { NextResponse } from "next/server";
+import { NextResponse, NextRequest } from "next/server";
 import { PrismaClient, EstadoAmpliacion } from "@prisma/client";
 import jwt from "jsonwebtoken";
 
@@ -37,7 +37,7 @@ function addBusinessDays(startDate: Date, days: number): Date {
 }
 
 export async function PATCH(
-  request: Request,
+  request: NextRequest,
   context: { params: { id: string } }
 ) {
   const token = request.headers.get("Authorization")?.split(" ")[1];

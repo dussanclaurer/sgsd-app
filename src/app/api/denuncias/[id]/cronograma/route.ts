@@ -1,6 +1,6 @@
 // app/api/denuncias/[id]/cronograma/route.ts
 
-import { NextResponse } from "next/server";
+import { NextResponse, NextRequest } from "next/server";
 import { PrismaClient, Prisma } from "@prisma/client";
 import jwt from "jsonwebtoken";
 
@@ -24,7 +24,7 @@ const verifyToken = (token: string) => {
 };
 
 export async function GET(
-  request: Request,
+  request: NextRequest,
   context: { params: { id: string } }
 ) {
   const token = request.headers.get("Authorization")?.split(" ")[1];
@@ -52,7 +52,7 @@ export async function GET(
 }
 
 export async function POST(
-  request: Request,
+  request: NextRequest,
   context: { params: { id: string } }
 ) {
   const token = request.headers.get("Authorization")?.split(" ")[1];
@@ -105,7 +105,7 @@ export async function POST(
 }
 
 export async function PATCH(
-  request: Request,
+  request: NextRequest,
   context: { params: { id: string } }
 ) {
   const token = request.headers.get("Authorization")?.split(" ")[1];

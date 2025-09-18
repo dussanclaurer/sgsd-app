@@ -1,6 +1,6 @@
 // app/api/denuncias/route.ts
 
-import { NextResponse } from "next/server";
+import { NextResponse, NextRequest } from "next/server";
 import { PrismaClient } from "@prisma/client";
 import jwt from "jsonwebtoken";
 
@@ -21,7 +21,7 @@ const verifyToken = (token: string) => {
   }
 };
 
-export async function POST(request: Request) {
+export async function POST(request: NextRequest) {
   try {
     const token = request.headers.get("Authorization")?.split(" ")[1];
     const decoded = token ? verifyToken(token) : null;
@@ -74,7 +74,7 @@ export async function POST(request: Request) {
   }
 }
 
-export async function GET(request: Request) {
+export async function GET(request: NextRequest) {
   try {
     const token = request.headers.get("Authorization")?.split(" ")[1];
     if (!token || !verifyToken(token)) {

@@ -1,12 +1,11 @@
 // app/api/roles/route.ts
 
-import { NextResponse } from "next/server";
+import { NextResponse, NextRequest } from "next/server";
 import { PrismaClient } from "@prisma/client";
 import jwt from "jsonwebtoken";
 
 const prisma = new PrismaClient();
 
-// Definimos la estructura del token
 interface JwtPayload {
   userId: string;
   nombre: string;
@@ -24,7 +23,7 @@ const verifyToken = (token: string) => {
   }
 };
 
-export async function GET(request: Request) {
+export async function GET(request: NextRequest) {
   const token = request.headers.get("Authorization")?.split(" ")[1];
   const decoded = token ? verifyToken(token) : null;
   if (!decoded) {

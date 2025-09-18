@@ -1,6 +1,6 @@
 // app/api/denuncias/[id]/cronograma/solicitar-ampliacion/route.ts
 
-import { NextResponse } from "next/server";
+import { NextResponse, NextRequest } from "next/server";
 import { PrismaClient } from "@prisma/client";
 import jwt from "jsonwebtoken";
 
@@ -24,7 +24,7 @@ const verifyToken = (token: string) => {
 };
 
 export async function POST(
-  request: Request,
+  request: NextRequest,
   context: { params: { id: string } }
 ) {
   const token = request.headers.get("Authorization")?.split(" ")[1];

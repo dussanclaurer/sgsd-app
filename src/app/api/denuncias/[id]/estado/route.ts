@@ -1,6 +1,6 @@
 // app/api/denuncias/[id]/estado/route.ts
 
-import { NextResponse } from "next/server";
+import { NextResponse, NextRequest } from "next/server";
 import { PrismaClient, EstadoDenuncia } from "@prisma/client";
 import jwt from "jsonwebtoken";
 
@@ -24,7 +24,7 @@ const verifyToken = (token: string) => {
 };
 
 export async function PATCH(
-  request: Request,
+  request: NextRequest,
   context: { params: { id: string } }
 ) {
   try {
