@@ -656,7 +656,7 @@ export default function DenunciaDetailPage() {
                 {userIsEncargado && cronograma.estado_ampliacion === 'SOLICITADA' && (
                   <div className="p-4 bg-slate-100 rounded-lg space-y-4">
                     <h4 className="font-semibold">Solicitud de Ampliación Pendiente</h4>
-                    <p className="text-sm border-l-4 pl-3 italic">"{cronograma.justificacion_ampliacion}"</p>
+                    <blockquote className="text-sm border-l-4 pl-3 italic">{cronograma.justificacion_ampliacion}</blockquote>
                     <div className="flex gap-4">
                       <Button size="sm" onClick={() => handleApproveExtension('APROBADA')}>Aprobar</Button>
                       <Button size="sm" variant="destructive" onClick={() => handleApproveExtension('RECHAZADA')}>Rechazar</Button>

@@ -2,7 +2,7 @@
 
 import { NextResponse } from "next/server";
 import { PrismaClient } from "@prisma/client";
-import { PDFDocument, rgb } from "pdf-lib";
+import { PDFDocument, PDFFont, rgb } from "pdf-lib";
 import fontkit from "@pdf-lib/fontkit";
 import jwt from "jsonwebtoken";
 import fs from "fs";
@@ -10,7 +10,6 @@ import path from "path";
 
 const prisma = new PrismaClient();
 
-// Definimos la estructura del token
 interface JwtPayload {
   userId: string;
   nombre: string;
@@ -27,6 +26,13 @@ const verifyToken = (token: string) => {
     return null;
   }
 };
+
+interface DrawTextOptions {
+  font: PDFFont;
+  size: number;
+  lineHeight: number;
+  maxWidth: number;
+}
 
 export async function GET(
   request: Request,
@@ -67,7 +73,7 @@ export async function GET(
     const margins = { top: 70, bottom: 70, left: 60, right: 60 };
     let y = height - margins.top;
 
-    const drawText = (text: string, options: any) => {
+    const drawText = (text: string, options: DrawTextOptions) => {
       const { font, size, lineHeight, maxWidth } = options;
       const paragraphs = text.split("\n\n");
 
