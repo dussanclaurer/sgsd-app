@@ -25,7 +25,7 @@ const verifyToken = (token: string) => {
 
 export async function GET(
   request: NextRequest,
-  context: { params: { id: string } }
+  { params }: { params: { id: string } }
 ) {
   const token = request.headers.get("Authorization")?.split(" ")[1];
   if (!token || !verifyToken(token)) {
@@ -34,7 +34,7 @@ export async function GET(
 
   try {
     const cronograma = await prisma.cronograma.findUnique({
-      where: { denuncia_id: context.params.id },
+      where: { denuncia_id: params.id },
     });
     if (!cronograma) {
       return NextResponse.json(
@@ -53,7 +53,7 @@ export async function GET(
 
 export async function POST(
   request: NextRequest,
-  context: { params: { id: string } }
+  { params }: { params: { id: string } }
 ) {
   const token = request.headers.get("Authorization")?.split(" ")[1];
   const decoded = token ? verifyToken(token) : null;
@@ -62,7 +62,7 @@ export async function POST(
   }
 
   try {
-    const denunciaId = context.params.id;
+    const denunciaId = params.id;
     const { descripcion_actividades } = await request.json();
 
     if (!descripcion_actividades) {
@@ -106,7 +106,7 @@ export async function POST(
 
 export async function PATCH(
   request: NextRequest,
-  context: { params: { id: string } }
+  { params}: { params: { id: string } }
 ) {
   const token = request.headers.get("Authorization")?.split(" ")[1];
   const decoded = token ? verifyToken(token) : null;
@@ -115,7 +115,7 @@ export async function PATCH(
   }
 
   try {
-    const denunciaId = context.params.id;
+    const denunciaId = params.id;
     const { descripcion_actividades } = await request.json();
 
     if (!descripcion_actividades) {

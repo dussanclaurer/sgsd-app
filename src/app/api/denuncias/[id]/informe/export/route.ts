@@ -36,7 +36,7 @@ interface DrawTextOptions {
 
 export async function GET(
   request: NextRequest,
-  context: { params: { id: string } }
+  { params }: { params: { id: string } }
 ) {
   const token = request.headers.get("Authorization")?.split(" ")[1];
   if (!token || !verifyToken(token)) {
@@ -44,7 +44,7 @@ export async function GET(
   }
 
   try {
-    const denunciaId = context.params.id;
+    const denunciaId = params.id;
     const informe = await prisma.informeFinal.findUnique({
       where: { denuncia_id: denunciaId },
       include: { denuncia: true, creado_por: true },

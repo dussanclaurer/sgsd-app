@@ -3,6 +3,7 @@
 import { NextResponse, NextRequest } from "next/server";
 import { PrismaClient } from "@prisma/client";
 import jwt from "jsonwebtoken";
+import next from "next";
 
 const prisma = new PrismaClient();
 
@@ -24,8 +25,8 @@ const verifyToken = (token: string) => {
 };
 
 export async function PUT(
-  request: NextRequest,
-  context: { params: { id: string } }
+  request: NextRequest, 
+  { params }: { params: { id: string } }
 ) {
   const token = request.headers.get("Authorization")?.split(" ")[1];
   const decoded = token ? verifyToken(token) : null;
@@ -34,7 +35,7 @@ export async function PUT(
   }
 
   try {
-    const userId = context.params.id;
+    const userId = params.id;
     const body = await request.json();
     const { activo } = body;
 

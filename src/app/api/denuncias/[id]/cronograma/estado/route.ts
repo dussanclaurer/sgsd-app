@@ -38,7 +38,7 @@ function addBusinessDays(startDate: Date, days: number): Date {
 
 export async function PATCH(
   request: NextRequest,
-  context: { params: { id: string } }
+  { params }: { params: { id: string } }
 ) {
   const token = request.headers.get("Authorization")?.split(" ")[1];
   const decoded = token ? verifyToken(token) : null;
@@ -51,7 +51,7 @@ export async function PATCH(
   }
 
   try {
-    const denunciaId = context.params.id;
+    const denunciaId = params.id;
     const { estado } = await request.json();
 
     if (

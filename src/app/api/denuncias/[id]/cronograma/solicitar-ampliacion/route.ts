@@ -25,7 +25,7 @@ const verifyToken = (token: string) => {
 
 export async function POST(
   request: NextRequest,
-  context: { params: { id: string } }
+  { params }: { params: { id: string } }
 ) {
   const token = request.headers.get("Authorization")?.split(" ")[1];
   const decoded = token ? verifyToken(token) : null;
@@ -38,7 +38,7 @@ export async function POST(
   }
 
   try {
-    const denunciaId = context.params.id;
+    const denunciaId = params.id;
     const { justificacion } = await request.json();
 
     if (!justificacion) {
