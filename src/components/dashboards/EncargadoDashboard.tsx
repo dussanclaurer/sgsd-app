@@ -5,11 +5,21 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
-import { Table, TableBody, TableCell, TableRow } from '@/components/ui/table';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { toast } from "sonner";
+
+interface TareaPendiente {
+    id: string;
+    fecha_creacion: string;
+    denuncia: {
+        id: string;
+        codigo_denuncia: string;
+    }
+}
 
 export default function EncargadoDashboard() {
-    const [cronogramas, setCronogramas] = useState<any[]>([]);
-    const [ampliaciones, setAmpliaciones] = useState<any[]>([]);
+    const [cronogramas, setCronogramas] = useState<TareaPendiente[]>([]);
+    const [ampliaciones, setAmpliaciones] = useState<TareaPendiente[]>([]);
     const [isLoading, setIsLoading] = useState(true);
 
     useEffect(() => {
@@ -20,30 +30,46 @@ export default function EncargadoDashboard() {
                     fetch('/api/cronogramas/pendientes', { headers: { 'Authorization': `Bearer ${token}` } }),
                     fetch('/api/cronogramas/ampliaciones-pendientes', { headers: { 'Authorization': `Bearer ${token}` } })
                 ]);
+
+                if (!cronoRes.ok || !ampRes.ok) {
+                    throw new Error("Error al cargar las tareas pendientes.");
+                }
+
                 const cronoData = await cronoRes.json();
                 const ampData = await ampRes.json();
+
                 setCronogramas(cronoData);
                 setAmpliaciones(ampData);
-            } catch (error) { console.error(error); }
+            } catch (error) {
+                if (error instanceof Error) {
+                    console.error(error.message);
+                    toast.error(error.message);
+                }
+            }
             finally { setIsLoading(false); }
         };
         fetchTareas();
     }, []);
 
-    if (isLoading) return <div className="flex justify-center items-center h-screen"><p>Cargando tareas pendientes...</p></div>;
+    if (isLoading) return <p>Cargando tareas pendientes...</p>;
 
     return (
         <div className="space-y-8">
             <Card>
                 <CardHeader>
-                    <CardTitle>Cronogramas Pendientes de Aprobación</CardTitle>
-                    <CardDescription>Estos cronogramas requieren tu revisión y aprobación para iniciar el plazo de investigación.</CardDescription>
+                    <CardTitle>Cronogramas Pendientes de Aprobación ({cronogramas.length})</CardTitle>
+                    <CardDescription>Estos cronogramas requieren tu revisión.</CardDescription>
                 </CardHeader>
                 <CardContent>
                     <Table>
-                        {/* Cabecera de la tabla */}
+                        <TableHeader>
+                            <TableRow>
+                                <TableHead>Código de Denuncia</TableHead>
+                                <TableHead>Fecha de Creación</TableHead>
+                            </TableRow>
+                        </TableHeader>
                         <TableBody>
-                            {cronogramas.map((crono) => (
+                            {cronogramas.length > 0 ? cronogramas.map((crono) => (
                                 <TableRow key={crono.id}>
                                     <TableCell>
                                         <Link href={`/dashboard/denuncia/${crono.denuncia.id}`} className="font-medium text-primary hover:underline">
@@ -52,21 +78,29 @@ export default function EncargadoDashboard() {
                                     </TableCell>
                                     <TableCell>{new Date(crono.fecha_creacion).toLocaleDateString()}</TableCell>
                                 </TableRow>
-                            ))}
+                            )) : (
+                                <TableRow><TableCell colSpan={2} className="text-center">No hay cronogramas pendientes.</TableCell></TableRow>
+                            )}
                         </TableBody>
                     </Table>
                 </CardContent>
             </Card>
+
             <Card>
                 <CardHeader>
-                    <CardTitle>Solicitudes de Ampliación Pendientes</CardTitle>
-                    <CardDescription>Estas solicitudes de ampliación de plazo requieren tu decisión.</CardDescription>
+                    <CardTitle>Solicitudes de Ampliación Pendientes ({ampliaciones.length})</CardTitle>
+                    <CardDescription>Estas solicitudes de plazo requieren tu decisión.</CardDescription>
                 </CardHeader>
                 <CardContent>
                     <Table>
-                        {/* Cabecera de la tabla */}
+                        <TableHeader>
+                            <TableRow>
+                                <TableHead>Código de Denuncia</TableHead>
+                                <TableHead>Fecha de Solicitud</TableHead>
+                            </TableRow>
+                        </TableHeader>
                         <TableBody>
-                            {ampliaciones.map((amp) => (
+                            {ampliaciones.length > 0 ? ampliaciones.map((amp) => (
                                 <TableRow key={amp.id}>
                                     <TableCell>
                                         <Link href={`/dashboard/denuncia/${amp.denuncia.id}`} className="font-medium text-primary hover:underline">
@@ -75,7 +109,9 @@ export default function EncargadoDashboard() {
                                     </TableCell>
                                     <TableCell>{new Date(amp.fecha_creacion).toLocaleDateString()}</TableCell>
                                 </TableRow>
-                            ))}
+                            )) : (
+                                <TableRow><TableCell colSpan={2} className="text-center">No hay solicitudes de ampliación pendientes.</TableCell></TableRow>
+                            )}
                         </TableBody>
                     </Table>
                 </CardContent>

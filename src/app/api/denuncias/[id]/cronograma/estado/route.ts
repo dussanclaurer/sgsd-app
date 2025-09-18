@@ -6,10 +6,17 @@ import jwt from 'jsonwebtoken';
 
 const prisma = new PrismaClient();
 
+// Definimos la estructura del token
+interface JwtPayload {
+    userId: string;
+    nombre: string;
+    rol: string;
+}
+
 const verifyToken = (token: string) => {
     try {
-        return jwt.verify(token, process.env.JWT_SECRET || 'default-secret-key');
-    } catch (error) {
+        return jwt.verify(token, process.env.JWT_SECRET || 'default-secret-key') as JwtPayload;
+    } catch {
         return null;
     }
 };
@@ -29,7 +36,7 @@ function addBusinessDays(startDate: Date, days: number): Date {
 
 export async function PATCH(request: Request, context: { params: { id: string } }) {
     const token = request.headers.get('Authorization')?.split(' ')[1];
-    const decoded: any = token ? verifyToken(token) : null;
+    const decoded = token ? verifyToken(token) : null;
     if (!decoded) {
         return NextResponse.json({ error: 'No autorizado' }, { status: 401 });
     }
@@ -46,7 +53,7 @@ export async function PATCH(request: Request, context: { params: { id: string } 
             return NextResponse.json({ error: 'Estado no válido.' }, { status: 400 });
         }
 
-        const dataToUpdate: any = {
+        const dataToUpdate: { estado: EstadoCronograma, fecha_aprobacion?: Date, fecha_limite_inicial?: Date } = {
             estado: estado,
         };
 
@@ -64,7 +71,9 @@ export async function PATCH(request: Request, context: { params: { id: string } 
         return NextResponse.json(cronogramaActualizado);
 
     } catch (error) {
-        console.error("Error al actualizar el estado del cronograma:", error);
+        if (error instanceof Error) {
+            console.error("Error al actualizar estado del cronograma:", error.message);
+        }
         return NextResponse.json({ error: 'Error interno del servidor.' }, { status: 500 });
     }
 }

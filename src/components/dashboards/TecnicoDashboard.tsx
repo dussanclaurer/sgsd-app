@@ -2,8 +2,7 @@
 
 "use client";
 
-import { useState, useEffect, FormEvent } from 'react';
-import { useRouter } from 'next/navigation';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 
 import { Button } from "@/components/ui/button";
@@ -11,6 +10,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from '@/components/ui/badge';
 import { PlusCircle } from 'lucide-react';
+import { toast } from 'sonner';
 
 interface Denuncia {
     id: string;
@@ -28,10 +28,9 @@ interface Stats {
 }
 
 export default function TecnicoDashboard() {
-    const [denunciasRecientes, setDenunciasRecientes] = useState<any[]>([]);
-    const [stats, setStats] = useState<any | null>(null);
+    const [denunciasRecientes, setDenunciasRecientes] = useState<Denuncia[]>([]);
+    const [stats, setStats] = useState<Stats | null>(null);
     const [isLoading, setIsLoading] = useState(true);
-    const router = useRouter();
 
     useEffect(() => {
         const token = localStorage.getItem('authToken');
@@ -41,30 +40,39 @@ export default function TecnicoDashboard() {
                     fetch('/api/denuncias/stats', { headers: { 'Authorization': `Bearer ${token}` } }),
                     fetch('/api/denuncias?limit=3', { headers: { 'Authorization': `Bearer ${token}` } })
                 ]);
+
+                if (!statsRes.ok || !denunciasRes.ok) {
+                    throw new Error("No se pudieron cargar los datos del dashboard.");
+                }
+
                 const statsData = await statsRes.json();
                 const denunciasData = await denunciasRes.json();
                 setStats(statsData);
                 setDenunciasRecientes(denunciasData);
-            } catch (error) { console.error(error); }
-            finally { setIsLoading(false); }
+            } catch (error) {
+                if (error instanceof Error) {
+                    toast.error(error.message);
+                } else {
+                    toast.error("Error inesperado al cargar los datos.");
+                }
+            } finally {
+                setIsLoading(false);
+            }
         };
         fetchData();
     }, []);
 
     const getStatusVariant = (status: string) => {
         switch (status) {
-            case 'admitida':
-                return 'default';
-            case 'rechazada':
-                return 'destructive';
+            case 'admitida': return 'default';
+            case 'rechazada': return 'destructive';
             case 'observacion':
-            default:
-                return 'secondary';
+            default: return 'secondary';
         }
     };
 
-    if (isLoading) return <div className="flex justify-center items-center h-screen"><p>Cargando datos del técnico...</p></div>;
-
+    if (isLoading) return <p>Cargando datos del técnico...</p>;
+  
     return (
         <div className="space-y-8">
             <div className="flex items-center justify-between">
@@ -77,7 +85,6 @@ export default function TecnicoDashboard() {
                 </Button>
             </div>
 
-            {/* Tarjetas de Estadísticas */}
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
                 <Card>
                     <CardHeader><CardTitle>Denuncias Totales</CardTitle></CardHeader>
@@ -97,7 +104,6 @@ export default function TecnicoDashboard() {
                 </Card>
             </div>
 
-            {/* Tabla de Denuncias Recientes */}
             <Card>
                 <CardHeader>
                     <CardTitle>Últimas Denuncias Registradas</CardTitle>
@@ -117,7 +123,8 @@ export default function TecnicoDashboard() {
                                     <TableCell className="font-medium">
                                         <Link href={`/dashboard/denuncia/${d.id}`} className="text-primary hover:underline">{d.codigo_denuncia}</Link>
                                     </TableCell>
-                                    <TableCell><Badge variant={getStatusVariant(d.estado) as any}>{d.estado.replace('_', ' ')}</Badge></TableCell>
+                                    {/* 4. Corregimos el 'any' del Badge */}
+                                    <TableCell><Badge variant={getStatusVariant(d.estado) as "default" | "destructive" | "secondary" | "outline" | null | undefined}>{d.estado.replace('_', ' ')}</Badge></TableCell>
                                     <TableCell className="text-right">{new Date(d.fecha_creacion).toLocaleDateString()}</TableCell>
                                 </TableRow>
                             ))}

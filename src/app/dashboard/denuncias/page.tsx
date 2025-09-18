@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from '@/components/ui/badge';
-import { Input } from '@/components/ui/input'; 
+import { Input } from '@/components/ui/input';
 
 interface Denuncia {
   id: string;
@@ -53,13 +53,13 @@ export default function HistorialDenunciasPage() {
 
     fetchAllDenuncias();
   }, [router]);
-  
+
   const getStatusVariant = (status: string) => {
     switch (status) {
-        case 'admitida': return 'default';
-        case 'rechazada': return 'destructive';
-        case 'en_observacion':
-        default: return 'secondary';
+      case 'admitida': return 'default';
+      case 'rechazada': return 'destructive';
+      case 'en_observacion':
+      default: return 'secondary';
     }
   };
 
@@ -69,9 +69,9 @@ export default function HistorialDenunciasPage() {
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
       <header className="sticky top-0 z-10 border-b bg-background/95 backdrop-blur">
         <div className="container flex h-16 items-center px-4 md:px-6">
-            <Button variant="outline" asChild>
-                <Link href="/dashboard">← Volver al Dashboard</Link>
-            </Button>
+          <Button variant="outline" asChild>
+            <Link href="/dashboard">← Volver al Dashboard</Link>
+          </Button>
         </div>
       </header>
 
@@ -104,7 +104,7 @@ export default function HistorialDenunciasPage() {
                       </Link>
                     </TableCell>
                     <TableCell>
-                      <Badge variant={getStatusVariant(d.estado) as any}>
+                      <Badge variant={getStatusVariant(d.estado) as "default" | "destructive" | "secondary" | "outline" | null | undefined} className="text-sm">
                         {d.estado.replace('_', ' ')}
                       </Badge>
                     </TableCell>

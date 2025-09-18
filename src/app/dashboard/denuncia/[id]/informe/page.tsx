@@ -48,8 +48,12 @@ export default function InformeFinalPage() {
             toast.success('Informe final guardado correctamente.');
             router.push(`/dashboard/denuncia/${id}`);
 
-        } catch (error: any) {
-            toast.error(error.message);
+        } catch (error) {
+            if (error instanceof Error) {
+                toast.error(error.message);
+            } else {
+                toast.error("Ocurrió un error inesperado.");
+            }
         }
     };
 

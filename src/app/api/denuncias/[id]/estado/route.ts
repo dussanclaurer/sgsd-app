@@ -1,15 +1,24 @@
 // app/api/denuncias/[id]/estado/route.ts
 
-import { NextResponse } from 'next/server';
-import { PrismaClient, EstadoDenuncia } from '@prisma/client';
-import jwt from 'jsonwebtoken';
+import { NextResponse } from "next/server";
+import { PrismaClient, EstadoDenuncia } from "@prisma/client";
+import jwt from "jsonwebtoken";
 
 const prisma = new PrismaClient();
 
+interface JwtPayload {
+  userId: string;
+  nombre: string;
+  rol: string;
+}
+
 const verifyToken = (token: string) => {
   try {
-    return jwt.verify(token, process.env.JWT_SECRET || 'default-secret-key');
-  } catch (error) {
+    return jwt.verify(
+      token,
+      process.env.JWT_SECRET || "default-secret-key"
+    ) as JwtPayload;
+  } catch {
     return null;
   }
 };
@@ -20,18 +29,18 @@ export async function PATCH(
 ) {
   try {
     const denunciaId = context.params.id;
-    const authHeader = request.headers.get('Authorization');
-    const token = authHeader?.split(' ')[1];
-    const decoded: any = token ? verifyToken(token) : null;
-    
+    const authHeader = request.headers.get("Authorization");
+    const token = authHeader?.split(" ")[1];
+    const decoded = token ? verifyToken(token) : null;
+
     if (!decoded) {
-      return NextResponse.json({ error: 'No autorizado' }, { status: 401 });
+      return NextResponse.json({ error: "No autorizado" }, { status: 401 });
     }
 
     const { estado } = await request.json();
 
     if (!Object.values(EstadoDenuncia).includes(estado)) {
-      return NextResponse.json({ error: 'Estado no válido' }, { status: 400 });
+      return NextResponse.json({ error: "Estado no válido" }, { status: 400 });
     }
 
     const updatedDenuncia = await prisma.denuncia.update({
@@ -40,9 +49,13 @@ export async function PATCH(
     });
 
     return NextResponse.json(updatedDenuncia);
-    
   } catch (error) {
-    console.error("Error al actualizar estado:", error);
-    return NextResponse.json({ error: 'Error interno del servidor' }, { status: 500 });
+    if (error instanceof Error) {
+      console.error("Error al actualizar estado:", error.message);
+    }
+    return NextResponse.json(
+      { error: "Error interno del servidor" },
+      { status: 500 }
+    );
   }
 }

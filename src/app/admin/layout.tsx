@@ -5,9 +5,7 @@
 import { useAuth } from "@/contexts/AuthContext";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
-import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { toast } from "sonner";
 
 export default function AdminLayout({
   children,

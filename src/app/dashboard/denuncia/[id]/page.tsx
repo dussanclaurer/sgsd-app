@@ -356,8 +356,7 @@ export default function DenunciaDetailPage() {
     }
   };
 
-  if (isLoading) return <div className="flex justify-center items-center h-screen"><p>Cargando...</p></div>;
-  if (error) return <p className="text-destructive text-center py-10">{error}</p>;
+  if (isLoading || isAuthLoading) return <div className="flex justify-center items-center h-screen"><p>Cargando...</p></div>;
   if (!denuncia) return <p className="text-center py-10">Denuncia no encontrada.</p>;
 
   const isCronogramaApproved = cronograma?.estado === 'APROBADO';
@@ -373,7 +372,7 @@ export default function DenunciaDetailPage() {
             <Link href="/dashboard">← Volver al Dashboard</Link>
           </Button>
           <h1 className="text-xl font-bold text-center">{denuncia.codigo_denuncia}</h1>
-          <Badge variant={getStatusVariant(denuncia.estado) as any} className="text-sm">
+          <Badge variant={getStatusVariant(denuncia.estado) as "default" | "destructive" | "secondary" | "outline" | null | undefined} className="text-sm">
             {denuncia.estado.replace('_', ' ')}
           </Badge>
         </div>

@@ -45,8 +45,12 @@ export default function VerInformeFinalPage() {
                 }
                 const data = await response.json();
                 setInforme(data);
-            } catch (error: any) {
-                toast.error(error.message);
+            } catch (error) {
+                if (error instanceof Error) {
+                    toast.error(error.message);
+                } else {
+                    toast.error("Ocurrió un error inesperado al cargar el informe.");
+                }
             } finally {
                 setIsLoading(false);
             }

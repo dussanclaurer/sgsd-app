@@ -6,17 +6,23 @@ import jwt from 'jsonwebtoken';
 
 const prisma = new PrismaClient();
 
+interface JwtPayload {
+    userId: string;
+    nombre: string;
+    rol: string;
+}
+
 const verifyToken = (token: string) => {
     try {
-        return jwt.verify(token, process.env.JWT_SECRET || 'default-secret-key');
-    } catch (error) {
+        return jwt.verify(token, process.env.JWT_SECRET || 'default-secret-key') as JwtPayload;
+    } catch { 
         return null;
     }
 };
 
 export async function GET(request: Request) {
     const token = request.headers.get('Authorization')?.split(' ')[1];
-    const decoded: any = token ? verifyToken(token) : null;
+    const decoded = token ? verifyToken(token) : null;
     if (!decoded) {
         return NextResponse.json({ error: 'No autorizado' }, { status: 401 });
     }
@@ -27,24 +33,11 @@ export async function GET(request: Request) {
 
     try {
         const cronogramasPendientes = await prisma.cronograma.findMany({
-            where: {
-                estado: 'PENDIENTE',
-            },
-            include: {
-                denuncia: { 
-                    select: {
-                        id: true,
-                        codigo_denuncia: true,
-                    }
-                }
-            },
-            orderBy: {
-                fecha_creacion: 'asc', 
-            }
+            where: { estado: 'PENDIENTE' },
+            include: { denuncia: { select: { id: true, codigo_denuncia: true } } },
+            orderBy: { fecha_creacion: 'asc' }
         });
-
         return NextResponse.json(cronogramasPendientes);
-
     } catch (error) {
         console.error("Error al obtener cronogramas pendientes:", error);
         return NextResponse.json({ error: 'Error interno del servidor' }, { status: 500 });
