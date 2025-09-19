@@ -6,24 +6,23 @@ import reactHooksPlugin from "eslint-plugin-react-hooks";
 /** @type {import('eslint').Linter.FlatConfig[]} */
 const eslintConfig = [
   {
-    ignores: [
-      "node_modules/**",
-      ".next/**",
-    ],
-  },
-  
-  ...tseslint.config({
     files: ["src/**/*.{ts,tsx}"],
-    extends: [
-      ...tseslint.configs.recommended,
-    ],
+    plugins: {
+      "@typescript-eslint": tseslint.plugin,
+    },
     languageOptions: {
+      parser: tseslint.parser,
       parserOptions: {
         project: true,
         tsconfigRootDir: import.meta.dirname,
       },
     },
-  }),
+    rules: {
+      ...tseslint.configs.recommended.rules,
+      "@typescript-eslint/no-explicit-any": "off",
+      "@typescript-eslint/no-unused-vars": ["warn", { "argsIgnorePattern": "^_" }],
+    },
+  },
 
   {
     files: ["src/**/*.{ts,tsx}"],
@@ -35,7 +34,6 @@ const eslintConfig = [
       ...nextPlugin.configs.recommended.rules,
       ...nextPlugin.configs["core-web-vitals"].rules,
       ...reactHooksPlugin.configs.recommended.rules,
-      "@next/next/no-html-link-for-pages": "off",
     },
     languageOptions: {
       globals: {
@@ -44,13 +42,6 @@ const eslintConfig = [
       }
     }
   },
-
-  {
-    rules: {
-      "@typescript-eslint/no-explicit-any": "off",
-      "@typescript-eslint/no-unused-vars": ["warn", { "argsIgnorePattern": "^_" }],
-    }
-  }
 ];
 
 export default eslintConfig;
