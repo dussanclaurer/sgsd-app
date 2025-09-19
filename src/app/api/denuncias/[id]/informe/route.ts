@@ -25,7 +25,7 @@ const verifyToken = (token: string) => {
 
 export async function GET(
   request: NextRequest,
-  {params}: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   const token = request.headers.get("Authorization")?.split(" ")[1];
   if (!token || !verifyToken(token)) {
@@ -33,8 +33,9 @@ export async function GET(
   }
 
   try {
+    const { id } = await params;
     const informe = await prisma.informeFinal.findUnique({
-      where: { denuncia_id: params.id },
+      where: { denuncia_id: id },
     });
     if (!informe) {
       return new NextResponse(null, { status: 204 });
@@ -49,8 +50,8 @@ export async function GET(
 }
 
 export async function POST(
-  request: Request,
-  {params}: { params: { id: string } }
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
 ) {
   const token = request.headers.get("Authorization")?.split(" ")[1];
   const decoded = token ? verifyToken(token) : null;
@@ -60,7 +61,7 @@ export async function POST(
   }
 
   try {
-    const denunciaId = params.id;
+    const { id: denunciaId } = await params;
     const {
       destinatario_nombre,
       destinatario_cargo,
@@ -78,6 +79,7 @@ export async function POST(
         { status: 400 }
       );
     }
+
     const denuncia = await prisma.denuncia.findUnique({
       where: { id: denunciaId },
     });
@@ -87,6 +89,7 @@ export async function POST(
         { status: 403 }
       );
     }
+
     const nuevoInforme = await prisma.informeFinal.create({
       data: {
         denuncia_id: denunciaId,
@@ -101,6 +104,7 @@ export async function POST(
         recomendaciones,
       },
     });
+
     return NextResponse.json(nuevoInforme, { status: 201 });
   } catch (error) {
     if (

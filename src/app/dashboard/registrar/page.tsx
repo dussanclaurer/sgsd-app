@@ -21,7 +21,6 @@ export default function RegistrarDenunciaPage() {
         const token = localStorage.getItem('authToken');
         const formData = new FormData(event.currentTarget);
 
-        // Creamos la nueva estructura de datos basada en el acta
         const nuevaDenuncia = {
             ciudad: formData.get('ciudad'),
             denunciantes: [{

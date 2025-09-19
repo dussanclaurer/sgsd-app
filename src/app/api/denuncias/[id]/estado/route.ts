@@ -25,10 +25,10 @@ const verifyToken = (token: string) => {
 
 export async function PATCH(
   request: NextRequest,
-  { params}: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const denunciaId = params.id;
+    const { id: denunciaId } = await params;
     const authHeader = request.headers.get("Authorization");
     const token = authHeader?.split(" ")[1];
     const decoded = token ? verifyToken(token) : null;
@@ -45,7 +45,7 @@ export async function PATCH(
 
     const updatedDenuncia = await prisma.denuncia.update({
       where: { id: denunciaId },
-      data: { estado: estado },
+      data: { estado },
     });
 
     return NextResponse.json(updatedDenuncia);

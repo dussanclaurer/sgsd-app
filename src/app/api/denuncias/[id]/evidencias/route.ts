@@ -33,7 +33,7 @@ const verifyToken = (token: string) => {
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   const authHeader = request.headers.get("Authorization");
   const token = authHeader?.split(" ")[1];
@@ -43,11 +43,12 @@ export async function GET(
   }
 
   try {
-    const denuncias = await prisma.evidencia.findMany({
-      where: { denuncia_id: params.id },
+    const { id } = await params; // ← await aquí
+    const evidencias = await prisma.evidencia.findMany({
+      where: { denuncia_id: id },
       orderBy: { fecha_subida: "desc" },
     });
-    return NextResponse.json(denuncias);
+    return NextResponse.json(evidencias);
   } catch (error) {
     return NextResponse.json(
       { error: "Error al obtener evidencias" },
@@ -57,8 +58,8 @@ export async function GET(
 }
 
 export async function POST(
-  request: Request,
-  { params }: { params: { id: string } }
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
 ) {
   const token = request.headers.get("Authorization")?.split(" ")[1];
   const decoded = token ? verifyToken(token) : null;
@@ -67,7 +68,7 @@ export async function POST(
   }
 
   try {
-    const denunciaId = params.id;
+    const { id: denunciaId } = await params; // ← await aquí
 
     const denuncia = await prisma.denuncia.findUnique({
       where: { id: denunciaId },
