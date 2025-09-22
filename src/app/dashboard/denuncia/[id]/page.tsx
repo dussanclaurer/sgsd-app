@@ -669,17 +669,29 @@ export default function DenunciaDetailPage() {
 
           {/* Tarjeta de Informe Final */}
           <Card>
-            <CardHeader><CardTitle>Informe Final</CardTitle></CardHeader>
+            <CardHeader>
+              <CardTitle>Informe Final</CardTitle>
+            </CardHeader>
             <CardContent>
-              <p className="text-sm text-muted-foreground mb-4">Una vez completada la investigación, redacta el informe.</p>
-              <Button className="w-full" disabled={!isCronogramaApproved || !!informe} asChild>
-                <Link href={
-                  informe
-                    ? `/dashboard/denuncia/${denuncia.id}/informe/ver`
-                    : `/dashboard/denuncia/${denuncia.id}/informe`
-                }>
-                  {informe ? 'Ver Informe Final' : 'Redactar Informe'}
-                </Link>
+              <p className="text-sm text-muted-foreground mb-4">
+                Una vez completada la investigación, redacta el informe.
+              </p>
+
+              <Button
+                className="w-full"
+                disabled={
+                  denuncia.estado !== 'rechazada' &&
+                  !(denuncia.estado === 'admitida' && isCronogramaApproved)
+                }
+                onClick={() => {
+                  router.push(
+                    informe
+                      ? `/dashboard/denuncia/${denuncia.id}/informe/ver`
+                      : `/dashboard/denuncia/${denuncia.id}/informe`
+                  );
+                }}
+              >
+                {informe ? 'Ver Informe Final' : 'Redactar Informe'}
               </Button>
             </CardContent>
           </Card>

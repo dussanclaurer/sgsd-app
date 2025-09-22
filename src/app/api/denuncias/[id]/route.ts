@@ -16,7 +16,7 @@ const verifyToken = (token: string) => {
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const token = request.headers.get("Authorization")?.split(" ")[1];
@@ -25,9 +25,9 @@ export async function GET(
       return NextResponse.json({ error: "No autorizado" }, { status: 401 });
     }
 
-    const denunciaId = params.id;
+    const { id } = await params;
     const denuncia = await prisma.denuncia.findUnique({
-      where: { id: denunciaId },
+      where: { id },
     });
 
     if (!denuncia) {

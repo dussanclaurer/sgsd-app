@@ -95,11 +95,25 @@ export default function RegistrarDenunciaPage() {
                                 <div className="grid md:grid-cols-2 gap-4">
                                     <div className="space-y-2">
                                         <label>Nombre(s) Completo(s)</label>
-                                        <Input name="denunciante_nombre" required />
+                                        <Input
+                                            name="denunciante_nombre"
+                                            required
+                                            pattern="^[A-Za-zÁÉÍÓÚáéíóúÑñ\s]{3,60}$"
+                                            title="Solo letras, acentos y espacios (mín. 3, máx. 60 caracteres)"
+                                            placeholder="Ej: Juan Carlos"
+                                        />
                                     </div>
                                     <div className="space-y-2">
                                         <label>Cédula de Identidad</label>
-                                        <Input name="denunciante_ci" required />
+                                        <Input
+                                            name="denunciante_ci"
+                                            required
+                                            type="text"
+                                            inputMode="numeric"
+                                            pattern="\d{6,10}"
+                                            title="Ingrese entre 6 y 10 dígitos numéricos"
+                                            placeholder="Ej: 12345678"
+                                        />
                                     </div>
                                 </div>
                             </div>
@@ -112,7 +126,13 @@ export default function RegistrarDenunciaPage() {
                                 <div className="grid md:grid-cols-2 gap-4">
                                     <div className="space-y-2">
                                         <label>Nombre(s) Completo(s)</label>
-                                        <Input name="denunciado_nombre" required />
+                                        <Input
+                                            name="denunciado_nombre"
+                                            required
+                                            pattern="^[A-Za-zÁÉÍÓÚáéíóúÑñ\s]{3,60}$"
+                                            title="Solo letras, acentos y espacios (mín. 3, máx. 60 caracteres)"
+                                            placeholder="Ej: María López"
+                                        />
                                     </div>
                                     <div className="space-y-2">
                                         <label>Cargo</label>
