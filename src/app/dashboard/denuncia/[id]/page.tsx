@@ -26,7 +26,7 @@ interface DenunciaDetalle {
   falta: string;
   relato_hechos: string;
   fecha_creacion: string;
-
+  motivo_rechazo: string | null;
   denunciantes: { nombre: string }[];
   denunciados: { nombre: string }[];
 }
@@ -661,6 +661,36 @@ export default function DenunciaDetailPage() {
                       <Button size="sm" onClick={() => handleApproveExtension('APROBADA')}>Aprobar</Button>
                       <Button size="sm" variant="destructive" onClick={() => handleApproveExtension('RECHAZADA')}>Rechazar</Button>
                     </div>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          )}
+
+          {/* NUEVO: Tarjeta para el Informe de Rechazo (solo si está rechazada) */}
+          {denuncia.estado === 'rechazada' && (
+            <Card className="md:col-span-2">
+              <CardHeader>
+                <CardTitle className="text-destructive">Informe de Rechazo</CardTitle>
+              </CardHeader>
+              <CardContent>
+                {denuncia.motivo_rechazo ? (
+                  // Si ya hay un informe, lo mostramos
+                  <p className="text-sm text-muted-foreground whitespace-pre-wrap">
+                    {denuncia.motivo_rechazo}
+                  </p>
+                ) : (
+                  // Si no hay informe, mostramos el botón para crearlo
+                  <div className="text-center space-y-4">
+                    <p className="text-sm text-muted-foreground mb-4">
+                      La denuncia fue rechazada. Es necesario redactar el informe de justificación.
+                    </p>
+                    <Button className="w-full"
+                    asChild>
+                      <Link href={`/dashboard/denuncia/${denuncia.id}/rechazo`}>
+                        Redactar Informe de Rechazo
+                      </Link>
+                    </Button>
                   </div>
                 )}
               </CardContent>

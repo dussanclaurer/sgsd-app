@@ -70,6 +70,7 @@ model Denuncia {
   relato_hechos     String   @db.Text
   falta             TipoFalta
   estado            EstadoDenuncia @default(observacion)
+  motivo_rechazo           String?  @db.Text 
   fecha_creacion    DateTime @default(now())
   fecha_actualizacion DateTime? @updatedAt
 
