@@ -30,7 +30,17 @@ export default function DashboardPage() {
               className="h-12 w-auto dark:invert"
             />
           </div>
-          <Button variant="outline" onClick={logout}>Cerrar Sesión</Button>
+          <div className="flex items-center gap-4">
+            {user && (
+                <div className="text-right">
+                    <p className="font-semibold text-sm">{user.nombre}</p>
+                    <p className="text-xs text-muted-foreground capitalize">
+                        {user.rol.replace('_', ' ')}
+                    </p>
+                </div>
+            )}
+            <Button variant="outline" onClick={logout}>Cerrar Sesión</Button>
+        </div>
         </div>
       </header>
 
