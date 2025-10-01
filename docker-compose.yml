@@ -21,7 +21,7 @@ services:
     depends_on:
       - db 
     environment:
-      - DATABASE_URL=postgresql://postgres:12345678@db:5432/sgsd
+      - DATABASE_URL=postgresql://postgres:12345678@db:5432/sgsd?connect_timeout=300
       - JWT_SECRET=una-clave-secreta-muy-fuerte-para-docker
 
 volumes:
