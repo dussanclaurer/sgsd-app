@@ -25,6 +25,7 @@ interface Stats {
     en_observacion: number;
     admitida: number;
     rechazada: number;
+    informes_finales: number;
 }
 
 export default function TecnicoDashboard() {
@@ -72,7 +73,7 @@ export default function TecnicoDashboard() {
     };
 
     if (isLoading) return <p>Cargando datos del técnico...</p>;
-  
+
     return (
         <div className="space-y-8">
             <div className="flex items-center justify-between">
@@ -97,6 +98,10 @@ export default function TecnicoDashboard() {
                 <Card>
                     <CardHeader><CardTitle>Admitidas</CardTitle></CardHeader>
                     <CardContent><p className="text-4xl font-bold">{stats?.admitida ?? 0}</p></CardContent>
+                </Card>
+                <Card className="border-green-500">
+                    <CardHeader><CardTitle>Informes Finales</CardTitle></CardHeader>
+                    <CardContent><p className="text-4xl font-bold text-green-600">{stats?.informes_finales ?? 0}</p></CardContent>
                 </Card>
                 <Card>
                     <CardHeader><CardTitle>Rechazadas</CardTitle></CardHeader>
@@ -123,7 +128,6 @@ export default function TecnicoDashboard() {
                                     <TableCell className="font-medium">
                                         <Link href={`/dashboard/denuncia/${d.id}`} className="text-primary hover:underline">{d.codigo_denuncia}</Link>
                                     </TableCell>
-                                    {/* 4. Corregimos el 'any' del Badge */}
                                     <TableCell><Badge variant={getStatusVariant(d.estado) as "default" | "destructive" | "secondary" | "outline" | null | undefined}>{d.estado.replace('_', ' ')}</Badge></TableCell>
                                     <TableCell className="text-right">{new Date(d.fecha_creacion).toLocaleDateString()}</TableCell>
                                 </TableRow>

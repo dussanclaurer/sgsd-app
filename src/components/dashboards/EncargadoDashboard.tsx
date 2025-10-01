@@ -6,6 +6,8 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Badge } from '@/components/ui/badge';
+import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 
 interface TareaPendiente {
@@ -17,7 +19,15 @@ interface TareaPendiente {
     }
 }
 
+interface Denuncia {
+    id: string;
+    codigo_denuncia: string;
+    estado: string;
+    falta: string;
+    fecha_creacion: string;
+}
 export default function EncargadoDashboard() {
+    const [denunciasRecientes, setDenunciasRecientes] = useState<Denuncia[]>([]);
     const [cronogramas, setCronogramas] = useState<TareaPendiente[]>([]);
     const [ampliaciones, setAmpliaciones] = useState<TareaPendiente[]>([]);
     const [isLoading, setIsLoading] = useState(true);
@@ -26,9 +36,11 @@ export default function EncargadoDashboard() {
         const token = localStorage.getItem('authToken');
         const fetchTareas = async () => {
             try {
-                const [cronoRes, ampRes] = await Promise.all([
+                const [cronoRes, ampRes, denunciasRes] = await Promise.all([
                     fetch('/api/cronogramas/pendientes', { headers: { 'Authorization': `Bearer ${token}` } }),
-                    fetch('/api/cronogramas/ampliaciones-pendientes', { headers: { 'Authorization': `Bearer ${token}` } })
+                    fetch('/api/cronogramas/ampliaciones-pendientes', { headers: { 'Authorization': `Bearer ${token}` } }),
+                    fetch('/api/denuncias?limit=3', { headers: { 'Authorization': `Bearer ${token}` } })
+
                 ]);
 
                 if (!cronoRes.ok || !ampRes.ok) {
@@ -37,9 +49,12 @@ export default function EncargadoDashboard() {
 
                 const cronoData = await cronoRes.json();
                 const ampData = await ampRes.json();
+                const denunciasData = await denunciasRes.json();
 
                 setCronogramas(cronoData);
                 setAmpliaciones(ampData);
+                setDenunciasRecientes(denunciasData);
+
             } catch (error) {
                 if (error instanceof Error) {
                     console.error(error.message);
@@ -50,6 +65,15 @@ export default function EncargadoDashboard() {
         };
         fetchTareas();
     }, []);
+
+    const getStatusVariant = (status: string) => {
+        switch (status) {
+            case 'admitida': return 'default';
+            case 'rechazada': return 'destructive';
+            case 'observacion':
+            default: return 'secondary';
+        }
+    };
 
     if (isLoading) return <p>Cargando tareas pendientes...</p>;
 
@@ -114,6 +138,38 @@ export default function EncargadoDashboard() {
                             )}
                         </TableBody>
                     </Table>
+                </CardContent>
+            </Card>
+            <Card>
+                <CardHeader>
+                    <CardTitle>Últimas Denuncias Registradas</CardTitle>
+                </CardHeader>
+                <CardContent>
+                    <Table>
+                        <TableHeader>
+                            <TableRow>
+                                <TableHead>Código</TableHead>
+                                <TableHead>Estado</TableHead>
+                                <TableHead className="text-right">Fecha</TableHead>
+                            </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                            {denunciasRecientes.map((d) => (
+                                <TableRow key={d.id}>
+                                    <TableCell className="font-medium">
+                                        <Link href={`/dashboard/denuncia/${d.id}`} className="text-primary hover:underline">{d.codigo_denuncia}</Link>
+                                    </TableCell>
+                                    <TableCell><Badge variant={getStatusVariant(d.estado) as "default" | "destructive" | "secondary" | "outline" | null | undefined}>{d.estado.replace('_', ' ')}</Badge></TableCell>
+                                    <TableCell className="text-right">{new Date(d.fecha_creacion).toLocaleDateString()}</TableCell>
+                                </TableRow>
+                            ))}
+                        </TableBody>
+                    </Table>
+                    <div className="flex justify-end mt-4">
+                        <Button variant="outline" asChild>
+                            <Link href="/dashboard/denuncias">Ver Todas las Denuncias</Link>
+                        </Button>
+                    </div>
                 </CardContent>
             </Card>
         </div>

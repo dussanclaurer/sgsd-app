@@ -3,6 +3,7 @@
 import { NextResponse, NextRequest } from 'next/server';
 import { PrismaClient } from '@prisma/client';
 import jwt from 'jsonwebtoken';
+import { info } from 'console';
 
 const prisma = new PrismaClient();
 
@@ -21,11 +22,13 @@ export async function GET(request: NextRequest) {
     }
 
     try {
-        const [total, en_observacion, admitida, rechazada] = await Promise.all([
+        const [total, en_observacion, admitida, rechazada,informes_finales] = await Promise.all([
             prisma.denuncia.count(),
             prisma.denuncia.count({ where: { estado: 'observacion' } }),
             prisma.denuncia.count({ where: { estado: 'admitida' } }),
             prisma.denuncia.count({ where: { estado: 'rechazada' } }),
+            prisma.informeFinal.count(), 
+
         ]);
 
         return NextResponse.json({
@@ -33,6 +36,7 @@ export async function GET(request: NextRequest) {
             en_observacion,
             admitida,
             rechazada,
+            informes_finales,
         });
 
     } catch (error) {
