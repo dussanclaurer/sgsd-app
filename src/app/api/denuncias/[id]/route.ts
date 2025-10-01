@@ -48,24 +48,24 @@ export async function GET(
 
 export async function PATCH(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  context: { params: Promise<{ id: string }> }
 ) {
   const token = request.headers.get("Authorization")?.split(" ")[1];
-
   if (!token || !verifyToken(token)) {
     return NextResponse.json({ error: "No autorizado" }, { status: 401 });
   }
 
   try {
     const { estado } = await request.json();
-
     if (!Object.values(EstadoDenuncia).includes(estado)) {
       return NextResponse.json({ error: "Estado no válido" }, { status: 400 });
     }
 
+    const { id } = await context.params;
+
     const updatedDenuncia = await prisma.denuncia.update({
-      where: { id: params.id },
-      data: { estado: estado },
+      where: { id },
+      data: { estado },
     });
 
     return NextResponse.json(updatedDenuncia);
