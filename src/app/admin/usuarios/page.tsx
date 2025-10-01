@@ -46,7 +46,7 @@ export default function GestionUsuariosPage() {
       const rolesData = await rolesRes.json();
       setUsers(usersData);
       setRoles(rolesData);
-    } catch (error) {
+    } catch {
       toast.error("Error al cargar los datos.");
     } finally {
       setIsLoading(false);

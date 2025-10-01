@@ -1,0 +1,28 @@
+# docker-compose.yml
+
+services:
+  db:
+    image: postgres:15-alpine
+    restart: always
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=12345678
+      - POSTGRES_DB=sgsd
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+
+  app:
+    build: . 
+    restart: always
+    ports:
+      - "3000:3000"
+    depends_on:
+      - db 
+    environment:
+      - DATABASE_URL=postgresql://postgres:12345678@db:5432/sgsd
+      - JWT_SECRET=una-clave-secreta-muy-fuerte-para-docker
+
+volumes:
+  postgres_data:

@@ -46,7 +46,7 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ token });
 
-  } catch (error) {
+  } catch {
     return NextResponse.json({ error: 'Error en el servidor' }, { status: 500 });
   }
 }

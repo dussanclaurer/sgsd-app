@@ -49,7 +49,7 @@ export async function GET(
       orderBy: { fecha_subida: "desc" },
     });
     return NextResponse.json(evidencias);
-  } catch (error) {
+  } catch {
     return NextResponse.json(
       { error: "Error al obtener evidencias" },
       { status: 500 }

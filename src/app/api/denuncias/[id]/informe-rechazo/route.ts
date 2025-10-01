@@ -39,7 +39,7 @@ export async function PATCH(request: NextRequest, { params }: { params: { id: st
         });
 
         return NextResponse.json(updatedDenuncia);
-    } catch (error) { 
+    } catch { 
     return NextResponse.json(
       { error: "Error en el servidor" },
       { status: 500 }

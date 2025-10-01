@@ -44,7 +44,7 @@ export async function GET(
       );
     }
     return NextResponse.json(cronograma);
-  } catch (error) {
+  } catch {
     return NextResponse.json(
       { error: "Error al obtener el cronograma" },
       { status: 500 }

@@ -74,7 +74,6 @@ export default function DenunciaDetailPage() {
   const [file, setFile] = useState<File | null>(null);
   const [description, setDescription] = useState('');
   const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
   const [isExtensionDialogOpen, setIsExtensionDialogOpen] = useState(false);
   const [justificacionAmplacion, setJustificacionAmplacion] = useState('');
 

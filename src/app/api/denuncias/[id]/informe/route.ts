@@ -41,7 +41,7 @@ export async function GET(
       return new NextResponse(null, { status: 204 });
     }
     return NextResponse.json(informe);
-  } catch (error) {
+  } catch {
     return NextResponse.json(
       { error: "Error al obtener el informe" },
       { status: 500 }

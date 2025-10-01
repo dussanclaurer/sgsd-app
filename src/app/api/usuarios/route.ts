@@ -39,7 +39,7 @@ export async function GET(request: NextRequest) {
     });
 
     const usersWithoutPasswords = users.map((user) => {
-      const { password_hash, ...userWithoutPassword } = user;
+      const {...userWithoutPassword } = user;
       return userWithoutPassword;
     });
 
@@ -83,7 +83,7 @@ export async function POST(request: Request) {
       },
     });
 
-    const { password_hash: _, ...userWithoutPassword } = newUser;
+    const {...userWithoutPassword } = newUser;
     return NextResponse.json(userWithoutPassword, { status: 201 });
   } catch (error) {
     if (

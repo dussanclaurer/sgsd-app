@@ -3,14 +3,13 @@
 import { NextResponse, NextRequest } from 'next/server';
 import { PrismaClient } from '@prisma/client';
 import jwt from 'jsonwebtoken';
-import { info } from 'console';
 
 const prisma = new PrismaClient();
 
 const verifyToken = (token: string) => {
     try {
         return jwt.verify(token, process.env.JWT_SECRET || 'default-secret-key');
-    } catch (error) {
+    } catch {
         return null;
     }
 };

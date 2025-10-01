@@ -9,7 +9,7 @@ const prisma = new PrismaClient();
 const verifyToken = (token: string) => {
   try {
     return jwt.verify(token, process.env.JWT_SECRET || "default-secret-key");
-  } catch (error) {
+  } catch {
     return null;
   }
 };
@@ -38,7 +38,7 @@ export async function GET(
     }
 
     return NextResponse.json(denuncia);
-  } catch (error) {
+  } catch {
     return NextResponse.json(
       { error: "Error interno del servidor" },
       { status: 500 }
@@ -69,7 +69,7 @@ export async function PATCH(
     });
 
     return NextResponse.json(updatedDenuncia);
-  } catch (error) {
+  } catch {
     return NextResponse.json(
       { error: "Error interno del servidor" },
       { status: 500 }

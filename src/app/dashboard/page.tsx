@@ -2,7 +2,6 @@
 "use client";
 
 import { useAuth } from "@/contexts/AuthContext";
-import { useRouter } from 'next/navigation';
 import { Button } from "@/components/ui/button";
 
 import TecnicoDashboard from "@/components/dashboards/TecnicoDashboard";
@@ -10,9 +9,7 @@ import EncargadoDashboard from "@/components/dashboards/EncargadoDashboard";
 
 export default function DashboardPage() {
   const { user, isLoading, logout } = useAuth();
-  const router = useRouter();
   
-
   console.log("Usuario desde AuthContext:", user);
 
   if (isLoading) {
