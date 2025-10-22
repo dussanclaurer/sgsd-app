@@ -34,6 +34,17 @@ interface DrawTextOptions {
   maxWidth: number;
 }
 
+const getFullRoleName = (roleName: string) => {
+  switch (roleName.toLowerCase()) {
+    case "tecnico_control":
+      return "TÉCNICO DE CONTROL Y FISCALIZACIÓN";
+    case "encargado_fiscalizacion":
+      return "ENCARGADO DE CONTROL Y FISCALIZACIÓN";
+    default:
+      return roleName.replace(/_/g, " ").toUpperCase();
+  }
+};
+
 export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
@@ -44,10 +55,13 @@ export async function GET(
   }
 
   try {
-    const { id: denunciaId } = await params; 
+    const { id: denunciaId } = await params;
     const informe = await prisma.informeFinal.findUnique({
       where: { denuncia_id: denunciaId },
-      include: { denuncia: true, creado_por: true },
+      include: {
+        denuncia: true,
+        creado_por: { include: { rol: true } },
+      },
     });
 
     if (!informe) {
@@ -57,21 +71,167 @@ export async function GET(
       );
     }
 
+    const logoBytes = fs.readFileSync(
+      path.join(
+        process.cwd(),
+        "public/images/LOGO-CONSEJO-DE-LA-MAGISTRATURA.png"
+      )
+    );
     const fontBytes = fs.readFileSync(
       path.join(process.cwd(), "public/fonts/DejaVuSans.ttf")
     );
     const boldFontBytes = fs.readFileSync(
       path.join(process.cwd(), "public/fonts/DejaVuSans-Bold.ttf")
     );
+
     const pdfDoc = await PDFDocument.create();
     pdfDoc.registerFontkit(fontkit);
+
+    const logoImage = await pdfDoc.embedPng(logoBytes);
     const font = await pdfDoc.embedFont(fontBytes);
     const boldFont = await pdfDoc.embedFont(boldFontBytes);
 
     let page = pdfDoc.addPage();
     const { width, height } = page.getSize();
-    const margins = { top: 70, bottom: 70, left: 60, right: 60 };
+    const margins = { top: 50, bottom: 70, left: 70, right: 70 };
     let y = height - margins.top;
+
+    const logoDims = logoImage.scale(0.015);
+    page.drawImage(logoImage, {
+      x: width - margins.right - logoDims.width,
+      y: y - logoDims.height + 20,
+      width: logoDims.width,
+      height: logoDims.height,
+    });
+
+    y -= 60;
+
+    const title = `INFORME N°${
+      informe.denuncia.codigo_denuncia.split("-")[2]
+    }/2025`;
+    const subtitle = "UNIDAD DE CONTROL Y FISCALIZACIÓN";
+    const titleWidth = boldFont.widthOfTextAtSize(title, 12);
+    const subtitleWidth = font.widthOfTextAtSize(subtitle, 11);
+
+    page.drawText(title, {
+      x: (width - titleWidth) / 2,
+      y: y,
+      font: boldFont,
+      size: 12,
+    });
+    y -= 15;
+
+    page.drawText(subtitle, {
+      x: (width - subtitleWidth) / 2,
+      y: y,
+      font,
+      size: 11,
+    });
+    y -= 40;
+
+    const labelX = margins.left;
+    const valueX = margins.left + 60;
+    const fieldSpacing = 25;
+
+    const drawWrappedText = (
+      text: string,
+      x: number,
+      y: number,
+      font: PDFFont,
+      size: number,
+      maxWidth: number,
+      lineHeight: number
+    ) => {
+      const lines = text.split("\n");
+      let currentY = y;
+      for (const line of lines) {
+        page.drawText(line, {
+          x,
+          y: currentY,
+          font,
+          size,
+          color: rgb(0, 0, 0),
+        });
+        currentY -= lineHeight;
+      }
+      return currentY;
+    };
+
+    page.drawText("A:", { x: labelX, y, font: boldFont, size: 11 });
+    let yAfterA = drawWrappedText(
+      `${
+        informe.destinatario_nombre
+      }\n${informe.destinatario_cargo.toUpperCase()}`,
+      valueX,
+      y,
+      font,
+      11,
+      width - valueX - margins.right,
+      14
+    );
+    y -= fieldSpacing * 2;
+
+    page.drawText("DE:", { x: labelX, y, font: boldFont, size: 11 });
+    const rolFormateado = getFullRoleName(informe.creado_por.rol.nombre)
+      .replace(/_/g, " ")
+      .toUpperCase();
+    let yAfterDe = drawWrappedText(
+      `${informe.creado_por.nombre}\n${rolFormateado}`,
+      valueX,
+      y,
+      font,
+      11,
+      width - valueX - margins.right,
+      14
+    );
+    y -= fieldSpacing * 2;
+
+    page.drawText("REF.:", { x: labelX, y, font: boldFont, size: 11 });
+    const refMaxWidth = width - valueX - margins.right;
+    const words = informe.referencia.split(" ");
+    let refLine = "";
+    let refY = y;
+
+    for (const w of words) {
+      const test = refLine + w + " ";
+      if (font.widthOfTextAtSize(test, 11) > refMaxWidth && refLine.length) {
+        page.drawText(refLine, { x: valueX, y: refY, font, size: 11 });
+        refY -= 14;
+        refLine = w + " ";
+      } else {
+        refLine = test;
+      }
+    }
+    if (refLine) {
+      page.drawText(refLine, { x: valueX, y: refY, font, size: 11 });
+      refY -= 14;
+    }
+
+    y = refY - fieldSpacing + 14;
+
+    page.drawText("FECHA:", { x: labelX, y, font: boldFont, size: 11 });
+    drawWrappedText(
+      `Trinidad, ${new Date(informe.fecha_creacion).toLocaleDateString(
+        "es-ES",
+        { day: "2-digit", month: "long", year: "numeric" }
+      )}`,
+      valueX,
+      y,
+      font,
+      11,
+      width - valueX - margins.right,
+      14
+    );
+    y -= 10;
+
+    const lineY = y - 10;
+    page.drawLine({
+      start: { x: margins.left, y: lineY },
+      end: { x: width - margins.right, y: lineY },
+      thickness: 0.5,
+      color: rgb(0, 0, 0),
+    });
+    y = lineY - 30;
 
     const drawText = (text: string, options: DrawTextOptions) => {
       const { font, size, lineHeight, maxWidth } = options;
@@ -125,75 +285,8 @@ export async function GET(
       }
     };
 
-    const drawHeaderField = (label: string, value: string) => {
-      page.drawText(label, { x: margins.left, y, font: boldFont, size: 11 });
-      y -= 14;
-
-      const maxWidth = width - margins.left - 100;
-      const paragraphs = value.split("\n");
-
-      for (const para of paragraphs) {
-        const words = para.split(" ");
-        let line = "";
-
-        for (const word of words) {
-          const testLine = line + word + " ";
-          const textWidth = font.widthOfTextAtSize(testLine, 11);
-
-          if (textWidth > maxWidth && line.length > 0) {
-            page.drawText(line, { x: margins.left + 50, y, font, size: 11 });
-            y -= 14;
-            line = word + " ";
-          } else {
-            line = testLine;
-          }
-        }
-
-        if (line) {
-          page.drawText(line, { x: margins.left + 50, y, font, size: 11 });
-          y -= 14;
-        }
-        y -= 6;
-      }
-
-      y -= 6;
-    };
-
-    page.drawText(`INFORME N° XX/2025`, {
-      x: margins.left,
-      y,
-      font: boldFont,
-      size: 14,
-    });
-    page.drawText(`CAUSA N° ${informe.denuncia.codigo_denuncia}`, {
-      x: width - margins.right - 150,
-      y,
-      font: boldFont,
-      size: 12,
-    });
-    y -= 40;
-
-    drawHeaderField(
-      "A:",
-      `${informe.destinatario_nombre}\n${informe.destinatario_cargo}`
-    );
-    drawHeaderField(
-      "DE:",
-      `${informe.creado_por.nombre}\nTÉCNICO DE CONTROL Y FISCALIZACIÓN`
-    );
-    drawHeaderField("REF:", informe.referencia);
-    drawHeaderField(
-      "FECHA:",
-      new Date(informe.fecha_creacion).toLocaleDateString("es-BO", {
-        day: "2-digit",
-        month: "long",
-        year: "numeric",
-      })
-    );
-    y -= 40;
-
     const sections = [
-      { title: "1.- ANTECEDENTES.-", content: informe.antecedentes },
+      { title: "I.- ANTECEDENTES.-", content: informe.antecedentes },
       { title: "II. MARCO NORMATIVO.-", content: informe.marco_normativo },
       {
         title: "III. ANÁLISIS Y DESARROLLO DEL CASO.-",
@@ -233,7 +326,7 @@ export async function GET(
       status: 200,
       headers: {
         "Content-Type": "application/pdf",
-        "Content-Disposition": `attachment; filename="Informe-${informe.denuncia.codigo_denuncia}.pdf"`,
+        "Content-Disposition": `attachment; filename="Informe-Final-${informe.denuncia.codigo_denuncia}.pdf"`,
       },
     });
   } catch (error) {

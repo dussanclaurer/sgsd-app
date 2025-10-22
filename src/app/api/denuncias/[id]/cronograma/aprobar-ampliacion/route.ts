@@ -51,7 +51,7 @@ export async function PATCH(
   }
 
   try {
-    const { id: denunciaId } = await params; // ← await aquí
+    const { id: denunciaId } = await params; 
     const { estado } = await request.json();
 
     if (

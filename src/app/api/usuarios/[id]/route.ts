@@ -50,7 +50,7 @@ export async function PUT(
       data: { activo },
     });
 
-    const {...userWithoutPassword } = updatedUser;
+    const { ...userWithoutPassword } = updatedUser;
     return NextResponse.json(userWithoutPassword);
   } catch (error) {
     if (error instanceof Error) {

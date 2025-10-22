@@ -33,7 +33,7 @@ export async function GET(
   }
 
   try {
-    const { id } = await params; 
+    const { id } = await params;
     const cronograma = await prisma.cronograma.findUnique({
       where: { denuncia_id: id },
     });
@@ -63,7 +63,7 @@ export async function POST(
   }
 
   try {
-    const { id: denunciaId } = await params; 
+    const { id: denunciaId } = await params;
     const { descripcion_actividades } = await request.json();
 
     if (!descripcion_actividades) {
@@ -116,7 +116,7 @@ export async function PATCH(
   }
 
   try {
-    const { id: denunciaId } = await params; 
+    const { id: denunciaId } = await params;
     const { descripcion_actividades } = await request.json();
 
     if (!descripcion_actividades) {

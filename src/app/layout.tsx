@@ -7,8 +7,10 @@ import './globals.css';
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Sistema de Gestión de Denuncias",
-  description: "Consejo de la Magistratura",
+  title: "SISDEF",
+  description: "Sistema Departamental de Fiscalización",
+  icons: {
+    icon: "/images/logo.png",},
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

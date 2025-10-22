@@ -35,9 +35,16 @@ export async function POST(request: NextRequest) {
 
     const fiscalizadorId = decoded.userId;
     const body = await request.json();
-    const { ciudad, denunciantes, denunciados, relato_hechos, falta } = body;
+    const {
+      ciudad,
+      denunciantes,
+      denunciados,
+      relato_hechos,
+      falta,
+      fecha_creacion_personalizada,
+    } = body;
 
-    if (!ciudad || !denunciantes || !denunciados || !relato_hechos || !falta) {
+    if (!denunciantes || !denunciados || !falta) {
       return NextResponse.json(
         { error: "Faltan campos requeridos del acta." },
         { status: 400 }
@@ -52,16 +59,21 @@ export async function POST(request: NextRequest) {
       .toString()
       .padStart(3, "0")}`;
 
+    const dataToCreate = {
+      codigo_denuncia,
+      ciudad,
+      denunciantes,
+      denunciados,
+      relato_hechos: relato_hechos || "",
+      falta,
+      fiscalizador_asignado_id: fiscalizadorId,
+      fecha_creacion_personalizada: fecha_creacion_personalizada
+        ? new Date(fecha_creacion_personalizada)
+        : undefined,
+    };
+
     const nuevaDenuncia = await prisma.denuncia.create({
-      data: {
-        codigo_denuncia,
-        ciudad,
-        denunciantes,
-        denunciados,
-        relato_hechos,
-        falta,
-        fiscalizador_asignado_id: fiscalizadorId,
-      },
+      data: dataToCreate,
     });
 
     return NextResponse.json(nuevaDenuncia, { status: 201 });

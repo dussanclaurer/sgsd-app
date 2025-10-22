@@ -79,6 +79,7 @@ model Denuncia {
   fiscalizador_asignado_id String
   informeFinal InformeFinal? 
   cronograma   Cronograma?
+  fecha_creacion_personalizada DateTime?
 }
 
 // Modelo para los Cronogramas
