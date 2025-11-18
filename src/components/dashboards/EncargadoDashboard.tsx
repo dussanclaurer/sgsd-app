@@ -353,7 +353,7 @@ export default function EncargadoDashboard() {
                             <TableRow>
                                 <TableHead className="text-green-900 font-semibold">Código</TableHead>
                                 <TableHead className="text-green-900 font-semibold">Estado</TableHead>
-                                <TableHead className="text-green-900 font-semibold">Tipo de Falta</TableHead>
+                                <TableHead className="text-green-900 font-semibold">Tipo de Falta</TableHead>{/*FIXME: incluir la hora del registro de la denuncia reciente */}
                                 <TableHead className="text-green-900 font-semibold text-right">Fecha</TableHead>
                             </TableRow>
                         </TableHeader>

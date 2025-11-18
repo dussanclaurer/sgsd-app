@@ -127,6 +127,7 @@ export default function RegistrarDenunciaPage() {
                             <div className="space-y-4 p-4 rounded-lg border border-green-100 bg-green-50/30">
                                 <div className="flex items-center space-x-2 text-green-900">
                                     <MapPin className="h-5 w-5" />
+                                    {/*XXX: Se sugiere no colocar en el título fecha de recepción */}
                                     <h3 className="font-semibold">Lugar y Fecha de Recepción</h3>
                                 </div>
                                 <div className="space-y-3">
@@ -139,10 +140,12 @@ export default function RegistrarDenunciaPage() {
                                             className="border-green-200 focus:border-green-500 focus:ring-green-500"
                                         />
                                     </div>
+                                    {/*XXX: Quitar este mensaje cuando se hubiera tickeado "Registrar como Denuncia Antigua"  */}
                                     <div className="flex items-center space-x-2 text-sm text-green-700/70">
                                         <Calendar className="h-4 w-4" />
                                         <span>La fecha y hora se registrarán automáticamente</span>
                                     </div>
+                                    {/*TODO: Aunque se tiene el mensaje anterior, es preciso mostrar cuál es esa fecha con la que se recepcionará, incluso inactivarlo y dejarlo con la fecha de hoy (fecha del servidor) */}
                                 </div>
                             </div>
 

@@ -283,6 +283,7 @@ export default function GestionUsuariosPage() {
                     <SelectTrigger className="border-purple-300 focus:ring-2 focus:ring-purple-500">
                       <SelectValue placeholder="Seleccionar rol" />
                     </SelectTrigger>
+                    {/*FIXME: agregar el rol administrador también dentro de las opciones */}
                     <SelectContent>
                       {roles.map(rol => (
                         <SelectItem key={rol.id} value={rol.id.toString()}>
@@ -386,6 +387,7 @@ export default function GestionUsuariosPage() {
           </div>
         </CardHeader>
         <CardContent className="p-0">
+          {/*TODO: Aunque en base de datos no lo tienes, es muy importante tener la fecha del registro y/o actualización */}
           <Table>
             <TableHeader className="bg-purple-50/50">
               <TableRow>
