@@ -1,4 +1,5 @@
 // app/dashboard/page.tsx
+
 "use client";
 
 import { useAuth } from "@/contexts/AuthContext";
@@ -210,11 +211,11 @@ export default function DashboardPage() {
               </div>
               <div className="hidden md:block opacity-20">
                 <Image
-                  src="/images/logo-blanco.png" // Ruta desde la carpeta 'public'
+                  src="/images/logo-blanco.png" 
                   alt="Logo SISDEF"
-                  width={96} // Corresponde a tu clase w-8 (24 * 4px = 32px)
-                  height={96} // Corresponde a tu clase h-8
-                  // No necesitas 'className' aquí si 'width' y 'height' ya están definidos
+                  width={96} 
+                  height={96} 
+                  
                 />
               </div>
             </div>

@@ -12,10 +12,20 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog"; 
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
-import { FormEvent, useState } from "react";
+import { FormEvent, useState, useEffect } from "react";
 import { toast } from "sonner";
 import {
   ArrowLeft,
@@ -26,10 +36,9 @@ import {
   Hash,
   BookOpen,
   Scale,
-  TrendingUp,
-  CheckCircle,
   AlertTriangle,
   ClipboardList,
+  CheckCircle,
 } from "lucide-react";
 
 export default function InformeFinalPage() {
@@ -37,7 +46,12 @@ export default function InformeFinalPage() {
   const params = useParams();
   const id = params.id as string;
   const [isLoading, setIsLoading] = useState(false);
+  const [showConfirmDialog, setShowConfirmDialog] = useState(false);
+
   const [formData, setFormData] = useState({
+    destinatario_nombre: "",
+    destinatario_cargo: "",
+    referencia: "",
     antecedentes: "",
     marco_normativo: "",
     analisis_desarrollo: "",
@@ -45,33 +59,56 @@ export default function InformeFinalPage() {
     recomendaciones: "",
   });
 
-  const handleReportSubmit = async (event: FormEvent<HTMLFormElement>) => {
+  const STORAGE_KEY = `informe_borrador_${id}`;
+
+  useEffect(() => {
+    const savedData = localStorage.getItem(STORAGE_KEY);
+    if (savedData) {
+      try {
+        setFormData(JSON.parse(savedData));
+        toast.info("Se ha restaurado un borrador pendiente.");
+      } catch (error) {
+        console.error("Error al leer el borrador", error);
+      }
+    }
+  }, [id, STORAGE_KEY]);
+
+  useEffect(() => {
+    const timeoutId = setTimeout(() => {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(formData));
+    }, 500);
+
+    return () => clearTimeout(timeoutId);
+  }, [formData, STORAGE_KEY]);
+
+  const handleInputChange = (field: string, value: string) => {
+    setFormData((prev) => ({
+      ...prev,
+      [field]: value,
+    }));
+  };
+
+  const handlePreSubmit = (event: FormEvent) => {
     event.preventDefault();
-    setIsLoading(true);
-
-    const token = localStorage.getItem("authToken");
-    const formData = new FormData(event.currentTarget);
-
-    const informeData = {
-      destinatario_nombre: formData.get("destinatario_nombre") as string,
-      destinatario_cargo: formData.get("destinatario_cargo") as string,
-      referencia: formData.get("referencia") as string,
-      antecedentes: formData.get("antecedentes") as string,
-      marco_normativo: formData.get("marco_normativo") as string,
-      analisis_desarrollo: formData.get("analisis_desarrollo") as string,
-      conclusiones: formData.get("conclusiones") as string,
-      recomendaciones: formData.get("recomendaciones") as string,
-    };
 
     if (
-      !informeData.antecedentes.trim() ||
-      !informeData.conclusiones.trim() ||
-      !informeData.recomendaciones.trim()
+      !formData.destinatario_nombre.trim() ||
+      !formData.destinatario_cargo.trim() ||
+      !formData.referencia.trim() ||
+      !formData.antecedentes.trim() ||
+      !formData.conclusiones.trim() ||
+      !formData.recomendaciones.trim()
     ) {
-      toast.error("Por favor, complete todos los campos requeridos.");
-      setIsLoading(false);
+      toast.error("Por favor, complete todos los campos obligatorios (*).");
       return;
     }
+
+    setShowConfirmDialog(true);
+  };
+
+  const executeFinalSubmit = async () => {
+    setIsLoading(true);
+    const token = localStorage.getItem("authToken");
 
     try {
       const response = await fetch(`/api/denuncias/${id}/informe`, {
@@ -80,13 +117,15 @@ export default function InformeFinalPage() {
           "Content-Type": "application/json",
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify(informeData),
+        body: JSON.stringify(formData),
       });
 
       if (!response.ok) {
         const errData = await response.json();
         throw new Error(errData.error || "Error al guardar el informe.");
       }
+
+      localStorage.removeItem(STORAGE_KEY);
 
       toast.success("Informe final guardado correctamente.");
       router.push(`/dashboard/denuncia/${id}`);
@@ -96,21 +135,13 @@ export default function InformeFinalPage() {
       } else {
         toast.error("Ocurrió un error inesperado.");
       }
-    } finally {
-      setIsLoading(false);
+      setIsLoading(false); 
+      setShowConfirmDialog(false);
     }
   };
 
-  const handleInputChange = (field: string, value: string) => {
-    setFormData((prev) => ({
-      ...prev,
-      [field]: value,
-    }));
-  };
-
-  const getSectionCompletion = (field: string) => {
-    const value = formData[field as keyof typeof formData];
-    return value.length > 0;
+  const getSectionCompletion = (field: keyof typeof formData) => {
+    return formData[field].length > 0;
   };
 
   return (
@@ -144,7 +175,7 @@ export default function InformeFinalPage() {
       </header>
 
       <main className="container flex justify-center p-4 md:p-6">
-        <form onSubmit={handleReportSubmit} className="w-full max-w-4xl">
+        <form onSubmit={handlePreSubmit} className="w-full max-w-4xl">
           <Card className="border-emerald-200 shadow-xl">
             <CardHeader className="bg-gradient-to-r from-emerald-50 to-teal-50 border-b border-emerald-200">
               <div className="flex items-center space-x-3">
@@ -174,13 +205,12 @@ export default function InformeFinalPage() {
                     </h4>
                     <ul className="text-sm text-blue-700 space-y-1 list-disc list-inside">
                       <li>
-                        Una vez guardado, el informe no podrá ser modificado
+                        Su progreso se guarda automáticamente en este navegador.
                       </li>
                       <li>
-                        Revise cuidadosamente cada sección antes de enviar
+                        Una vez enviado, el informe no podrá ser modificado.
                       </li>
-                      <li>Los campos marcados con * son obligatorios</li>
-                      <li>Este informe cerrará definitivamente el caso</li>
+                      <li>Los campos marcados con * son obligatorios.</li>
                     </ul>
                   </div>
                 </div>
@@ -206,6 +236,10 @@ export default function InformeFinalPage() {
                       placeholder="Nombre del Destinatario"
                       required
                       className="border-emerald-200 focus:border-emerald-500 focus:ring-emerald-500"
+                      value={formData.destinatario_nombre}
+                      onChange={(e) =>
+                        handleInputChange("destinatario_nombre", e.target.value)
+                      }
                     />
                   </div>
                   <div className="space-y-2">
@@ -218,6 +252,10 @@ export default function InformeFinalPage() {
                       placeholder="Cargo del Destinatario"
                       required
                       className="border-emerald-200 focus:border-emerald-500 focus:ring-emerald-500"
+                      value={formData.destinatario_cargo}
+                      onChange={(e) =>
+                        handleInputChange("destinatario_cargo", e.target.value)
+                      }
                     />
                   </div>
                 </div>
@@ -232,6 +270,10 @@ export default function InformeFinalPage() {
                     placeholder="Asunto del informe"
                     required
                     className="border-emerald-200 focus:border-emerald-500 focus:ring-emerald-500"
+                    value={formData.referencia}
+                    onChange={(e) =>
+                      handleInputChange("referencia", e.target.value)
+                    }
                   />
                 </div>
               </div>
@@ -240,13 +282,6 @@ export default function InformeFinalPage() {
 
               {/* Sección 2: Cuerpo del Informe */}
               <div className="space-y-6">
-                <div className="flex items-center space-x-2">
-                  <BookOpen className="h-5 w-5 text-blue-600" />
-                  <h3 className="text-lg font-semibold text-blue-900">
-                    Cuerpo del Informe
-                  </h3>
-                </div>
-
                 {/* 1. Antecedentes */}
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
@@ -264,7 +299,7 @@ export default function InformeFinalPage() {
                     name="antecedentes"
                     required
                     className="min-h-[120px] border-blue-200 focus:border-blue-500 focus:ring-blue-500 resize-vertical"
-                    placeholder="Describa los hechos que dieron origen a la investigación, fechas relevantes, y contexto general del caso..."
+                    placeholder="Describa los hechos..."
                     value={formData.antecedentes}
                     onChange={(e) =>
                       handleInputChange("antecedentes", e.target.value)
@@ -288,7 +323,6 @@ export default function InformeFinalPage() {
                   <Textarea
                     name="marco_normativo"
                     className="min-h-[120px] border-purple-200 focus:border-purple-500 focus:ring-purple-500 resize-vertical"
-                    placeholder="Enumere las normas, leyes, reglamentos y disposiciones aplicables al caso..."
                     value={formData.marco_normativo}
                     onChange={(e) =>
                       handleInputChange("marco_normativo", e.target.value)
@@ -312,7 +346,6 @@ export default function InformeFinalPage() {
                   <Textarea
                     name="analisis_desarrollo"
                     className="min-h-[150px] border-amber-200 focus:border-amber-500 focus:ring-amber-500 resize-vertical"
-                    placeholder="Desarrolle el análisis técnico-jurídico de los hechos, evidencias recabadas, y argumentación del caso..."
                     value={formData.analisis_desarrollo}
                     onChange={(e) =>
                       handleInputChange("analisis_desarrollo", e.target.value)
@@ -337,7 +370,6 @@ export default function InformeFinalPage() {
                     name="conclusiones"
                     required
                     className="min-h-[150px] border-green-200 focus:border-green-500 focus:ring-green-500 resize-vertical"
-                    placeholder="Presente las conclusiones derivadas del análisis, determinando responsabilidades y resultados de la investigación..."
                     value={formData.conclusiones}
                     onChange={(e) =>
                       handleInputChange("conclusiones", e.target.value)
@@ -362,7 +394,6 @@ export default function InformeFinalPage() {
                     name="recomendaciones"
                     required
                     className="min-h-[120px] border-emerald-200 focus:border-emerald-500 focus:ring-emerald-500 resize-vertical"
-                    placeholder="Proponga medidas correctivas, preventivas o acciones a tomar en base a los hallazgos de la investigación..."
                     value={formData.recomendaciones}
                     onChange={(e) =>
                       handleInputChange("recomendaciones", e.target.value)
@@ -383,28 +414,15 @@ export default function InformeFinalPage() {
                   <ArrowLeft className="mr-2 h-4 w-4" />
                   Cancelar
                 </Button>
+                
                 <Button
                   type="submit"
                   size="lg"
-                  disabled={
-                    isLoading ||
-                    !formData.antecedentes ||
-                    !formData.conclusiones ||
-                    !formData.recomendaciones
-                  }
-                  className="bg-emerald-600 hover:bg-emerald-700 text-white flex-1 transition-all duration-200 hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed"
+                  disabled={isLoading}
+                  className="bg-emerald-600 hover:bg-emerald-700 text-white flex-1 transition-all duration-200 hover:scale-105"
                 >
-                  {isLoading ? (
-                    <div className="flex items-center space-x-2">
-                      <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                      <span>Guardando...</span>
-                    </div>
-                  ) : (
-                    <div className="flex items-center space-x-2">
-                      <Save className="h-5 w-5" />
-                      <span>Guardar Informe Final Definitivo</span>
-                    </div>
-                  )}
+                  <Save className="mr-2 h-5 w-5" />
+                  Guardar Informe Final Definitivo
                 </Button>
               </div>
 
@@ -422,6 +440,37 @@ export default function InformeFinalPage() {
           </Card>
         </form>
       </main>
+
+      {/* VENTANA MODAL DE CONFIRMACIÓN */}
+      <AlertDialog open={showConfirmDialog} onOpenChange={setShowConfirmDialog}>
+        <AlertDialogContent className="border-emerald-200">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="text-emerald-900 flex items-center gap-2">
+              <AlertTriangle className="h-5 w-5 text-orange-500" />
+              ¿Confirmar envío definitivo?
+            </AlertDialogTitle>
+            <AlertDialogDescription className="text-slate-600">
+              Está a punto de guardar el informe final. Esta acción cerrará el caso
+              y <strong>no podrá realizar modificaciones posteriores</strong>.
+              <br /><br />
+              ¿Está seguro de que la información es correcta?
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isLoading}>Revisar de nuevo</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={(e) => {
+                e.preventDefault(); 
+                executeFinalSubmit();
+              }}
+              className="bg-emerald-600 hover:bg-emerald-700 text-white"
+              disabled={isLoading}
+            >
+              {isLoading ? "Guardando..." : "Sí, guardar informe"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
