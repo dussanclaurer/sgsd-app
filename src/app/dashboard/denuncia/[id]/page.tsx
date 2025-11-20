@@ -123,7 +123,7 @@ export default function DenunciaDetailPage() {
         const denunciaData = await response.json();
         setDenuncia(denunciaData);
 
-        if (denunciaData.estado === 'admitida') {
+        if (denunciaData.estado === 'admitida' || denunciaData.estado === 'rechazada') {
           const evidenciasRes = await fetch(`/api/denuncias/${id}/evidencias`, {
             headers: { 'Authorization': `Bearer ${token}` },
           });

@@ -3,11 +3,12 @@
 
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
+import Image from "next/image";
 
 import TecnicoDashboard from "@/components/dashboards/TecnicoDashboard";
 import EncargadoDashboard from "@/components/dashboards/EncargadoDashboard";
-import { LogOut, User, Shield, Menu, Bell, Search } from 'lucide-react';
-import { useState } from 'react';
+import { LogOut, User, Shield, Menu, Bell, Search } from "lucide-react";
+import { useState } from "react";
 
 export default function DashboardPage() {
   const { user, isLoading, logout } = useAuth();
@@ -20,8 +21,12 @@ export default function DashboardPage() {
       <div className="flex justify-center items-center min-h-screen bg-gradient-to-br from-green-50 to-emerald-100">
         <div className="text-center space-y-4">
           <div className="w-16 h-16 border-4 border-green-600 border-t-transparent rounded-full animate-spin mx-auto"></div>
-          <p className="text-green-700 font-medium text-lg">Verificando credenciales...</p>
-          <p className="text-green-600/70 text-sm">Cargando tu panel de control</p>
+          <p className="text-green-700 font-medium text-lg">
+            Verificando credenciales...
+          </p>
+          <p className="text-green-600/70 text-sm">
+            Cargando tu panel de control
+          </p>
         </div>
       </div>
     );
@@ -29,20 +34,20 @@ export default function DashboardPage() {
 
   const getRoleBadgeColor = (rol: string) => {
     switch (rol) {
-      case 'tecnico_control':
-        return 'bg-blue-100 text-blue-800 border-blue-200';
-      case 'encargado_fiscalizacion':
-        return 'bg-amber-100 text-amber-800 border-amber-200';
+      case "tecnico_control":
+        return "bg-blue-100 text-blue-800 border-blue-200";
+      case "encargado_fiscalizacion":
+        return "bg-amber-100 text-amber-800 border-amber-200";
       default:
-        return 'bg-green-100 text-green-800 border-green-200';
+        return "bg-green-100 text-green-800 border-green-200";
     }
   };
 
   const getRoleIcon = (rol: string) => {
     switch (rol) {
-      case 'tecnico_control':
+      case "tecnico_control":
         return <User className="h-4 w-4" />;
-      case 'encargado_fiscalizacion':
+      case "encargado_fiscalizacion":
         return <Shield className="h-4 w-4" />;
       default:
         return <User className="h-4 w-4" />;
@@ -57,14 +62,21 @@ export default function DashboardPage() {
           {/* Logo and Brand */}
           <div className="flex items-center gap-4">
             <div className="flex items-center gap-3">
-              <div className="bg-gradient-to-br from-green-600 to-emerald-700 p-2 rounded-xl shadow-lg">
-                <Shield className="h-8 w-8 text-white" />
+              <div className="bg-gradient-to-br from-grey-900 to-green-900 p-2 rounded-xl shadow-lg">
+                <Image
+                  src="/images/logo.png"
+                  alt="Logo SISDEF"
+                  width={32}
+                  height={32}
+                />
               </div>
               <div className="hidden md:block">
                 <h1 className="font-bold text-lg bg-gradient-to-r from-green-800 to-emerald-900 bg-clip-text text-transparent">
                   SISDEF
                 </h1>
-                <p className="text-xs text-green-600/80 font-medium">Sistema Departamental de Fiscalizacion</p>
+                <p className="text-xs text-green-600/80 font-medium">
+                  Sistema Departamental de Fiscalizacion
+                </p>
               </div>
             </div>
           </div>
@@ -75,11 +87,17 @@ export default function DashboardPage() {
             {user && (
               <div className="flex items-center gap-4 pl-4 border-l border-green-200">
                 <div className="text-right">
-                  <p className="font-semibold text-green-900 text-sm">{user.nombre}</p>
+                  <p className="font-semibold text-green-900 text-sm">
+                    {user.nombre}
+                  </p>
                   <div className="flex items-center gap-1 mt-1">
                     {getRoleIcon(user.rol)}
-                    <span className={`text-xs px-2 py-1 rounded-full border ${getRoleBadgeColor(user.rol)} font-medium capitalize`}>
-                      {user.rol.replace('_', ' ')}
+                    <span
+                      className={`text-xs px-2 py-1 rounded-full border ${getRoleBadgeColor(
+                        user.rol
+                      )} font-medium capitalize`}
+                    >
+                      {user.rol.replace("_", " ")}
                     </span>
                   </div>
                 </div>
@@ -90,8 +108,8 @@ export default function DashboardPage() {
             )}
 
             {/* Logout Button */}
-            <Button 
-              variant="outline" 
+            <Button
+              variant="outline"
               onClick={logout}
               className="border-green-300 text-green-700 hover:bg-green-50 hover:text-green-900 hover:border-green-400 transition-all"
             >
@@ -102,8 +120,8 @@ export default function DashboardPage() {
 
           {/* Mobile Menu Button */}
           <div className="flex md:hidden items-center gap-2">
-            <Button 
-              variant="ghost" 
+            <Button
+              variant="ghost"
               size="icon"
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
               className="text-green-700"
@@ -134,11 +152,17 @@ export default function DashboardPage() {
                     {user.nombre.charAt(0).toUpperCase()}
                   </div>
                   <div className="flex-1">
-                    <p className="font-semibold text-green-900">{user.nombre}</p>
+                    <p className="font-semibold text-green-900">
+                      {user.nombre}
+                    </p>
                     <div className="flex items-center gap-1 mt-1">
                       {getRoleIcon(user.rol)}
-                      <span className={`text-xs px-2 py-1 rounded-full border ${getRoleBadgeColor(user.rol)} font-medium capitalize`}>
-                        {user.rol.replace('_', ' ')}
+                      <span
+                        className={`text-xs px-2 py-1 rounded-full border ${getRoleBadgeColor(
+                          user.rol
+                        )} font-medium capitalize`}
+                      >
+                        {user.rol.replace("_", " ")}
                       </span>
                     </div>
                   </div>
@@ -147,12 +171,15 @@ export default function DashboardPage() {
 
               {/* Mobile Actions */}
               <div className="flex gap-2">
-                <Button variant="outline" className="flex-1 border-green-300 text-green-700">
+                <Button
+                  variant="outline"
+                  className="flex-1 border-green-300 text-green-700"
+                >
                   <Bell className="h-4 w-4 mr-2" />
                   Notificaciones
                 </Button>
-                <Button 
-                  variant="outline" 
+                <Button
+                  variant="outline"
                   onClick={logout}
                   className="flex-1 border-green-300 text-green-700"
                 >
@@ -169,29 +196,34 @@ export default function DashboardPage() {
       <main className="container p-4 md:p-6">
         {/* Welcome Banner */}
         <div className="mb-8">
-          <div className="bg-gradient-to-r from-green-600 to-emerald-700 rounded-2xl p-6 text-white shadow-lg">
+          <div className="bg-gradient-to-r from-green-600 to-emerald-800 rounded-2xl p-6 text-white shadow-lg">
             <div className="flex items-center justify-between">
               <div>
                 <h1 className="text-2xl md:text-3xl font-bold mb-2">
-                  ¡Bienvenido de vuelta, {user?.nombre.split(' ')[0]}!
+                  ¡Bienvenido de vuelta, {user?.nombre.split(" ")[0]}!
                 </h1>
                 <p className="text-green-100 text-lg">
-                  {user?.rol === 'tecnico_control' 
-                    ? 'Gestiona y da seguimiento a las denuncias asignadas.'
-                    : 'Revisa y aprueba los procesos de fiscalización pendientes.'
-                  }
+                  {user?.rol === "tecnico_control"
+                    ? "Gestiona y da seguimiento a las denuncias asignadas."
+                    : "Revisa y aprueba los procesos de fiscalización pendientes."}
                 </p>
               </div>
               <div className="hidden md:block opacity-20">
-                <Shield className="h-24 w-24" />
+                <Image
+                  src="/images/logo-blanco.png" // Ruta desde la carpeta 'public'
+                  alt="Logo SISDEF"
+                  width={96} // Corresponde a tu clase w-8 (24 * 4px = 32px)
+                  height={96} // Corresponde a tu clase h-8
+                  // No necesitas 'className' aquí si 'width' y 'height' ya están definidos
+                />
               </div>
             </div>
           </div>
         </div>
 
         {/* Dashboard Content */}
-        {user?.rol === 'tecnico_control' && <TecnicoDashboard />}
-        {user?.rol === 'encargado_fiscalizacion' && <EncargadoDashboard />}
+        {user?.rol === "tecnico_control" && <TecnicoDashboard />}
+        {user?.rol === "encargado_fiscalizacion" && <EncargadoDashboard />}
       </main>
 
       {/* Footer */}
@@ -203,8 +235,12 @@ export default function DashboardPage() {
                 <Shield className="h-5 w-5 text-green-700" />
               </div>
               <div>
-                <p className="text-sm font-medium text-green-900">Consejo de la Magistratura</p>
-                <p className="text-xs text-green-600/80">Sistema seguro • v2.1.0</p>
+                <p className="text-sm font-medium text-green-900">
+                  Consejo de la Magistratura
+                </p>
+                <p className="text-xs text-green-600/80">
+                  Sistema seguro • v2.1.0
+                </p>
               </div>
             </div>
             <div className="text-center md:text-right">

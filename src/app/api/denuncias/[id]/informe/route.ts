@@ -83,9 +83,12 @@ export async function POST(
     const denuncia = await prisma.denuncia.findUnique({
       where: { id: denunciaId },
     });
-    if (denuncia?.estado !== "admitida") {
+    if (denuncia?.estado !== "admitida" && denuncia?.estado !== "rechazada") {
       return NextResponse.json(
-        { error: "Solo se pueden crear informes para denuncias admitidas." },
+        {
+          error:
+            "Solo se pueden crear informes para denuncias admitidas o rechazadas.",
+        },
         { status: 403 }
       );
     }

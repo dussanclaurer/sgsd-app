@@ -3,7 +3,7 @@
 │   │   ├── 20250823211442_initial_setup/
 │   │   │   └── migration.sql (0.9 KB)
 │   │   ├── 20250824205529_add_denuncia_model/
-│   │   │   └── migration.sql (1.0 KB)
+│   │   │   └── migration.sql (1.1 KB)
 │   │   ├── 20250825122952_add_evidencia_model/
 │   │   │   └── migration.sql (0.8 KB)
 │   │   ├── 20250826200247_add_informe_final_model/
@@ -16,26 +16,35 @@
 │   │   │   └── migration.sql (1.1 KB)
 │   │   ├── 20250908132724_add_header_to_informe/
 │   │   │   └── migration.sql (0.2 KB)
+│   │   ├── 20250926134102_add_motivo_rechazo_to_denuncia/
+│   │   │   └── migration.sql (0.1 KB)
+│   │   ├── 20251006140432_add_custom_date_to_denuncia/
+│   │   │   └── migration.sql (0.1 KB)
 │   │   └── migration_lock.toml (0.1 KB)
-│   └── schema.prisma (3.7 KB)
+│   ├── schema.prisma (3.9 KB)
+│   └── seed.ts (1.5 KB)
 ├── public/
 │   ├── fonts/
 │   │   ├── DejaVuSans-Bold.ttf (689.1 KB)
 │   │   └── DejaVuSans.ttf (739.3 KB)
 │   ├── images/
-│   │   └── consejo.png (67.7 KB)
+│   │   ├── LOGO-CONSEJO-DE-LA-MAGISTRATURA.png (521.2 KB)
+│   │   └── logo.png (171.8 KB)
 │   └── uploads/
 │       ├── 1756135199961-INFORME ABRIL 2025.docx (438.2 KB)
 │       ├── 1757424391552-Informe-Final-0960d626-97d6-4d6f-bfcb-9d272c22d404.pdf (786.0 KB)
 │       ├── 1758292946801-Lista-de-Compatibilidad.pdf (52274.5 KB)
 │       ├── 1758292991177-Lista-de-Compatibilidad.pdf (52274.5 KB)
-│       └── 1758293001370-Lista-de-Compatibilidad.pdf (52274.5 KB)
+│       ├── 1758293001370-Lista-de-Compatibilidad.pdf (52274.5 KB)
+│       ├── 1758740666408-Perfil de Proyecto - SGSD.docx (44.0 KB)
+│       ├── 1761145891226-INFORME  CATEGORIA 1.docx (62.0 KB)
+│       └── 1761149959443-Informe-Final-2cb8107c-d127-43fa-ba81-b4b1894573d7.pdf (786.0 KB)
 ├── src/
 │   ├── app/
 │   │   ├── admin/
 │   │   │   ├── usuarios/
-│   │   │   │   └── page.tsx (7.4 KB)
-│   │   │   └── layout.tsx (1.3 KB)
+│   │   │   │   └── page.tsx (18.3 KB)
+│   │   │   └── layout.tsx (9.8 KB)
 │   │   ├── api/
 │   │   │   ├── auth/
 │   │   │   │   └── login/
@@ -58,69 +67,80 @@
 │   │   │   │   │   ├── estado/
 │   │   │   │   │   │   └── route.ts (1.6 KB)
 │   │   │   │   │   ├── evidencias/
-│   │   │   │   │   │   └── route.ts (3.4 KB)
+│   │   │   │   │   │   └── route.ts (3.3 KB)
 │   │   │   │   │   ├── informe/
 │   │   │   │   │   │   ├── export/
-│   │   │   │   │   │   │   └── route.ts (6.8 KB)
+│   │   │   │   │   │   │   └── route.ts (9.1 KB)
 │   │   │   │   │   │   └── route.ts (3.2 KB)
-│   │   │   │   │   └── route.ts (1.1 KB)
+│   │   │   │   │   ├── informe-rechazo/
+│   │   │   │   │   │   └── route.ts (1.4 KB)
+│   │   │   │   │   └── route.ts (2.0 KB)
 │   │   │   │   ├── stats/
 │   │   │   │   │   └── route.ts (1.3 KB)
-│   │   │   │   └── route.ts (2.8 KB)
+│   │   │   │   └── route.ts (3.0 KB)
 │   │   │   ├── roles/
 │   │   │   │   └── route.ts (1.3 KB)
 │   │   │   └── usuarios/
 │   │   │       ├── [id]/
 │   │   │       │   └── route.ts (1.6 KB)
-│   │   │       └── route.ts (2.8 KB)
+│   │   │       └── route.ts (2.7 KB)
 │   │   ├── dashboard/
 │   │   │   ├── denuncia/
 │   │   │   │   └── [id]/
 │   │   │   │       ├── informe/
 │   │   │   │       │   ├── ver/
-│   │   │   │       │   │   └── page.tsx (5.9 KB)
-│   │   │   │       │   └── page.tsx (6.0 KB)
-│   │   │   │       └── page.tsx (31.8 KB)
+│   │   │   │       │   │   └── page.tsx (15.1 KB)
+│   │   │   │       │   └── page.tsx (17.8 KB)
+│   │   │   │       ├── rechazo/
+│   │   │   │       │   └── page.tsx (10.4 KB)
+│   │   │   │       └── page.tsx (53.4 KB)
 │   │   │   ├── denuncias/
-│   │   │   │   └── page.tsx (4.2 KB)
+│   │   │   │   └── page.tsx (12.9 KB)
 │   │   │   ├── registrar/
-│   │   │   │   └── page.tsx (7.4 KB)
-│   │   │   └── page.tsx (1.5 KB)
+│   │   │   │   └── page.tsx (16.4 KB)
+│   │   │   └── page.tsx (9.3 KB)
 │   │   ├── login/
-│   │   │   └── page.tsx (2.9 KB)
-│   │   ├── globals.css (1.5 KB)
+│   │   │   └── page.tsx (8.8 KB)
+│   │   ├── globals.css (1.6 KB)
 │   │   ├── layout.tsx (0.7 KB)
 │   │   └── page.tsx (0.1 KB)
 │   ├── components/
 │   │   ├── dashboards/
-│   │   │   ├── EncargadoDashboard.tsx (5.4 KB)
-│   │   │   └── TecnicoDashboard.tsx (5.9 KB)
+│   │   │   ├── EncargadoDashboard.tsx (22.2 KB)
+│   │   │   └── TecnicoDashboard.tsx (15.5 KB)
 │   │   └── ui/
 │   │       ├── badge.tsx (1.1 KB)
 │   │       ├── button.tsx (1.9 KB)
-│   │       ├── card.tsx (1.8 KB)
-│   │       ├── dialog.tsx (3.8 KB)
+│   │       ├── calendar.tsx (7.4 KB)
+│   │       ├── card.tsx (1.9 KB)
+│   │       ├── checkbox.tsx (1.0 KB)
+│   │       ├── DatePicker.tsx (1.2 KB)
+│   │       ├── dialog.tsx (3.9 KB)
 │   │       ├── input.tsx (0.8 KB)
 │   │       ├── label.tsx (0.7 KB)
-│   │       ├── select.tsx (5.6 KB)
+│   │       ├── popover.tsx (1.3 KB)
+│   │       ├── select.tsx (5.8 KB)
 │   │       ├── separator.tsx (0.8 KB)
 │   │       ├── sonner.tsx (0.9 KB)
-│   │       ├── switch.tsx (1.1 KB)
-│   │       ├── table.tsx (2.8 KB)
-│   │       ├── tabs.tsx (1.8 KB)
-│   │       └── textarea.tsx (0.6 KB)
+│   │       ├── switch.tsx (1.2 KB)
+│   │       ├── table.tsx (2.9 KB)
+│   │       ├── tabs.tsx (1.9 KB)
+│   │       └── textarea.tsx (0.7 KB)
 │   ├── contexts/
 │   │   └── AuthContext.tsx (1.8 KB)
 │   └── lib/
 │       └── utils.ts (0.2 KB)
-├── components.json (0.4 KB)
+├── components.json (0.5 KB)
+├── docker-compose.yml (0.6 KB)
+├── dockerfile (0.4 KB)
 ├── eslint.config.mjs (1.2 KB)
 ├── next-env.d.ts (0.3 KB)
 ├── next.config.ts (0.1 KB)
-├── package-lock.json (282.5 KB)
-├── package.json (1.5 KB)
+├── package-lock.json (301.4 KB)
+├── package.json (1.8 KB)
 ├── postcss.config.js (0.1 KB)
 ├── postcss.config.mjs (0.1 KB)
-├── README.md (1.4 KB)
+├── project-structure.txt (5.9 KB)
+├── README.md (1.5 KB)
 ├── tailwind.config.ts (2.2 KB)
 └── tsconfig.json (0.6 KB)
