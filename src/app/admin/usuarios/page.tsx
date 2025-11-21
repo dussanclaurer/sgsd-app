@@ -37,11 +37,9 @@ export default function GestionUsuariosPage() {
   const [roleFilter, setRoleFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
   
-  // Estado para el formulario de nuevo usuario
   const [showForm, setShowForm] = useState(false);
   const [newUser, setNewUser] = useState({
     nombre: "",
-    nombre_usuario: "",
     password: "",
     rol_id: ""
   });
@@ -71,7 +69,6 @@ export default function GestionUsuariosPage() {
     fetchData();
   }, []);
 
-  // Filtrado de usuarios
   useEffect(() => {
     let filtered = users;
 
@@ -125,7 +122,6 @@ export default function GestionUsuariosPage() {
         headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
         body: JSON.stringify({
           nombre: newUser.nombre,
-          nombre_usuario: newUser.nombre_usuario,
           password: newUser.password,
           rol_id: parseInt(newUser.rol_id),
         }),
@@ -136,10 +132,8 @@ export default function GestionUsuariosPage() {
       }
       toast.success(`Usuario ${newUser.nombre} creado exitosamente.`);
       
-      // Reset form and hide it
       setNewUser({
         nombre: "",
-        nombre_usuario: "",
         password: "",
         rol_id: ""
       });
@@ -219,7 +213,7 @@ export default function GestionUsuariosPage() {
           </CardHeader>
           <CardContent>
             <form onSubmit={handleCreateUser} className="space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4">
                 <div className="space-y-2">
                   <Label htmlFor="nombre" className="text-purple-900 font-medium">
                     Nombre Completo
@@ -230,20 +224,7 @@ export default function GestionUsuariosPage() {
                     onChange={(e) => setNewUser({...newUser, nombre: e.target.value})}
                     required 
                     className="border-purple-300 focus:ring-2 focus:ring-purple-500"
-                    placeholder="Ingrese el nombre completo"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="nombre_usuario" className="text-purple-900 font-medium">
-                    Nombre de Usuario
-                  </Label>
-                  <Input 
-                    id="nombre_usuario"
-                    value={newUser.nombre_usuario}
-                    onChange={(e) => setNewUser({...newUser, nombre_usuario: e.target.value})}
-                    required 
-                    className="border-purple-300 focus:ring-2 focus:ring-purple-500"
-                    placeholder="Ingrese el nombre de usuario"
+                    placeholder="Ingrese el nombre completo (el usuario se generará automáticamente)"
                   />
                 </div>
               </div>

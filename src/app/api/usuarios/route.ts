@@ -53,6 +53,31 @@ export async function GET(request: NextRequest) {
   }
 }
 
+const generateUniqueUsername = async (fullName: string): Promise<string> => {
+  if (!fullName) {
+    throw new Error("El nombre completo es requerido para generar un usuario.");
+  }
+
+  const parts = fullName.toLowerCase().split(' ').filter(p => p.length > 0);
+  if (parts.length === 0) {
+    throw new Error("El nombre completo no es válido.");
+  }
+
+  const initial = parts[0][0];
+  const lastName = parts.length > 2 ? parts[2] : parts.length > 1 ? parts[1] : parts[0];
+  
+  let baseUsername = `${initial}${lastName}`.replace(/\s+/g, '');
+  let finalUsername = baseUsername;
+  let counter = 1;
+
+  while (await prisma.user.findUnique({ where: { nombre_usuario: finalUsername } })) {
+    finalUsername = `${baseUsername}${counter}`;
+    counter++;
+  }
+
+  return finalUsername;
+};
+
 export async function POST(request: Request) {
   const token = request.headers.get("Authorization")?.split(" ")[1];
   const decoded = token ? verifyToken(token) : null;
@@ -62,15 +87,16 @@ export async function POST(request: Request) {
 
   try {
     const body = await request.json();
-    const { nombre, nombre_usuario, password, rol_id } = body;
+    const { nombre, password, rol_id } = body;
 
-    if (!nombre || !nombre_usuario || !password || !rol_id) {
+    if (!nombre || !password || !rol_id) {
       return NextResponse.json(
-        { error: "Faltan campos requeridos" },
+        { error: "Faltan campos requeridos: nombre, password, rol_id" },
         { status: 400 }
       );
     }
 
+    const nombre_usuario = await generateUniqueUsername(nombre);
     const salt = await bcrypt.genSalt(10);
     const password_hash = await bcrypt.hash(password, salt);
 
@@ -83,7 +109,7 @@ export async function POST(request: Request) {
       },
     });
 
-    const { ...userWithoutPassword } = newUser;
+    const { password_hash: _, ...userWithoutPassword } = newUser;
     return NextResponse.json(userWithoutPassword, { status: 201 });
   } catch (error) {
     if (
@@ -93,6 +119,12 @@ export async function POST(request: Request) {
       return NextResponse.json(
         { error: "El nombre de usuario ya existe" },
         { status: 409 }
+      );
+    }
+    if (error instanceof Error) {
+      return NextResponse.json(
+        { error: `Error al crear el usuario: ${error.message}` },
+        { status: 500 }
       );
     }
     return NextResponse.json(

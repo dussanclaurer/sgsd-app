@@ -2,7 +2,7 @@
 
 import { NextResponse, NextRequest } from "next/server";
 import { PrismaClient } from "@prisma/client";
-import { PDFDocument, PDFFont, rgb } from "pdf-lib";
+import { PDFDocument, PDFFont, rgb, PDFPage } from "pdf-lib";
 import fontkit from "@pdf-lib/fontkit";
 import jwt from "jsonwebtoken";
 import fs from "fs";
@@ -27,13 +27,6 @@ const verifyToken = (token: string) => {
   }
 };
 
-interface DrawTextOptions {
-  font: PDFFont;
-  size: number;
-  lineHeight: number;
-  maxWidth: number;
-}
-
 const getFullRoleName = (roleName: string) => {
   switch (roleName.toLowerCase()) {
     case "tecnico_control":
@@ -44,6 +37,219 @@ const getFullRoleName = (roleName: string) => {
       return roleName.replace(/_/g, " ").toUpperCase();
   }
 };
+
+// Clase para manejar el estado del PDF y la lógica de paginación
+class PDFReportGenerator {
+  public pdfDoc: PDFDocument;
+  public page: PDFPage;
+  public width: number;
+  public height: number;
+  public y: number;
+  public readonly margins = { top: 50, bottom: 70, left: 70, right: 70 };
+  private readonly font: PDFFont;
+  private readonly boldFont: PDFFont;
+  private readonly logoImage: any;
+
+  constructor(
+    pdfDoc: PDFDocument,
+    font: PDFFont,
+    boldFont: PDFFont,
+    logoImage: any
+  ) {
+    this.pdfDoc = pdfDoc;
+    this.font = font;
+    this.boldFont = boldFont;
+    this.logoImage = logoImage;
+    this.page = pdfDoc.addPage();
+    const { width, height } = this.page.getSize();
+    this.width = width;
+    this.height = height;
+    this.y = height - this.margins.top;
+    this.drawLogo();
+  }
+
+  private drawLogo() {
+    const logoDims = this.logoImage.scale(0.015);
+    this.page.drawImage(this.logoImage, {
+      x: this.width - this.margins.right - logoDims.width,
+      y: this.height - this.margins.top - logoDims.height + 20,
+      width: logoDims.width,
+      height: logoDims.height,
+    });
+    this.y = this.height - this.margins.top - 60;
+  }
+  public checkAndAddPage(requiredSpace: number) {
+    if (this.y - requiredSpace < this.margins.bottom) {
+      this.page = this.pdfDoc.addPage();
+      this.drawLogo();
+      return true;
+    }
+    return false;
+  }
+
+  // Método principal para dibujar texto con wrapping automático y paginación
+  drawText(
+    text: string,
+    options: {
+      x?: number;
+      font?: PDFFont;
+      size: number;
+      lineHeight: number;
+      maxWidth: number;
+      bold?: boolean;
+    }
+  ) {
+    const {
+      x = this.margins.left,
+      font = this.font,
+      size,
+      lineHeight,
+      maxWidth,
+    } = options;
+
+    // Procesar párrafos
+    const paragraphs = text.split("\n\n");
+
+    for (const paragraph of paragraphs) {
+      const lines = paragraph.split("\n");
+
+      for (const line of lines) {
+        // Paso 1: Pre-procesar palabras para romper las que sean "gigantes"
+        const rawWords = line.split(" ");
+        const processedWords: string[] = [];
+
+        for (const word of rawWords) {
+          const wordWidth = font.widthOfTextAtSize(word, size);
+          // Si la palabra por sí sola es más ancha que el espacio disponible...
+          if (wordWidth > maxWidth) {
+            // ...la desmenuzamos en pedazos que quepan
+            let currentChunk = "";
+            for (const char of word) {
+              const testChunk = currentChunk + char;
+              if (font.widthOfTextAtSize(testChunk, size) > maxWidth) {
+                processedWords.push(currentChunk);
+                currentChunk = char;
+              } else {
+                currentChunk = testChunk;
+              }
+            }
+            if (currentChunk) processedWords.push(currentChunk);
+          } else {
+            processedWords.push(word);
+          }
+        }
+
+        // Paso 2: Lógica estándar de wrapping (ahora segura porque no hay palabras gigantes)
+        let currentLine = "";
+
+        for (const word of processedWords) {
+          const testLine = currentLine + word + " ";
+          const textWidth = font.widthOfTextAtSize(testLine, size);
+
+          if (textWidth > maxWidth && currentLine.length > 0) {
+            this.checkAndAddPage(lineHeight);
+            this.page.drawText(currentLine.trim(), {
+              x,
+              y: this.y,
+              font,
+              size,
+              color: rgb(0, 0, 0),
+            });
+            this.y -= lineHeight;
+            currentLine = word + " ";
+          } else {
+            currentLine = testLine;
+          }
+        }
+
+        // Dibujar el remanente de la línea
+        if (currentLine.trim()) {
+          this.checkAndAddPage(lineHeight);
+          this.page.drawText(currentLine.trim(), {
+            x,
+            y: this.y,
+            font,
+            size,
+            color: rgb(0, 0, 0),
+          });
+          this.y -= lineHeight;
+        }
+      }
+
+      // Espacio entre párrafos
+      this.y -= lineHeight * 0.5;
+    }
+  }
+
+  // Método específico para campos con label (A:, DE:, REF.:, etc.)
+  drawField(
+    label: string,
+    content: string,
+    options?: { multiline?: boolean; maxWidth?: number }
+  ) {
+    const {
+      multiline = false,
+      maxWidth = this.width - this.margins.left - 100,
+    } = options || {};
+
+    const labelX = this.margins.left;
+    const valueX = this.margins.left + 60;
+    const fieldSpacing = 25;
+
+    this.checkAndAddPage(multiline ? fieldSpacing * 2 : 20);
+
+    this.page.drawText(label, {
+      x: labelX,
+      y: this.y,
+      font: this.boldFont,
+      size: 11,
+    });
+
+    if (multiline) {
+      // Para contenido multilínea (como A: y DE:)
+      const lines = content.split("\n");
+      let currentY = this.y;
+
+      for (const line of lines) {
+        this.checkAndAddPage(14);
+        this.page.drawText(line, {
+          x: valueX,
+          y: currentY,
+          font: this.font,
+          size: 11,
+          color: rgb(0, 0, 0),
+        });
+        currentY -= 14;
+      }
+      this.y -= fieldSpacing * 2;
+    } else {
+      // Para contenido en línea única o con wrapping (como REF.:)
+      this.drawText(content, {
+        x: valueX,
+        size: 11,
+        lineHeight: 14,
+        maxWidth: this.width - valueX - this.margins.right,
+      });
+      this.y -= fieldSpacing;
+    }
+  }
+
+  drawLine() {
+    const lineY = this.y - 10;
+    this.checkAndAddPage(0);
+    this.page.drawLine({
+      start: { x: this.margins.left, y: lineY },
+      end: { x: this.width - this.margins.right, y: lineY },
+      thickness: 0.5,
+      color: rgb(0, 0, 0),
+    });
+    this.y = lineY - 30;
+  }
+
+  getPdfBytes() {
+    return this.pdfDoc.save();
+  }
+}
 
 export async function GET(
   request: NextRequest,
@@ -91,200 +297,65 @@ export async function GET(
     const font = await pdfDoc.embedFont(fontBytes);
     const boldFont = await pdfDoc.embedFont(boldFontBytes);
 
-    let page = pdfDoc.addPage();
-    const { width, height } = page.getSize();
-    const margins = { top: 50, bottom: 70, left: 70, right: 70 };
-    let y = height - margins.top;
+    const generator = new PDFReportGenerator(pdfDoc, font, boldFont, logoImage);
 
-    const logoDims = logoImage.scale(0.015);
-    page.drawImage(logoImage, {
-      x: width - margins.right - logoDims.width,
-      y: y - logoDims.height + 20,
-      width: logoDims.width,
-      height: logoDims.height,
-    });
-
-    y -= 60;
-
+    // Título y subtítulo
     const title = `INFORME N°${
       informe.denuncia.codigo_denuncia.split("-")[2]
     }/2025`;
     const subtitle = "UNIDAD DE CONTROL Y FISCALIZACIÓN";
+
     const titleWidth = boldFont.widthOfTextAtSize(title, 12);
     const subtitleWidth = font.widthOfTextAtSize(subtitle, 11);
 
-    page.drawText(title, {
-      x: (width - titleWidth) / 2,
-      y: y,
+    generator.page.drawText(title, {
+      x: (generator.width - titleWidth) / 2,
+      y: generator.y,
       font: boldFont,
       size: 12,
     });
-    y -= 15;
+    generator.y -= 15;
 
-    page.drawText(subtitle, {
-      x: (width - subtitleWidth) / 2,
-      y: y,
+    generator.page.drawText(subtitle, {
+      x: (generator.width - subtitleWidth) / 2,
+      y: generator.y,
       font,
       size: 11,
     });
-    y -= 40;
+    generator.y -= 40;
 
-    const labelX = margins.left;
-    const valueX = margins.left + 60;
-    const fieldSpacing = 25;
-
-    const drawWrappedText = (
-      text: string,
-      x: number,
-      y: number,
-      font: PDFFont,
-      size: number,
-      maxWidth: number,
-      lineHeight: number
-    ) => {
-      const lines = text.split("\n");
-      let currentY = y;
-      for (const line of lines) {
-        page.drawText(line, {
-          x,
-          y: currentY,
-          font,
-          size,
-          color: rgb(0, 0, 0),
-        });
-        currentY -= lineHeight;
-      }
-      return currentY;
-    };
-
-    page.drawText("A:", { x: labelX, y, font: boldFont, size: 11 });
-    let yAfterA = drawWrappedText(
+    // Campos del encabezado
+    generator.drawField(
+      "A:",
       `${
         informe.destinatario_nombre
       }\n${informe.destinatario_cargo.toUpperCase()}`,
-      valueX,
-      y,
-      font,
-      11,
-      width - valueX - margins.right,
-      14
+      { multiline: true }
     );
-    y -= fieldSpacing * 2;
 
-    page.drawText("DE:", { x: labelX, y, font: boldFont, size: 11 });
     const rolFormateado = getFullRoleName(informe.creado_por.rol.nombre)
       .replace(/_/g, " ")
       .toUpperCase();
-    let yAfterDe = drawWrappedText(
+    generator.drawField(
+      "DE:",
       `${informe.creado_por.nombre}\n${rolFormateado}`,
-      valueX,
-      y,
-      font,
-      11,
-      width - valueX - margins.right,
-      14
+      { multiline: true }
     );
-    y -= fieldSpacing * 2;
 
-    page.drawText("REF.:", { x: labelX, y, font: boldFont, size: 11 });
-    const refMaxWidth = width - valueX - margins.right;
-    const words = informe.referencia.split(" ");
-    let refLine = "";
-    let refY = y;
+    generator.drawField("REF.:", informe.referencia);
 
-    for (const w of words) {
-      const test = refLine + w + " ";
-      if (font.widthOfTextAtSize(test, 11) > refMaxWidth && refLine.length) {
-        page.drawText(refLine, { x: valueX, y: refY, font, size: 11 });
-        refY -= 14;
-        refLine = w + " ";
-      } else {
-        refLine = test;
-      }
-    }
-    if (refLine) {
-      page.drawText(refLine, { x: valueX, y: refY, font, size: 11 });
-      refY -= 14;
-    }
+    const fechaFormateada = `Trinidad, ${new Date(
+      informe.fecha_creacion
+    ).toLocaleDateString("es-ES", {
+      day: "2-digit",
+      month: "long",
+      year: "numeric",
+    })}`;
+    generator.drawField("FECHA:", fechaFormateada);
 
-    y = refY - fieldSpacing + 14;
+    generator.drawLine();
 
-    page.drawText("FECHA:", { x: labelX, y, font: boldFont, size: 11 });
-    drawWrappedText(
-      `Trinidad, ${new Date(informe.fecha_creacion).toLocaleDateString(
-        "es-ES",
-        { day: "2-digit", month: "long", year: "numeric" }
-      )}`,
-      valueX,
-      y,
-      font,
-      11,
-      width - valueX - margins.right,
-      14
-    );
-    y -= 10;
-
-    const lineY = y - 10;
-    page.drawLine({
-      start: { x: margins.left, y: lineY },
-      end: { x: width - margins.right, y: lineY },
-      thickness: 0.5,
-      color: rgb(0, 0, 0),
-    });
-    y = lineY - 30;
-
-    const drawText = (text: string, options: DrawTextOptions) => {
-      const { font, size, lineHeight, maxWidth } = options;
-      const paragraphs = text.split("\n\n");
-
-      for (const para of paragraphs) {
-        const lines = para.split("\n");
-        for (const line of lines) {
-          const words = line.split(" ");
-          let currentLine = "";
-
-          for (const word of words) {
-            const testLine = currentLine + word + " ";
-            const textWidth = font.widthOfTextAtSize(testLine, size);
-
-            if (textWidth > maxWidth && currentLine.length > 0) {
-              if (y < margins.bottom) {
-                page = pdfDoc.addPage();
-                y = height - margins.top;
-              }
-              page.drawText(currentLine, {
-                x: margins.left,
-                y,
-                font,
-                size,
-                color: rgb(0, 0, 0),
-              });
-              y -= lineHeight;
-              currentLine = word + " ";
-            } else {
-              currentLine = testLine;
-            }
-          }
-
-          if (currentLine) {
-            if (y < margins.bottom) {
-              page = pdfDoc.addPage();
-              y = height - margins.top;
-            }
-            page.drawText(currentLine, {
-              x: margins.left,
-              y,
-              font,
-              size,
-              color: rgb(0, 0, 0),
-            });
-            y -= lineHeight;
-          }
-        }
-        y -= lineHeight * 0.5;
-      }
-    };
-
+    // Secciones de contenido
     const sections = [
       { title: "I.- ANTECEDENTES.-", content: informe.antecedentes },
       { title: "II. MARCO NORMATIVO.-", content: informe.marco_normativo },
@@ -296,32 +367,30 @@ export async function GET(
       { title: "V. RECOMENDACIÓN.-", content: informe.recomendaciones },
     ];
 
-    const contentMaxWidth = width - margins.left - margins.right;
+    const contentMaxWidth =
+      generator.width - generator.margins.left - generator.margins.right;
 
     for (const section of sections) {
-      if (y < margins.bottom + 40) {
-        page = pdfDoc.addPage();
-        y = height - margins.top;
-      }
+      generator.checkAndAddPage(40);
 
-      page.drawText(section.title, {
-        x: margins.left,
-        y,
+      generator.page.drawText(section.title, {
+        x: generator.margins.left,
+        y: generator.y,
         font: boldFont,
         size: 12,
       });
-      y -= 25;
+      generator.y -= 25;
 
-      drawText(section.content || "", {
-        font,
+      generator.drawText(section.content || "", {
         size: 11,
         lineHeight: 15,
         maxWidth: contentMaxWidth,
       });
-      y -= 15;
+
+      generator.y -= 15;
     }
 
-    const pdfBytes = await pdfDoc.save();
+    const pdfBytes = await generator.getPdfBytes();
     return new NextResponse(Buffer.from(pdfBytes), {
       status: 200,
       headers: {

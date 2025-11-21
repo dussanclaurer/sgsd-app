@@ -94,6 +94,7 @@ export default function DenunciaDetailPage() {
   const [description, setDescription] = useState('');
   const [isLoading, setIsLoading] = useState(true);
   const [isExtensionDialogOpen, setIsExtensionDialogOpen] = useState(false);
+  const [isRechazoDialogOpen, setIsRechazoDialogOpen] = useState(false);
   const [justificacionAmplacion, setJustificacionAmplacion] = useState('');
 
   useEffect(() => {
@@ -399,8 +400,8 @@ export default function DenunciaDetailPage() {
         </CardHeader>
         <CardContent className="p-6 text-center">
           <p className="text-red-700 mb-4">La denuncia solicitada no existe o no tienes acceso.</p>
-          <Button asChild className="bg-red-600 hover:bg-red-700">
-            <Link href="/dashboard">Volver al Dashboard</Link>
+          <Button onClick={() => router.push('/dashboard')} className="bg-red-600 hover:bg-red-700">
+            Volver al Dashboard
           </Button>
         </CardContent>
       </Card>
@@ -417,11 +418,9 @@ export default function DenunciaDetailPage() {
       {/* Header Mejorado */}
       <header className="sticky top-0 z-10 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="container flex h-16 items-center justify-between px-4 md:px-6">
-          <Button variant="outline" asChild className="border-green-300 text-green-700 hover:bg-green-50">
-            <Link href="/dashboard" className="flex items-center space-x-2">
-              <ArrowLeft className="h-4 w-4" />
-              <span>Volver al Dashboard</span>
-            </Link>
+          <Button variant="outline" onClick={() => router.push('/dashboard')} className="border-green-300 text-green-700 hover:bg-green-50 flex items-center space-x-2">
+            <ArrowLeft className="h-4 w-4" />
+            <span>Volver al Dashboard</span>
           </Button>
 
           <div className="flex items-center space-x-4">
@@ -1013,14 +1012,16 @@ export default function DenunciaDetailPage() {
               </CardHeader>
               <CardContent className="p-6">
                 {denuncia.motivo_rechazo ? (
-                  <div className="space-y-3">
-                    <div className="p-4 border border-red-200 rounded-lg bg-red-50/30">
-                      <p className="text-sm text-red-900 whitespace-pre-wrap">
-                        {denuncia.motivo_rechazo}
-                      </p>
-                    </div>
+                  <div className="text-center space-y-4">
+                     <Button
+                      onClick={() => setIsRechazoDialogOpen(true)}
+                      className="w-full bg-red-600 hover:bg-red-700"
+                    >
+                      <FileText className="mr-2 h-4 w-4" />
+                      Ver justificación
+                    </Button>
                     <p className="text-xs text-red-700/70">
-                      La denuncia fue rechazada con la justificación anterior.
+                      La denuncia fue rechazada. Haz clic para ver la justificación.
                     </p>
                   </div>
                 ) : (
@@ -1145,6 +1146,33 @@ export default function DenunciaDetailPage() {
           </Card>
         </div>
       </main>
+
+      {/* Dialog para Justificación de Rechazo */}
+      <Dialog open={isRechazoDialogOpen} onOpenChange={setIsRechazoDialogOpen}>
+        <DialogContent className="max-w-2xl border-red-200">
+          <DialogHeader>
+            <DialogTitle className="text-red-900 flex items-center space-x-2">
+              <XCircle className="h-5 w-5" />
+              <span>Justificación del Rechazo</span>
+            </DialogTitle>
+            <DialogDescription className="text-red-700/80">
+              A continuación se detalla el motivo por el cual la denuncia fue rechazada.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="py-4">
+            <div className="p-4 border border-red-200 rounded-lg bg-red-50/30 max-h-[60vh] overflow-y-auto">
+              <p className="text-sm text-red-900 whitespace-pre-wrap break-all">
+                {denuncia?.motivo_rechazo}
+              </p>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setIsRechazoDialogOpen(false)}>
+              Cerrar
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       {/* Dialog para Ampliación de Plazo */}
       <Dialog open={isExtensionDialogOpen} onOpenChange={setIsExtensionDialogOpen}>

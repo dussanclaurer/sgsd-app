@@ -259,7 +259,7 @@ export default function VerInformeFinalPage() {
               </div>
               <div className="pl-11">
                 <div className="p-4 border border-blue-200 rounded-lg bg-blue-50/30 print:bg-white print:border print:border-gray-200">
-                  <p className="whitespace-pre-wrap text-justify text-blue-900/80 print:text-gray-700 leading-relaxed">
+                  <p className="whitespace-pre-wrap text-justify text-blue-900/80 print:text-gray-700 leading-relaxed break-all">
                     {informe.antecedentes}
                   </p>
                 </div>
@@ -282,7 +282,7 @@ export default function VerInformeFinalPage() {
               </div>
               <div className="pl-11">
                 <div className="p-4 border border-purple-200 rounded-lg bg-purple-50/30 print:bg-white print:border print:border-gray-200">
-                  <p className="whitespace-pre-wrap text-justify text-purple-900/80 print:text-gray-700 leading-relaxed">
+                  <p className="whitespace-pre-wrap text-justify text-purple-900/80 print:text-gray-700 leading-relaxed break-all">
                     {informe.marco_normativo ||
                       "No se especificó marco normativo."}
                   </p>
@@ -306,7 +306,7 @@ export default function VerInformeFinalPage() {
               </div>
               <div className="pl-11">
                 <div className="p-4 border border-amber-200 rounded-lg bg-amber-50/30 print:bg-white print:border print:border-gray-200">
-                  <p className="whitespace-pre-wrap text-justify text-amber-900/80 print:text-gray-700 leading-relaxed">
+                  <p className="whitespace-pre-wrap text-justify text-amber-900/80 print:text-gray-700 leading-relaxed break-all">
                     {informe.analisis_desarrollo ||
                       "No se especificó análisis y desarrollo."}
                   </p>
@@ -330,7 +330,7 @@ export default function VerInformeFinalPage() {
               </div>
               <div className="pl-11">
                 <div className="p-4 border border-green-200 rounded-lg bg-green-50/30 print:bg-white print:border print:border-gray-200">
-                  <p className="whitespace-pre-wrap text-justify text-green-900/80 print:text-gray-700 leading-relaxed">
+                  <p className="whitespace-pre-wrap text-justify text-green-900/80 print:text-gray-700 leading-relaxed break-all">
                     {informe.conclusiones}
                   </p>
                 </div>
@@ -353,7 +353,7 @@ export default function VerInformeFinalPage() {
               </div>
               <div className="pl-11">
                 <div className="p-4 border border-emerald-200 rounded-lg bg-emerald-50/30 print:bg-white print:border print:border-gray-200">
-                  <p className="whitespace-pre-wrap text-justify text-emerald-900/80 print:text-gray-700 leading-relaxed">
+                  <p className="whitespace-pre-wrap text-justify text-emerald-900/80 print:text-gray-700 leading-relaxed break-all">
                     {informe.recomendaciones}
                   </p>
                 </div>
