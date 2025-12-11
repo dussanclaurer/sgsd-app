@@ -118,10 +118,13 @@ export default function VerInformeFinalPage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-slate-50 to-emerald-50/30 flex items-center justify-center">
-        <div className="text-center space-y-4">
-          <div className="w-12 h-12 border-4 border-emerald-600 border-t-transparent rounded-full animate-spin mx-auto"></div>
-          <p className="text-emerald-700 font-medium">
+      <div className="min-h-screen bg-gradient-to-br from-emerald-100 via-teal-50 to-emerald-50 flex items-center justify-center">
+        <div className="text-center space-y-5">
+          <div className="relative w-14 h-14 mx-auto">
+            <div className="absolute inset-0 rounded-full bg-gradient-to-tr from-emerald-600 to-teal-700 opacity-20 blur-md"></div>
+            <div className="relative w-14 h-14 border-[3px] border-emerald-200/30 border-t-emerald-600 rounded-full animate-spin"></div>
+          </div>
+          <p className="text-emerald-700 font-semibold text-[15px] tracking-wide">
             Cargando informe final...
           </p>
         </div>
@@ -131,19 +134,24 @@ export default function VerInformeFinalPage() {
 
   if (!informe) {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-slate-50 to-emerald-50/30 flex items-center justify-center">
-        <Card className="border-red-200 shadow-lg max-w-md">
-          <CardHeader className="bg-gradient-to-r from-red-50 to-orange-50 border-b border-red-200 text-center">
-            <CardTitle className="text-red-900">
+      <div className="min-h-screen bg-gradient-to-br from-emerald-100 via teal-50 to-emerald-50 flex items-center justify-center p-4">
+        <Card className="border-white/40 bg-white/50 backdrop-blur-2xl shadow-[0_8px_32px_rgba(239,68,68,0.15)] rounded-[24px] overflow-hidden max-w-md">
+          <CardHeader className="bg-gradient-to-br from-red-50/60 via-orange-50/40 to-red-50/60 backdrop-blur-xl border-b border-red-200/30 text-center py-8">
+            <div className="relative mx-auto mb-4">
+              <div className="absolute inset-0 bg-gradient-to-br from-red-500 to-orange-600 rounded-[20px] blur-xl opacity-30 scale-110"></div>
+              <div className="relative bg-gradient-to-br from-red-600 to-orange-700 p-4 rounded-[20px] shadow-[0_4px_20px_rgba(239,68,68,0.3)]">
+                <FileText className="h-8 w-8 text-white drop-shadow-sm" strokeWidth={1.5} />
+              </div>
+            </div>
+            <CardTitle className="text-[22px] font-bold text-red-900 tracking-tight">
               Informe no encontrado
             </CardTitle>
           </CardHeader>
-          <CardContent className="p-6 text-center space-y-4">
-            <FileText className="h-16 w-16 text-red-400 mx-auto" />
-            <p className="text-red-700">
+          <CardContent className="p-7 text-center space-y-4">
+            <p className="text-red-700/80 text-[14px] leading-relaxed">
               El informe solicitado no existe o no tienes acceso.
             </p>
-            <Button asChild className="bg-red-600 hover:bg-red-700">
+            <Button asChild className="w-full bg-gradient-to-b from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 h-[48px] rounded-[12px] shadow-sm text-[15px] font-semibold">
               <Link href={`/dashboard/denuncia/${id}`}>
                 Volver a los Detalles
               </Link>
@@ -155,69 +163,67 @@ export default function VerInformeFinalPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-50 to-emerald-50/30 print:bg-white">
-      {/* Header Mejorado */}
-      <header className="sticky top-0 z-10 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 print:hidden">
-        <div className="container flex h-16 items-center justify-between px-4 md:px-6">
+    <div className="min-h-screen bg-gradient-to-br from-emerald-100 via-teal-50 to-emerald-50 print:bg-white">
+      {/* Header - iOS Style */}
+      <header className="sticky top-0 z-10 border-b bg-white/70 backdrop-blur-2xl supports-[backdrop-filter]:bg-white/60 shadow-[0_1px_3px_rgba(16,185,129,0.08)] border-white/40 print:hidden">
+        <div className="container flex h-[72px] items-center justify-between px-5 md:px-8">
           <Button
             variant="outline"
             asChild
-            className="border-emerald-300 text-emerald-700 hover:bg-emerald-50"
+            className="border-emerald-300/40 bg-white/60 backdrop-blur-sm text-emerald-700 hover:bg-emerald-50/80 hover:border-emerald-400/60 h-[44px] rounded-[12px] shadow-sm hover:shadow-md transition-all duration-300 text-[14px] font-semibold px-4 flex items-center gap-2.5"
           >
             <Link
               href={`/dashboard/denuncia/${id}`}
-              className="flex items-center space-x-2"
+              className="flex items-center gap-2.5"
             >
-              <ArrowLeft className="h-4 w-4" />
-              <span>Volver a los Detalles</span>
+              <ArrowLeft className="h-4 w-4" strokeWidth={2} />
+              <span className="tracking-wide">Volver a los Detalles</span>
             </Link>
           </Button>
 
-          <div className="flex items-center space-x-3">
-            <div className="hidden sm:flex items-center space-x-2">
-              <span className="text-sm font-medium text-emerald-700">
+          <div className="flex items-center gap-4">
+            <div className="hidden sm:flex items-center gap-2">
+              <span className="text-[15px] font-bold text-emerald-900">
                 Informe Final
               </span>
             </div>
 
-            <div className="flex items-center space-x-2">
-              <Button
-                variant="secondary"
-                onClick={handleExportPDF}
-                disabled={isExporting}
-                className="bg-emerald-600 hover:bg-emerald-700 text-white"
-              >
-                {isExporting ? (
-                  <div className="flex items-center space-x-2">
-                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                    <span>Generando...</span>
-                  </div>
-                ) : (
-                  <div className="flex items-center space-x-2">
-                    <FileDown className="h-4 w-4" />
-                    <span>Exportar PDF</span>
-                  </div>
-                )}
-              </Button>
-            </div>
+            <Button
+              variant="secondary"
+              onClick={handleExportPDF}
+              disabled={isExporting}
+              className="bg-gradient-to-b from-emerald-600 to-emerald-700 hover:from-emerald-700 hover:to-emerald-800 text-white h-[44px] rounded-[12px] shadow-sm hover:shadow-md transition-all duration-300 text-[14px] font-semibold px-4"
+            >
+              {isExporting ? (
+                <div className="flex items-center gap-2.5">
+                  <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                  <span>Generando...</span>
+                </div>
+              ) : (
+                <div className="flex items-center gap-2.5">
+                  <FileDown className="h-4 w-4" strokeWidth={2} />
+                  <span>Exportar PDF</span>
+                </div>
+              )}
+            </Button>
           </div>
         </div>
       </header>
 
-      <main className="container p-4 md:p-6 print:p-0">
-        <Card className="w-full max-w-4xl mx-auto border-emerald-200 shadow-xl print:shadow-none print:border-none">
-          <CardHeader className="bg-gradient-to-r from-emerald-50 to-teal-50 border-b border-emerald-200 print:bg-white print:border-b">
+      <main className="container p-5 md:p-8 print:p-0">
+        <Card className="w-full max-w-4xl mx-auto border-white/40 bg-white/50 backdrop-blur-2xl shadow-[0_8px_32px_rgba(16,185,129,0.12)] rounded-[24px] overflow-hidden print:shadow-none print:border-none print:bg-white">
+          <CardHeader className="bg-gradient-to-br from-emerald-50/60 via-teal-50/40 to-emerald-50/60 backdrop-blur-xl border-b border-emerald-200/30 py-7 px-8 print:bg-white print:border-b">
             <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-              <div className="flex items-center space-x-3">
-                <div className="p-2 bg-emerald-100 rounded-lg print:bg-gray-100">
-                  <FileText className="h-6 w-6 text-emerald-600" />
+              <div className="flex items-center gap-3.5">
+                <div className="p-2.5 bg-emerald-100/60 backdrop-blur-sm rounded-[14px] print:bg-gray-100">
+                  <FileText className="h-6 w-6 text-emerald-600" strokeWidth={1.8} />
                 </div>
                 <div>
-                  <CardTitle className="text-2xl font-bold bg-gradient-to-r from-emerald-700 to-teal-800 bg-clip-text text-transparent print:text-emerald-800">
+                  <CardTitle className="text-[24px] font-bold text-emerald-900 tracking-tight print:text-emerald-800">
                     Informe Final
                   </CardTitle>
-                  <CardDescription className="text-emerald-700/80 flex items-center space-x-2 mt-1">
-                    <Calendar className="h-4 w-4" />
+                  <CardDescription className="text-emerald-700/70 flex items-center gap-2 mt-1.5 text-[14px]">
+                    <Calendar className="h-4 w-4" strokeWidth={1.8} />
                     <span>
                       Creado el:{" "}
                       {new Date(informe.fecha_creacion).toLocaleDateString(
@@ -236,53 +242,53 @@ export default function VerInformeFinalPage() {
               </div>
               <Badge
                 variant="outline"
-                className="border-emerald-300 text-emerald-700 px-3 py-1 print:border-gray-300"
+                className="border-emerald-300/40 bg-emerald-100/60 text-emerald-700 px-4 py-2 rounded-[10px] shadow-sm print:border-gray-300"
               >
-                <CheckCircle className="h-3 w-3 mr-1" />
+                <CheckCircle className="h-3 w-3 mr-1.5" strokeWidth={2} />
                 Finalizado
               </Badge>
             </div>
           </CardHeader>
 
-          <CardContent className="p-6 space-y-8 print:p-8">
-            {/* Sección 1: Antecedentes */}
+          <CardContent className="p-8 space-y-8 print:p-8">
+            {/* Sección 1: Antecedentes - Blue */}
             <section className="space-y-4">
-              <div className="flex items-center space-x-3">
-                <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center print:bg-gray-100">
-                  <span className="text-blue-700 font-semibold text-sm print:text-gray-700">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 bg-blue-100/80 backdrop-blur-sm rounded-[12px] flex items-center justify-center shadow-sm print:bg-gray-100">
+                  <span className="text-blue-700 font-bold text-[15px] print:text-gray-700">
                     1
                   </span>
                 </div>
-                <h2 className="text-xl font-semibold text-blue-900 print:text-gray-900 flex items-center space-x-2">
-                  <span>Antecedentes</span>
+                <h2 className="text-[20px] font-bold text-blue-900 tracking-tight print:text-gray-900">
+                  Antecedentes
                 </h2>
               </div>
-              <div className="pl-11">
-                <div className="p-4 border border-blue-200 rounded-lg bg-blue-50/30 print:bg-white print:border print:border-gray-200">
-                  <p className="whitespace-pre-wrap text-justify text-blue-900/80 print:text-gray-700 leading-relaxed break-all">
+              <div className="pl-13">
+                <div className="p-5 border border-blue-200/40 rounded-[16px] bg-blue-50/40 backdrop-blur-sm print:bg-white print:border print:border-gray-200">
+                  <p className="whitespace-pre-wrap text-justify text-blue-900/80 print:text-gray-700 leading-relaxed break-all text-[14px]">
                     {informe.antecedentes}
                   </p>
                 </div>
               </div>
             </section>
 
-            <Separator className="bg-blue-200 print:bg-gray-300" />
+            <Separator className="bg-blue-300/30 print:bg-gray-300" />
 
-            {/* Sección 2: Marco Normativo */}
+            {/* Sección 2: Marco Normativo - Purple */}
             <section className="space-y-4">
-              <div className="flex items-center space-x-3">
-                <div className="w-8 h-8 bg-purple-100 rounded-full flex items-center justify-center print:bg-gray-100">
-                  <span className="text-purple-700 font-semibold text-sm print:text-gray-700">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 bg-purple-100/80 backdrop-blur-sm rounded-[12px] flex items-center justify-center shadow-sm print:bg-gray-100">
+                  <span className="text-purple-700 font-bold text-[15px] print:text-gray-700">
                     2
                   </span>
                 </div>
-                <h2 className="text-xl font-semibold text-purple-900 print:text-gray-900 flex items-center space-x-2">
-                  <span>Marco Normativo</span>
+                <h2 className="text-[20px] font-bold text-purple-900 tracking-tight print:text-gray-900">
+                  Marco Normativo
                 </h2>
               </div>
-              <div className="pl-11">
-                <div className="p-4 border border-purple-200 rounded-lg bg-purple-50/30 print:bg-white print:border print:border-gray-200">
-                  <p className="whitespace-pre-wrap text-justify text-purple-900/80 print:text-gray-700 leading-relaxed break-all">
+              <div className="pl-13">
+                <div className="p-5 border border-purple-200/40 rounded-[16px] bg-purple-50/40 backdrop-blur-sm print:bg-white print:border print:border-gray-200">
+                  <p className="whitespace-pre-wrap text-justify text-purple-900/80 print:text-gray-700 leading-relaxed break-all text-[14px]">
                     {informe.marco_normativo ||
                       "No se especificó marco normativo."}
                   </p>
@@ -290,23 +296,23 @@ export default function VerInformeFinalPage() {
               </div>
             </section>
 
-            <Separator className="bg-purple-200 print:bg-gray-300" />
+            <Separator className="bg-purple-300/30 print:bg-gray-300" />
 
-            {/* Sección 3: Análisis y Desarrollo */}
+            {/* Sección 3: Análisis y Desarrollo - Amber */}
             <section className="space-y-4">
-              <div className="flex items-center space-x-3">
-                <div className="w-8 h-8 bg-amber-100 rounded-full flex items-center justify-center print:bg-gray-100">
-                  <span className="text-amber-700 font-semibold text-sm print:text-gray-700">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 bg-amber-100/80 backdrop-blur-sm rounded-[12px] flex items-center justify-center shadow-sm print:bg-gray-100">
+                  <span className="text-amber-700 font-bold text-[15px] print:text-gray-700">
                     3
                   </span>
                 </div>
-                <h2 className="text-xl font-semibold text-amber-900 print:text-gray-900 flex items-center space-x-2">
-                  <span>Análisis y Desarrollo</span>
+                <h2 className="text-[20px] font-bold text-amber-900 tracking-tight print:text-gray-900">
+                  Análisis y Desarrollo
                 </h2>
               </div>
-              <div className="pl-11">
-                <div className="p-4 border border-amber-200 rounded-lg bg-amber-50/30 print:bg-white print:border print:border-gray-200">
-                  <p className="whitespace-pre-wrap text-justify text-amber-900/80 print:text-gray-700 leading-relaxed break-all">
+              <div className="pl-13">
+                <div className="p-5 border border-amber-200/40 rounded-[16px] bg-amber-50/40 backdrop-blur-sm print:bg-white print:border print:border-gray-200">
+                  <p className="whitespace-pre-wrap text-justify text-amber-900/80 print:text-gray-700 leading-relaxed break-all text-[14px]">
                     {informe.analisis_desarrollo ||
                       "No se especificó análisis y desarrollo."}
                   </p>
@@ -314,57 +320,57 @@ export default function VerInformeFinalPage() {
               </div>
             </section>
 
-            <Separator className="bg-amber-200 print:bg-gray-300" />
+            <Separator className="bg-amber-300/30 print:bg-gray-300" />
 
-            {/* Sección 4: Conclusiones */}
+            {/* Sección 4: Conclusiones - Green */}
             <section className="space-y-4">
-              <div className="flex items-center space-x-3">
-                <div className="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center print:bg-gray-100">
-                  <span className="text-green-700 font-semibold text-sm print:text-gray-700">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 bg-green-100/80 backdrop-blur-sm rounded-[12px] flex items-center justify-center shadow-sm print:bg-gray-100">
+                  <span className="text-green-700 font-bold text-[15px] print:text-gray-700">
                     4
                   </span>
                 </div>
-                <h2 className="text-xl font-semibold text-green-900 print:text-gray-900 flex items-center space-x-2">
-                  <span>Conclusiones</span>
+                <h2 className="text-[20px] font-bold text-green-900 tracking-tight print:text-gray-900">
+                  Conclusiones
                 </h2>
               </div>
-              <div className="pl-11">
-                <div className="p-4 border border-green-200 rounded-lg bg-green-50/30 print:bg-white print:border print:border-gray-200">
-                  <p className="whitespace-pre-wrap text-justify text-green-900/80 print:text-gray-700 leading-relaxed break-all">
+              <div className="pl-13">
+                <div className="p-5 border border-green-200/40 rounded-[16px] bg-green-50/40 backdrop-blur-sm print:bg-white print:border print:border-gray-200">
+                  <p className="whitespace-pre-wrap text-justify text-green-900/80 print:text-gray-700 leading-relaxed break-all text-[14px]">
                     {informe.conclusiones}
                   </p>
                 </div>
               </div>
             </section>
 
-            <Separator className="bg-green-200 print:bg-gray-300" />
+            <Separator className="bg-green-300/30 print:bg-gray-300" />
 
-            {/* Sección 5: Recomendaciones */}
+            {/* Sección 5: Recomendaciones - Emerald */}
             <section className="space-y-4">
-              <div className="flex items-center space-x-3">
-                <div className="w-8 h-8 bg-emerald-100 rounded-full flex items-center justify-center print:bg-gray-100">
-                  <span className="text-emerald-700 font-semibold text-sm print:text-gray-700">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 bg-emerald-100/80 backdrop-blur-sm rounded-[12px] flex items-center justify-center shadow-sm print:bg-gray-100">
+                  <span className="text-emerald-700 font-bold text-[15px] print:text-gray-700">
                     5
                   </span>
                 </div>
-                <h2 className="text-xl font-semibold text-emerald-900 print:text-gray-900 flex items-center space-x-2">
-                  <span>Recomendaciones</span>
+                <h2 className="text-[20px] font-bold text-emerald-900 tracking-tight print:text-gray-900">
+                  Recomendaciones
                 </h2>
               </div>
-              <div className="pl-11">
-                <div className="p-4 border border-emerald-200 rounded-lg bg-emerald-50/30 print:bg-white print:border print:border-gray-200">
-                  <p className="whitespace-pre-wrap text-justify text-emerald-900/80 print:text-gray-700 leading-relaxed break-all">
+              <div className="pl-13">
+                <div className="p-5 border border-emerald-200/40 rounded-[16px] bg-emerald-50/40 backdrop-blur-sm print:bg-white print:border print:border-gray-200">
+                  <p className="whitespace-pre-wrap text-justify text-emerald-900/80 print:text-gray-700 leading-relaxed break-all text-[14px]">
                     {informe.recomendaciones}
                   </p>
                 </div>
               </div>
             </section>
 
-            {/* Información de Cierre */}
-            <div className="border-t border-emerald-200 pt-6 mt-8 print:border-t print:border-gray-300">
-              <div className="flex flex-col sm:flex-row justify-between items-center text-sm text-emerald-700/70 print:text-gray-600">
-                <div className="flex items-center space-x-2">
-                  <Clock className="h-4 w-4" />
+            {/* Información de Cierre - iOS Style */}
+            <div className="border-t border-emerald-300/30 pt-6 mt-8 print:border-t print:border-gray-300">
+              <div className="flex flex-col sm:flex-row justify-between items-center text-[13px] text-emerald-700/60 print:text-gray-600">
+                <div className="flex items-center gap-2.5">
+                  <Clock className="h-4 w-4" strokeWidth={1.8} />
                   <span>Informe generado automáticamente por el sistema</span>
                 </div>
                 <div className="mt-2 sm:mt-0">

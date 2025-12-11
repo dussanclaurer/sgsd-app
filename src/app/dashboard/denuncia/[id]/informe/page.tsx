@@ -145,48 +145,48 @@ export default function InformeFinalPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-50 to-emerald-50/20">
-      {/* Header Mejorado */}
-      <header className="sticky top-0 z-10 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-        <div className="container flex h-16 items-center justify-between px-4 md:px-6">
+    <div className="min-h-screen bg-gradient-to-br from-emerald-100 via-teal-50 to-emerald-50">
+      {/* Header - iOS Style */}
+      <header className="sticky top-0 z-10 border-b bg-white/70 backdrop-blur-2xl supports-[backdrop-filter]:bg-white/60 shadow-[0_1px_3px_rgba(16,185,129,0.08)] border-white/40">
+        <div className="container flex h-[72px] items-center justify-between px-5 md:px-8">
           <Button
             variant="outline"
             asChild
-            className="border-emerald-300 text-emerald-700 hover:bg-emerald-50"
+            className="border-emerald-300/40 bg-white/60 backdrop-blur-sm text-emerald-700 hover:bg-emerald-50/80 hover:border-emerald-400/60 h-[44px] rounded-[12px] shadow-sm hover:shadow-md transition-all duration-300 text-[14px] font-semibold px-4 flex items-center gap-2.5"
           >
             <Link
               href={`/dashboard/denuncia/${id}`}
-              className="flex items-center space-x-2"
+              className="flex items-center gap-2.5"
             >
-              <ArrowLeft className="h-4 w-4" />
-              <span>Volver a los Detalles</span>
+              <ArrowLeft className="h-4 w-4" strokeWidth={2} />
+              <span className="tracking-wide">Volver a los Detalles</span>
             </Link>
           </Button>
 
-          <div className="flex items-center space-x-2">
-            <div className="p-2 bg-emerald-100 rounded-lg">
-              <FileText className="h-5 w-5 text-emerald-600" />
+          <div className="flex items-center gap-3">
+            <div className="p-2.5 bg-emerald-100/60 backdrop-blur-sm rounded-[12px]">
+              <FileText className="h-5 w-5 text-emerald-600" strokeWidth={1.8} />
             </div>
-            <span className="text-sm font-medium text-emerald-700">
+            <span className="text-[15px] font-bold text-emerald-900">
               Informe Final
             </span>
           </div>
         </div>
       </header>
 
-      <main className="container flex justify-center p-4 md:p-6">
+      <main className="container flex justify-center p-5 md:p-8">
         <form onSubmit={handlePreSubmit} className="w-full max-w-4xl">
-          <Card className="border-emerald-200 shadow-xl">
-            <CardHeader className="bg-gradient-to-r from-emerald-50 to-teal-50 border-b border-emerald-200">
-              <div className="flex items-center space-x-3">
-                <div className="p-2 bg-emerald-100 rounded-lg">
-                  <ClipboardList className="h-6 w-6 text-emerald-600" />
+          <Card className="border-white/40 bg-white/50 backdrop-blur-2xl shadow-[0_8px_32px_rgba(16,185,129,0.12)] rounded-[24px] overflow-hidden">
+            <CardHeader className="bg-gradient-to-br from-emerald-50/60 via-teal-50/40 to-emerald-50/60 backdrop-blur-xl border-b border-emerald-200/30 py-7 px-8">
+              <div className="flex items-center gap-3.5">
+                <div className="p-2.5 bg-emerald-100/60 backdrop-blur-sm rounded-[14px]">
+                  <ClipboardList className="h-6 w-6 text-emerald-600" strokeWidth={1.8} />
                 </div>
                 <div>
-                  <CardTitle className="text-2xl font-bold bg-gradient-to-r from-emerald-700 to-teal-800 bg-clip-text text-transparent">
+                  <CardTitle className="text-[24px] font-bold text-emerald-900 tracking-tight">
                     Redactar Informe Final
                   </CardTitle>
-                  <CardDescription className="text-emerald-700/80 text-lg">
+                  <CardDescription className="text-emerald-700/70 text-[15px] mt-1.5">
                     Complete las cinco secciones del informe. Esta acción es
                     definitiva.
                   </CardDescription>
@@ -194,16 +194,16 @@ export default function InformeFinalPage() {
               </div>
             </CardHeader>
 
-            <CardContent className="p-6 space-y-8">
-              {/* Alerta Informativa */}
-              <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-                <div className="flex items-start space-x-3">
-                  <AlertTriangle className="h-5 w-5 text-blue-600 mt-0.5 flex-shrink-0" />
+            <CardContent className="p-8 space-y-8">
+              {/* Alerta Informativa - iOS Style */}
+              <div className="bg-blue-50/60 backdrop-blur-sm border border-blue-200/40 rounded-[16px] p-5">
+                <div className="flex items-start gap-3">
+                  <AlertTriangle className="h-5 w-5 text-blue-600 mt-0.5 flex-shrink-0" strokeWidth={1.8} />
                   <div className="space-y-2">
-                    <h4 className="font-medium text-blue-800">
+                    <h4 className="font-bold text-blue-900 text-[15px]">
                       Información importante
                     </h4>
-                    <ul className="text-sm text-blue-700 space-y-1 list-disc list-inside">
+                    <ul className="text-[13px] text-blue-700 space-y-1.5 list-disc list-inside leading-relaxed">
                       <li>
                         Su progreso se guarda automáticamente en este navegador.
                       </li>
@@ -216,42 +216,42 @@ export default function InformeFinalPage() {
                 </div>
               </div>
 
-              {/* Sección 1: Encabezado del Informe */}
+              {/* Sección 1: Encabezado del Informe - iOS Style */}
               <div className="space-y-6">
-                <div className="flex items-center space-x-2">
-                  <FileText className="h-5 w-5 text-emerald-600" />
-                  <h3 className="text-lg font-semibold text-emerald-900">
+                <div className="flex items-center gap-2.5">
+                  <FileText className="h-5 w-5 text-emerald-600" strokeWidth={1.8} />
+                  <h3 className="text-[18px] font-bold text-emerald-900 tracking-tight">
                     Encabezado del Informe
                   </h3>
                 </div>
 
-                <div className="grid md:grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium text-emerald-800 flex items-center space-x-2">
-                      <User className="h-4 w-4" />
+                <div className="grid md:grid-cols-2 gap-5">
+                  <div className="space-y-2.5">
+                    <label className="text-[14px] font-bold text-emerald-900 flex items-center gap-2">
+                      <User className="h-4 w-4" strokeWidth={2} />
                       <span>A: *</span>
                     </label>
                     <Input
                       name="destinatario_nombre"
                       placeholder="Nombre del Destinatario"
                       required
-                      className="border-emerald-200 focus:border-emerald-500 focus:ring-emerald-500"
+                      className="bg-white/70 backdrop-blur-sm border-emerald-300/30 text-emerald-900 text-[15px] placeholder:text-emerald-400/60 h-[48px] px-4 rounded-[12px] focus:ring-0 focus:border-emerald-500/60 focus:bg-white/90 transition-all duration-300 border shadow-sm focus:shadow-md hover:border-emerald-400/50"
                       value={formData.destinatario_nombre}
                       onChange={(e) =>
                         handleInputChange("destinatario_nombre", e.target.value)
                       }
                     />
                   </div>
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium text-emerald-800 flex items-center space-x-2">
-                      <Briefcase className="h-4 w-4" />
+                  <div className="space-y-2.5">
+                    <label className="text-[14px] font-bold text-emerald-900 flex items-center gap-2">
+                      <Briefcase className="h-4 w-4" strokeWidth={2} />
                       <span>Cargo del Destinatario: *</span>
                     </label>
                     <Input
                       name="destinatario_cargo"
                       placeholder="Cargo del Destinatario"
                       required
-                      className="border-emerald-200 focus:border-emerald-500 focus:ring-emerald-500"
+                      className="bg-white/70 backdrop-blur-sm border-emerald-300/30 text-emerald-900 text-[15px] placeholder:text-emerald-400/60 h-[48px] px-4 rounded-[12px] focus:ring-0 focus:border-emerald-500/60 focus:bg-white/90 transition-all duration-300 border shadow-sm focus:shadow-md hover:border-emerald-400/50"
                       value={formData.destinatario_cargo}
                       onChange={(e) =>
                         handleInputChange("destinatario_cargo", e.target.value)
@@ -260,16 +260,16 @@ export default function InformeFinalPage() {
                   </div>
                 </div>
 
-                <div className="space-y-2">
-                  <label className="text-sm font-medium text-emerald-800 flex items-center space-x-2">
-                    <Hash className="h-4 w-4" />
+                <div className="space-y-2.5">
+                  <label className="text-[14px] font-bold text-emerald-900 flex items-center gap-2">
+                    <Hash className="h-4 w-4" strokeWidth={2} />
                     <span>Referencia (REF): *</span>
                   </label>
                   <Input
                     name="referencia"
                     placeholder="Asunto del informe"
                     required
-                    className="border-emerald-200 focus:border-emerald-500 focus:ring-emerald-500"
+                    className="bg-white/70 backdrop-blur-sm border-emerald-300/30 text-emerald-900 text-[15px] placeholder:text-emerald-400/60 h-[48px] px-4 rounded-[12px] focus:ring-0 focus:border-emerald-500/60 focus:bg-white/90 transition-all duration-300 border shadow-sm focus:shadow-md hover:border-emerald-400/50"
                     value={formData.referencia}
                     onChange={(e) =>
                       handleInputChange("referencia", e.target.value)
@@ -278,27 +278,27 @@ export default function InformeFinalPage() {
                 </div>
               </div>
 
-              <Separator className="bg-emerald-200" />
+              <Separator className="bg-emerald-300/30" />
 
-              {/* Sección 2: Cuerpo del Informe */}
-              <div className="space-y-6">
-                {/* 1. Antecedentes */}
+              {/* Sección 2: Cuerpo del Informe - iOS Style */}
+              <div className="space-y-7">
+                {/* 1. Antecedentes - Blue */}
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
-                    <label className="text-sm font-medium text-blue-800 flex items-center space-x-2">
-                      <span className="bg-blue-100 text-blue-800 px-2 py-1 rounded text-xs">
+                    <label className="text-[14px] font-bold text-blue-900 flex items-center gap-2.5">
+                      <span className="bg-blue-100/80 text-blue-800 px-2.5 py-1.5 rounded-[8px] text-[13px] font-bold shadow-sm">
                         1
                       </span>
                       <span>Antecedentes *</span>
                     </label>
                     {getSectionCompletion("antecedentes") && (
-                      <CheckCircle className="h-4 w-4 text-green-500" />
+                      <CheckCircle className="h-4 w-4 text-green-500" strokeWidth={2} />
                     )}
                   </div>
                   <Textarea
                     name="antecedentes"
                     required
-                    className="min-h-[120px] border-blue-200 focus:border-blue-500 focus:ring-blue-500 resize-vertical"
+                    className="min-h-[120px] bg-white/70 backdrop-blur-sm border-blue-300/30 text-blue-900 text-[15px] placeholder:text-blue-400/60 p-4 rounded-[14px] focus:ring-0 focus:border-blue-500/60 focus:bg-white/90 transition-all duration-300 border shadow-sm focus:shadow-md hover:border-blue-400/50 resize-vertical"
                     placeholder="Describa los hechos..."
                     value={formData.antecedentes}
                     onChange={(e) =>
@@ -307,22 +307,23 @@ export default function InformeFinalPage() {
                   />
                 </div>
 
-                {/* 2. Marco Normativo */}
+                {/* 2. Marco Normativo - Purple */}
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
-                    <label className="text-sm font-medium text-purple-800 flex items-center space-x-2">
-                      <span className="bg-purple-100 text-purple-800 px-2 py-1 rounded text-xs">
+                    <label className="text-[14px] font-bold text-purple-900 flex items-center gap-2.5">
+                      <span className="bg-purple-100/80 text-purple-800 px-2.5 py-1.5 rounded-[8px] text-[13px] font-bold shadow-sm">
                         2
                       </span>
                       <span>Marco Normativo</span>
                     </label>
                     {getSectionCompletion("marco_normativo") && (
-                      <CheckCircle className="h-4 w-4 text-green-500" />
+                      <CheckCircle className="h-4 w-4 text-green-500" strokeWidth={2} />
                     )}
                   </div>
                   <Textarea
                     name="marco_normativo"
-                    className="min-h-[120px] border-purple-200 focus:border-purple-500 focus:ring-purple-500 resize-vertical"
+                    className="min-h-[120px] bg-white/70 backdrop-blur-sm border-purple-300/30 text-purple-900 text-[15px] placeholder:text-purple-400/60 p-4 rounded-[14px] focus:ring-0 focus:border-purple-500/60 focus:bg-white/90 transition-all duration-300 border shadow-sm focus:shadow-md hover:border-purple-400/50 resize-vertical"
+                    placeholder="Leyes, reglamentos y normativa aplicable..."
                     value={formData.marco_normativo}
                     onChange={(e) =>
                       handleInputChange("marco_normativo", e.target.value)
@@ -330,22 +331,23 @@ export default function InformeFinalPage() {
                   />
                 </div>
 
-                {/* 3. Análisis y Desarrollo */}
+                {/* 3. Análisis y Desarrollo - Amber */}
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
-                    <label className="text-sm font-medium text-amber-800 flex items-center space-x-2">
-                      <span className="bg-amber-100 text-amber-800 px-2 py-1 rounded text-xs">
+                    <label className="text-[14px] font-bold text-amber-900 flex items-center gap-2.5">
+                      <span className="bg-amber-100/80 text-amber-800 px-2.5 py-1.5 rounded-[8px] text-[13px] font-bold shadow-sm">
                         3
                       </span>
                       <span>Análisis y Desarrollo del Caso</span>
                     </label>
                     {getSectionCompletion("analisis_desarrollo") && (
-                      <CheckCircle className="h-4 w-4 text-green-500" />
+                      <CheckCircle className="h-4 w-4 text-green-500" strokeWidth={2} />
                     )}
                   </div>
                   <Textarea
                     name="analisis_desarrollo"
-                    className="min-h-[150px] border-amber-200 focus:border-amber-500 focus:ring-amber-500 resize-vertical"
+                    className="min-h-[150px] bg-white/70 backdrop-blur-sm border-amber-300/30 text-amber-900 text-[15px] placeholder:text-amber-400/60 p-4 rounded-[14px] focus:ring-0 focus:border-amber-500/60 focus:bg-white/90 transition-all duration-300 border shadow-sm focus:shadow-md hover:border-amber-400/50 resize-vertical"
+                    placeholder="Análisis detallado de los hechos investigados..."
                     value={formData.analisis_desarrollo}
                     onChange={(e) =>
                       handleInputChange("analisis_desarrollo", e.target.value)
@@ -353,23 +355,24 @@ export default function InformeFinalPage() {
                   />
                 </div>
 
-                {/* 4. Conclusiones */}
+                {/* 4. Conclusiones - Green */}
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
-                    <label className="text-sm font-medium text-green-800 flex items-center space-x-2">
-                      <span className="bg-green-100 text-green-800 px-2 py-1 rounded text-xs">
+                    <label className="text-[14px] font-bold text-green-900 flex items-center gap-2.5">
+                      <span className="bg-green-100/80 text-green-800 px-2.5 py-1.5 rounded-[8px] text-[13px] font-bold shadow-sm">
                         4
                       </span>
                       <span>Conclusiones *</span>
                     </label>
                     {getSectionCompletion("conclusiones") && (
-                      <CheckCircle className="h-4 w-4 text-green-500" />
+                      <CheckCircle className="h-4 w-4 text-green-500" strokeWidth={2} />
                     )}
                   </div>
                   <Textarea
                     name="conclusiones"
                     required
-                    className="min-h-[150px] border-green-200 focus:border-green-500 focus:ring-green-500 resize-vertical"
+                    className="min-h-[150px] bg-white/70 backdrop-blur-sm border-green-300/30 text-green-900 text-[15px] placeholder:text-green-400/60 p-4 rounded-[14px] focus:ring-0 focus:border-green-500/60 focus:bg-white/90 transition-all duration-300 border shadow-sm focus:shadow-md hover:border-green-400/50 resize-vertical"
+                    placeholder="Conclusiones alcanzadas tras la investigación..."
                     value={formData.conclusiones}
                     onChange={(e) =>
                       handleInputChange("conclusiones", e.target.value)
@@ -377,23 +380,24 @@ export default function InformeFinalPage() {
                   />
                 </div>
 
-                {/* 5. Recomendaciones */}
+                {/* 5. Recomendaciones - Emerald */}
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
-                    <label className="text-sm font-medium text-emerald-800 flex items-center space-x-2">
-                      <span className="bg-emerald-100 text-emerald-800 px-2 py-1 rounded text-xs">
+                    <label className="text-[14px] font-bold text-emerald-900 flex items-center gap-2.5">
+                      <span className="bg-emerald-100/80 text-emerald-800 px-2.5 py-1.5 rounded-[8px] text-[13px] font-bold shadow-sm">
                         5
                       </span>
                       <span>Recomendaciones *</span>
                     </label>
                     {getSectionCompletion("recomendaciones") && (
-                      <CheckCircle className="h-4 w-4 text-green-500" />
+                      <CheckCircle className="h-4 w-4 text-green-500" strokeWidth={2} />
                     )}
                   </div>
                   <Textarea
                     name="recomendaciones"
                     required
-                    className="min-h-[120px] border-emerald-200 focus:border-emerald-500 focus:ring-emerald-500 resize-vertical"
+                    className="min-h-[120px] bg-white/70 backdrop-blur-sm border-emerald-300/30 text-emerald-900 text-[15px] placeholder:text-emerald-400/60 p-4 rounded-[14px] focus:ring-0 focus:border-emerald-500/60 focus:bg-white/90 transition-all duration-300 border shadow-sm focus:shadow-md hover:border-emerald-400/50 resize-vertical"
+                    placeholder="Recomendaciones o medidas sugeridas..."
                     value={formData.recomendaciones}
                     onChange={(e) =>
                       handleInputChange("recomendaciones", e.target.value)
@@ -402,16 +406,16 @@ export default function InformeFinalPage() {
                 </div>
               </div>
 
-              {/* Botones de Acción */}
-              <div className="flex flex-col sm:flex-row gap-4 pt-6 border-t border-emerald-200">
+              {/* Botones de Acción - iOS Style */}
+              <div className="flex flex-col sm:flex-row gap-4 pt-6 border-t border-emerald-300/30">
                 <Button
                   type="button"
                   variant="outline"
                   onClick={() => router.push(`/dashboard/denuncia/${id}`)}
-                  className="border-emerald-300 text-emerald-700 hover:bg-emerald-50 flex-1"
+                  className="border-emerald-300/40 bg-white/60 backdrop-blur-sm text-emerald-700 hover:bg-emerald-50/80 hover:border-emerald-400/60 h-[52px] rounded-[12px] flex-1 shadow-sm hover:shadow-md transition-all duration-300 text-[15px] font-semibold"
                   disabled={isLoading}
                 >
-                  <ArrowLeft className="mr-2 h-4 w-4" />
+                  <ArrowLeft className="mr-2 h-4 w-4" strokeWidth={2} />
                   Cancelar
                 </Button>
                 
@@ -419,17 +423,17 @@ export default function InformeFinalPage() {
                   type="submit"
                   size="lg"
                   disabled={isLoading}
-                  className="bg-emerald-600 hover:bg-emerald-700 text-white flex-1 transition-all duration-200 hover:scale-105"
+                  className="bg-gradient-to-b from-emerald-600 to-emerald-700 hover:from-emerald-700 hover:to-emerald-800 h-[52px] rounded-[12px] flex-1 shadow-sm hover:shadow-md transition-all duration-300 text-[15px] font-semibold active:scale-[0.98]"
                 >
-                  <Save className="mr-2 h-5 w-5" />
+                  <Save className="mr-2 h-5 w-5" strokeWidth={2} />
                   Guardar Informe Final Definitivo
                 </Button>
               </div>
 
-              {/* Información Final */}
+              {/* Información Final - iOS Style */}
               <div className="text-center">
-                <div className="flex items-center justify-center space-x-2 text-sm text-emerald-700/70">
-                  <Scale className="h-4 w-4" />
+                <div className="flex items-center justify-center gap-2.5 text-[13px] text-emerald-700/60">
+                  <Scale className="h-4 w-4" strokeWidth={1.8} />
                   <span>
                     Este informe representa la conclusión oficial del proceso de
                     investigación
@@ -441,29 +445,29 @@ export default function InformeFinalPage() {
         </form>
       </main>
 
-      {/* VENTANA MODAL DE CONFIRMACIÓN */}
+      {/* AlertDialog - iOS Style */}
       <AlertDialog open={showConfirmDialog} onOpenChange={setShowConfirmDialog}>
-        <AlertDialogContent className="border-emerald-200">
+        <AlertDialogContent className="border-white/40 bg-white/95 backdrop-blur-2xl rounded-[20px] shadow-[0_8px_32px_rgba(16,185,129,0.15)]">
           <AlertDialogHeader>
-            <AlertDialogTitle className="text-emerald-900 flex items-center gap-2">
-              <AlertTriangle className="h-5 w-5 text-orange-500" />
+            <AlertDialogTitle className="text-emerald-900 flex items-center gap-2.5 text-[20px] font-bold">
+              <AlertTriangle className="h-5 w-5 text-orange-500" strokeWidth={1.8} />
               ¿Confirmar envío definitivo?
             </AlertDialogTitle>
-            <AlertDialogDescription className="text-slate-600">
+            <AlertDialogDescription className="text-slate-600 text-[14px] leading-relaxed mt-2">
               Está a punto de guardar el informe final. Esta acción cerrará el caso
               y <strong>no podrá realizar modificaciones posteriores</strong>.
               <br /><br />
               ¿Está seguro de que la información es correcta?
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel disabled={isLoading}>Revisar de nuevo</AlertDialogCancel>
+          <AlertDialogFooter className="gap-3">
+            <AlertDialogCancel disabled={isLoading} className="h-[42px] rounded-[10px] px-5 text-[14px] font-semibold">Revisar de nuevo</AlertDialogCancel>
             <AlertDialogAction
               onClick={(e) => {
                 e.preventDefault(); 
                 executeFinalSubmit();
               }}
-              className="bg-emerald-600 hover:bg-emerald-700 text-white"
+              className="bg-gradient-to-b from-emerald-600 to-emerald-700 hover:from-emerald-700 hover:to-emerald-800 h-[42px] rounded-[10px] px-5 text-[14px] font-semibold shadow-sm hover:shadow-md transition-all duration-300"
               disabled={isLoading}
             >
               {isLoading ? "Guardando..." : "Sí, guardar informe"}

@@ -165,8 +165,11 @@ export default function GestionUsuariosPage() {
     return (
       <div className="flex items-center justify-center min-h-64">
         <div className="text-center space-y-4">
-          <div className="w-12 h-12 border-4 border-purple-600 border-t-transparent rounded-full animate-spin mx-auto"></div>
-          <p className="text-purple-700 font-medium">Cargando usuarios...</p>
+          <div className="relative w-12 h-12 mx-auto">
+            <div className="absolute inset-0 rounded-full bg-gradient-to-tr from-purple-600 to-indigo-700 opacity-20 blur-md"></div>
+            <div className="relative w-12 h-12 border-[3px] border-purple-200/30 border-t-purple-600 rounded-full animate-spin"></div>
+          </div>
+          <p className="text-purple-700 font-semibold text-[15px]">Cargando usuarios...</p>
         </div>
       </div>
     );
@@ -174,64 +177,62 @@ export default function GestionUsuariosPage() {
 
   return (
     <div className="space-y-6">
-      {/* Header Section */}
+      {/* Header Section - iOS Style */}
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div className="space-y-2">
-          <h2 className="text-2xl font-bold tracking-tight bg-gradient-to-r from-purple-700 to-indigo-800 bg-clip-text text-transparent">
+          <h2 className="text-[28px] font-bold tracking-tight text-purple-900">
             Gestión de Usuarios
           </h2>
-          <p className="text-purple-700/80 text-lg">
+          <p className="text-purple-700/70 text-[16px]">
             Administra los usuarios y permisos del sistema
           </p>
         </div>
         <Button 
           onClick={() => setShowForm(!showForm)}
-          className="bg-gradient-to-r from-purple-600 to-indigo-700 hover:from-purple-700 hover:to-indigo-800 shadow-lg"
+          className="bg-gradient-to-br from-purple-600 to-indigo-700 hover:from-purple-700 hover:to-indigo-800 h-[48px] rounded-[12px] shadow-sm hover:shadow-md transition-all duration-300 text-[15px] font-semibold px-5"
         >
           {showForm ? (
             <>Cancelar</>
           ) : (
             <>
-              <UserPlus className="mr-2 h-5 w-5" />
+              <UserPlus className="mr-2 h-5 w-5" strokeWidth={2} />
               Nuevo Usuario
             </>
           )}
         </Button>
       </div>
 
-      {/* Formulario de Nuevo Usuario */}
+      {/* Formulario de Nuevo Usuario - iOS Style */}
       {showForm && (
-        <Card className="border-purple-200 bg-purple-50/50">
-          <CardHeader>
-            <CardTitle className="text-purple-900 flex items-center gap-2">
-              <PlusCircle className="h-5 w-5" />
+        <Card className="border-white/40 bg-white/50 backdrop-blur-2xl shadow-[0_8px_32px_rgba(139,92,246,0.1)] rounded-[24px] overflow-hidden">
+          <CardHeader className="bg-gradient-to-br from-purple-50/60 via-violet-50/40 to-purple-50/60 backdrop-blur-xl border-b border-purple-200/30 py-6 px-7">
+            <CardTitle className="text-purple-900 flex items-center gap-2.5 text-[20px] font-bold tracking-tight">
+              <PlusCircle className="h-5 w-5" strokeWidth={1.8} />
               Crear Nuevo Usuario
             </CardTitle>
-            <CardDescription className="text-purple-700/80">
+            <CardDescription className="text-purple-700/70 text-[14px] mt-1.5">
               Complete la información para agregar un nuevo usuario al sistema
             </CardDescription>
           </CardHeader>
-          <CardContent>
-            <form onSubmit={handleCreateUser} className="space-y-4">
-              <div className="grid grid-cols-1 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="nombre" className="text-purple-900 font-medium">
-                    Nombre Completo
-                  </Label>
-                  <Input 
-                    id="nombre"
-                    value={newUser.nombre}
-                    onChange={(e) => setNewUser({...newUser, nombre: e.target.value})}
-                    required 
-                    className="border-purple-300 focus:ring-2 focus:ring-purple-500"
-                    placeholder="Ingrese el nombre completo (el usuario se generará automáticamente)"
-                  />
-                </div>
+          <CardContent className="p-7">
+            <form onSubmit={handleCreateUser} className="space-y-5">
+              <div className="space-y-2.5">
+                <Label htmlFor="nombre" className="text-purple-900 font-bold text-[14px]">
+                  Nombre Completo
+                </Label>
+                <Input 
+                  id="nombre"
+                  value={newUser.nombre}
+                  onChange={(e) => setNewUser({...newUser, nombre: e.target.value})}
+                  required 
+                  className="bg-white/70 backdrop-blur-sm border-purple-300/30 text-purple-900 text-[15px] placeholder:text-purple-400/60 h-[48px] px-4 rounded-[12px] focus:ring-0 focus:border-purple-500/60 focus:bg-white/90 transition-all duration-300 border shadow-sm focus:shadow-md hover:border-purple-400/50"
+                  placeholder="Ingrese el nombre completo (el usuario se generará automáticamente)"
+                />
               </div>
               
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="password" className="text-purple-900 font-medium">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div className="space-y-2.5">
+                  <Label htmlFor="password" className="text-purple-900 font-bold text-[14px]">
                     Contraseña Temporal
                   </Label>
                   <div className="relative">
@@ -241,33 +242,33 @@ export default function GestionUsuariosPage() {
                       value={newUser.password}
                       onChange={(e) => setNewUser({...newUser, password: e.target.value})}
                       required 
-                      className="border-purple-300 focus:ring-2 focus:ring-purple-500 pr-10"
+                      className="bg-white/70 backdrop-blur-sm border-purple-300/30 text-purple-900 text-[15px] placeholder:text-purple-400/60 h-[48px] px-4 pr-12 rounded-[12px] focus:ring-0 focus:border-purple-500/60 focus:bg-white/90 transition-all duration-300 border shadow-sm focus:shadow-md hover:border-purple-400/50"
                       placeholder="Establezca una contraseña temporal"
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-3 top-1/2 transform -translate-y-1/2 text-purple-500 hover:text-purple-700"
+                      className="absolute right-3.5 top-1/2 transform -translate-y-1/2 text-purple-500 hover:text-purple-700 transition-colors"
                     >
-                      {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                      {showPassword ? <EyeOff className="h-4 w-4" strokeWidth={2} /> : <Eye className="h-4 w-4" strokeWidth={2} />}
                     </button>
                   </div>
                 </div>
-                <div className="space-y-2">
-                  <Label htmlFor="rol_id" className="text-purple-900 font-medium">
+                <div className="space-y-2.5">
+                  <Label htmlFor="rol_id" className="text-purple-900 font-bold text-[14px]">
                     Rol del Usuario
                   </Label>
                   <Select 
                     value={newUser.rol_id} 
                     onValueChange={(value) => setNewUser({...newUser, rol_id: value})}
                   >
-                    <SelectTrigger className="border-purple-300 focus:ring-2 focus:ring-purple-500">
+                    <SelectTrigger className="bg-white/70 backdrop-blur-sm border-purple-300/30 text-purple-900 text-[15px] h-[48px] rounded-[12px] focus:ring-0 focus:border-purple-500/60">
                       <SelectValue placeholder="Seleccionar rol" />
                     </SelectTrigger>
                     {/*FIXME: agregar el rol administrador también dentro de las opciones */}
-                    <SelectContent>
+                    <SelectContent className="rounded-[12px] border-purple-200/30">
                       {roles.map(rol => (
-                        <SelectItem key={rol.id} value={rol.id.toString()}>
+                        <SelectItem key={rol.id} value={rol.id.toString()} className="text-[14px]">
                           <span className="capitalize">
                             {rol.nombre.replace('_', ' ')}
                           </span>
@@ -278,19 +279,19 @@ export default function GestionUsuariosPage() {
                 </div>
               </div>
               
-              <div className="flex gap-2 pt-4">
+              <div className="flex gap-3 pt-4">
                 <Button 
                   type="submit" 
-                  className="bg-gradient-to-r from-purple-600 to-indigo-700 hover:from-purple-700 hover:to-indigo-800"
+                  className="bg-gradient-to-br from-purple-600 to-indigo-700 hover:from-purple-700 hover:to-indigo-800 h-[48px] rounded-[12px] shadow-sm hover:shadow-md transition-all duration-300 text-[15px] font-semibold px-5"
                 >
-                  <UserPlus className="mr-2 h-4 w-4" />
+                  <UserPlus className="mr-2 h-4 w-4" strokeWidth={2} />
                   Crear Usuario
                 </Button>
                 <Button 
                   type="button" 
                   variant="outline"
                   onClick={() => setShowForm(false)}
-                  className="border-purple-300 text-purple-700 hover:bg-purple-50"
+                  className="border-purple-300/40 text-purple-700 hover:bg-purple-50/80 h-[48px] rounded-[12px] shadow-sm hover:shadow-md transition-all duration-300 text-[15px] font-semibold px-5"
                 >
                   Cancelar
                 </Button>
@@ -300,27 +301,27 @@ export default function GestionUsuariosPage() {
         </Card>
       )}
 
-      {/* Filters Section */}
-      <Card className="border-purple-200 bg-purple-50/50">
-        <CardContent className="p-4">
+      {/* Filters Section - iOS Style */}
+      <Card className="border-white/40 bg-white/50 backdrop-blur-2xl shadow-[0_8px_32px_rgba(139,92,246,0.06)] rounded-[24px] overflow-hidden">
+        <CardContent className="p-5">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
             {/* Search */}
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-purple-500" />
+              <Search className="absolute left-3.5 top-1/2 transform -translate-y-1/2 h-4 w-4 text-purple-500" strokeWidth={2} />
               <Input
                 placeholder="Buscar usuarios..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-10 border-purple-300 focus:ring-2 focus:ring-purple-500"
+                className="pl-10 bg-white/70 backdrop-blur-sm border-purple-300/30 text-purple-900 text-[15px] placeholder:text-purple-400/60 h-[44px] rounded-[12px] focus:ring-0 focus:border-purple-500/60 focus:bg-white/90 transition-all duration-300"
               />
             </div>
             
             {/* Role Filter */}
             <Select value={roleFilter} onValueChange={setRoleFilter}>
-              <SelectTrigger className="border-purple-300 focus:ring-2 focus:ring-purple-500">
+              <SelectTrigger className="bg-white/70 backdrop-blur-sm border-purple-300/30 text-purple-900 text-[15px] h-[44px] rounded-[12px]">
                 <SelectValue placeholder="Todos los roles" />
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent className="rounded-[12px]">
                 <SelectItem value="all">Todos los roles</SelectItem>
                 {roles.map(rol => (
                   <SelectItem key={rol.id} value={rol.nombre}>
@@ -332,10 +333,10 @@ export default function GestionUsuariosPage() {
 
             {/* Status Filter */}
             <Select value={statusFilter} onValueChange={setStatusFilter}>
-              <SelectTrigger className="border-purple-300 focus:ring-2 focus:ring-purple-500">
+              <SelectTrigger className="bg-white/70 backdrop-blur-sm border-purple-300/30 text-purple-900 text-[15px] h-[44px] rounded-[12px]">
                 <SelectValue placeholder="Todos los estados" />
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent className="rounded-[12px]">
                 <SelectItem value="all">Todos los estados</SelectItem>
                 <SelectItem value="active">Solo activos</SelectItem>
                 <SelectItem value="inactive">Solo inactivos</SelectItem>
@@ -343,8 +344,8 @@ export default function GestionUsuariosPage() {
             </Select>
 
             {/* Results Counter */}
-            <div className="flex items-center justify-center bg-white border border-purple-300 rounded-md px-4">
-              <span className="text-sm text-purple-700 font-medium">
+            <div className="flex items-center justify-center bg-white/70 backdrop-blur-sm border border-purple-300/30 rounded-[12px] px-4">
+              <span className="text-[14px] text-purple-700 font-bold">
                 {filteredUsers.length} usuario{filteredUsers.length !== 1 ? 's' : ''}
               </span>
             </div>
@@ -352,68 +353,68 @@ export default function GestionUsuariosPage() {
         </CardContent>
       </Card>
 
-      {/* Users Table */}
-      <Card className="border-purple-200 shadow-lg">
-        <CardHeader className="bg-gradient-to-r from-purple-50 to-indigo-50 border-b border-purple-200">
+      {/* Users Table - iOS Style */}
+      <Card className="border-white/40 bg-white/50 backdrop-blur-2xl shadow-[0_8px_32px_rgba(139,92,246,0.1)] rounded-[24px] overflow-hidden">
+        <CardHeader className="bg-gradient-to-br from-purple-50/60 via-violet-50/40 to-purple-50/60 backdrop-blur-xl border-b border-purple-200/30 py-6 px-7">
           <div className="flex items-center justify-between">
             <div>
-              <CardTitle className="text-xl text-purple-900">Lista de Usuarios</CardTitle>
-              <CardDescription className="text-purple-700/80">
+              <CardTitle className="text-[20px] text-purple-900 font-bold tracking-tight">Lista de Usuarios</CardTitle>
+              <CardDescription className="text-purple-700/70 text-[14px] mt-1.5">
                 Gestiona el estado y permisos de los usuarios del sistema
               </CardDescription>
             </div>
-            <div className="p-2 bg-purple-100 rounded-lg">
-              <Users className="h-6 w-6 text-purple-700" />
+            <div className="p-2.5 bg-purple-100/60 backdrop-blur-sm rounded-[12px]">
+              <Users className="h-6 w-6 text-purple-700" strokeWidth={1.8} />
             </div>
           </div>
         </CardHeader>
         <CardContent className="p-0">
           {/*TODO: Aunque en base de datos no lo tienes, es muy importante tener la fecha del registro y/o actualización */}
           <Table>
-            <TableHeader className="bg-purple-50/50">
+            <TableHeader className="bg-purple-50/30">
               <TableRow>
-                <TableHead className="text-purple-900 font-semibold">Usuario</TableHead>
-                <TableHead className="text-purple-900 font-semibold">Rol</TableHead>
-                <TableHead className="text-purple-900 font-semibold">Estado</TableHead>
-                <TableHead className="text-purple-900 font-semibold text-right">Acción</TableHead>
+                <TableHead className="text-purple-900 font-bold text-[14px]">Usuario</TableHead>
+                <TableHead className="text-purple-900 font-bold text-[14px]">Rol</TableHead>
+                <TableHead className="text-purple-900 font-bold text-[14px]">Estado</TableHead>
+                <TableHead className="text-purple-900 font-bold text-[14px] text-right">Acción</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {filteredUsers.length > 0 ? (
                 filteredUsers.map(user => (
-                  <TableRow key={user.id} className="hover:bg-purple-50/30 transition-colors">
+                  <TableRow key={user.id} className="hover:bg-purple-50/20 transition-colors">
                     <TableCell>
                       <div>
-                        <p className="font-semibold text-purple-900">{user.nombre}</p>
-                        <p className="text-sm text-purple-600/80">@{user.nombre_usuario}</p>
+                        <p className="font-bold text-purple-900 text-[15px]">{user.nombre}</p>
+                        <p className="text-[13px] text-purple-600/70">@{user.nombre_usuario}</p>
                       </div>
                     </TableCell>
                     <TableCell>
                       <Badge 
                         variant="outline" 
-                        className={`flex items-center gap-1 w-fit ${getRoleBadgeColor(user.rol.nombre)}`}
+                        className={`flex items-center gap-1.5 w-fit ${getRoleBadgeColor(user.rol.nombre)} rounded-[8px] px-2.5 py-1.5 shadow-sm text-[12px] font-semibold`}
                       >
                         <span className="capitalize">{user.rol.nombre.replace('_', ' ')}</span>
                       </Badge>
                     </TableCell>
                     <TableCell>
-                      <Badge variant={user.activo ? 'default' : 'destructive'} className="flex items-center gap-1 w-fit">
+                      <Badge variant={user.activo ? 'default' : 'destructive'} className="flex items-center gap-1.5 w-fit rounded-[8px] px-2.5 py-1.5 shadow-sm text-[12px] font-semibold">
                         {user.activo ? (
                           <>
-                            <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                            <div className="w-2 h-2 bg-green-500 rounded-full shadow-sm"></div>
                             Activo
                           </>
                         ) : (
                           <>
-                            <div className="w-2 h-2 bg-red-500 rounded-full"></div>
+                            <div className="w-2 h-2 bg-red-500 rounded-full shadow-sm"></div>
                             Inactivo
                           </>
                         )}
                       </Badge>
                     </TableCell>
                     <TableCell className="text-right">
-                      <div className="flex items-center justify-end gap-2">
-                        <span className="text-sm text-purple-600/70">
+                      <div className="flex items-center justify-end gap-2.5">
+                        <span className="text-[13px] text-purple-600/60 font-medium">
                           {user.activo ? 'Desactivar' : 'Activar'}
                         </span>
                         <Switch
@@ -427,10 +428,12 @@ export default function GestionUsuariosPage() {
                 ))
               ) : (
                 <TableRow>
-                  <TableCell colSpan={4} className="text-center py-12">
-                    <Users className="h-16 w-16 text-purple-300 mx-auto mb-4" />
-                    <p className="text-purple-700/60 text-lg font-medium">No se encontraron usuarios</p>
-                    <p className="text-purple-600/50 text-sm mt-2">
+                  <TableCell colSpan={4} className="text-center py-16">
+                    <div className="p-4 bg-purple-100/40 backdrop-blur-sm rounded-[16px] mx-auto inline-block mb-4">
+                      <Users className="h-16 w-16 text-purple-400" strokeWidth={1.5} />
+                    </div>
+                    <p className="text-purple-700/70 text-[16px] font-bold">No se encontraron usuarios</p>
+                    <p className="text-purple-600/50 text-[14px] mt-2">
                       {users.length === 0 ? 'No hay usuarios registrados' : 'Prueba ajustando los filtros'}
                     </p>
                   </TableCell>

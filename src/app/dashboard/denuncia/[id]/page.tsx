@@ -381,10 +381,13 @@ export default function DenunciaDetailPage() {
 
   if (isLoading || isAuthLoading) {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-slate-50 to-green-50/30 flex items-center justify-center">
-        <div className="text-center space-y-4">
-          <div className="w-12 h-12 border-4 border-green-600 border-t-transparent rounded-full animate-spin mx-auto"></div>
-          <p className="text-green-700 font-medium">Cargando denuncia...</p>
+      <div className="min-h-screen bg-gradient-to-br from-green-100 via-emerald-50 to-green-50 flex items-center justify-center">
+        <div className="text-center space-y-5">
+          <div className="relative w-14 h-14 mx-auto">
+            <div className="absolute inset-0 rounded-full bg-gradient-to-tr from-green-600 to-emerald-700 opacity-20 blur-md"></div>
+            <div className="relative w-14 h-14 border-[3px] border-green-200/30 border-t-green-600 rounded-full animate-spin"></div>
+          </div>
+          <p className="text-green-700 font-semibold text-[15px] tracking-wide">Cargando denuncia...</p>
         </div>
       </div>
     );
@@ -393,14 +396,23 @@ export default function DenunciaDetailPage() {
 
 
   if (!denuncia) return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-50 to-green-50/30 flex items-center justify-center">
-      <Card className="border-red-200 shadow-lg">
-        <CardHeader className="bg-gradient-to-r from-red-50 to-orange-50 border-b border-red-200 text-center">
-          <CardTitle className="text-red-900">Denuncia no encontrada</CardTitle>
+    <div className="min-h-screen bg-gradient-to-br from-green-100 via-emerald-50 to-green-50 flex items-center justify-center p-4">
+      <Card className="border-white/40 bg-white/50 backdrop-blur-2xl shadow-[0_8px_32px_rgba(239,68,68,0.15)] rounded-[24px] overflow-hidden max-w-md">
+        <CardHeader className="bg-gradient-to-br from-red-50/60 via-orange-50/40 to-red-50/60 backdrop-blur-xl border-b border-red-200/30 text-center py-8">
+          <div className="relative mx-auto mb-4">
+            <div className="absolute inset-0 bg-gradient-to-br from-red-500 to-orange-600 rounded-[20px] blur-xl opacity-30 scale-110"></div>
+            <div className="relative bg-gradient-to-br from-red-600 to-orange-700 p-4 rounded-[20px] shadow-[0_4px_20px_rgba(239,68,68,0.3)]">
+              <XCircle className="h-8 w-8 text-white drop-shadow-sm" strokeWidth={1.5} />
+            </div>
+          </div>
+          <CardTitle className="text-[22px] font-bold text-red-900 tracking-tight">Denuncia no encontrada</CardTitle>
         </CardHeader>
-        <CardContent className="p-6 text-center">
-          <p className="text-red-700 mb-4">La denuncia solicitada no existe o no tienes acceso.</p>
-          <Button onClick={() => router.push('/dashboard')} className="bg-red-600 hover:bg-red-700">
+        <CardContent className="p-7 text-center space-y-4">
+          <p className="text-red-700/80 text-[14px] leading-relaxed">La denuncia solicitada no existe o no tienes acceso.</p>
+          <Button 
+            onClick={() => router.push('/dashboard')} 
+            className="w-full bg-gradient-to-b from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 h-[48px] rounded-[12px] shadow-sm text-[15px] font-semibold"
+          >
             Volver al Dashboard
           </Button>
         </CardContent>
@@ -414,65 +426,69 @@ export default function DenunciaDetailPage() {
   const userIsEncargado = user?.rol === 'encargado_fiscalizacion';
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-50 to-green-50/30">
-      {/* Header Mejorado */}
-      <header className="sticky top-0 z-10 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-        <div className="container flex h-16 items-center justify-between px-4 md:px-6">
-          <Button variant="outline" onClick={() => router.push('/dashboard')} className="border-green-300 text-green-700 hover:bg-green-50 flex items-center space-x-2">
-            <ArrowLeft className="h-4 w-4" />
-            <span>Volver al Dashboard</span>
+    <div className="min-h-screen bg-gradient-to-br from-green-100 via-emerald-50 to-green-50">
+      {/* Header - iOS Style */}
+      <header className="sticky top-0 z-10 border-b bg-white/70 backdrop-blur-2xl supports-[backdrop-filter]:bg-white/60 shadow-[0_1px_3px_rgba(16,185,129,0.08)] border-white/40">
+        <div className="container flex h-[72px] items-center justify-between px-5 md:px-8">
+          <Button 
+            variant="outline" 
+            onClick={() => router.push('/dashboard')} 
+            className="border-green-300/40 bg-white/60 backdrop-blur-sm text-green-700 hover:bg-green-50/80 hover:border-green-400/60 h-[44px] rounded-[12px] shadow-sm hover:shadow-md transition-all duration-300 text-[14px] font-semibold px-4 flex items-center gap-2.5"
+          >
+            <ArrowLeft className="h-4 w-4" strokeWidth={2} />
+            <span className="tracking-wide">Volver al Dashboard</span>
           </Button>
 
-          <div className="flex items-center space-x-4">
-            <div className="text-center">
-              <h1 className="text-xl font-bold bg-gradient-to-r from-green-700 to-emerald-800 bg-clip-text text-transparent">
+          <div className="flex items-center gap-4">
+            <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-center">
+              <h1 className="text-[20px] font-bold text-green-900 tracking-tight">
                 {denuncia.codigo_denuncia}
               </h1>
-              <p className="text-sm text-green-700/70">Detalle de Denuncia</p>
+              <p className="text-[13px] text-green-600/70 font-medium">Detalle de Denuncia</p>
             </div>
 
             <Badge
               variant={getStatusVariant(denuncia.estado)}
-              className="flex items-center space-x-1 px-3 py-1 text-sm"
+              className="flex items-center gap-1.5 px-3 py-1.5 text-[13px] rounded-[10px] shadow-sm"
             >
               {getStatusIcon(denuncia.estado)}
-              <span className="capitalize">{denuncia.estado.replace('_', ' ')}</span>
+              <span className="capitalize tracking-wide font-medium">{denuncia.estado.replace('_', ' ')}</span>
             </Badge>
           </div>
         </div>
       </header>
 
-      <main className="container grid md:grid-cols-3 gap-8 p-4 md:p-6">
-        {/* Columna Izquierda: Pestañas de Proceso */}
-        <div className="md:col-span-2 space-y-8">
-          {/* Tarjeta de Información del Caso */}
-          <Card className="border-green-200 shadow-lg">
-            <CardHeader className="bg-gradient-to-r from-green-50 to-emerald-50 border-b border-green-200">
-              <CardTitle className="text-green-900 flex items-center space-x-2">
-                <FileText className="h-5 w-5" />
+      <main className="container grid md:grid-cols-3 gap-6 p-5 md:p-8">
+        {/* Columna Izquierda: Proces */}
+        <div className="md:col-span-2 space-y-6">
+          {/* Card de Información del Caso - iOS Style */}
+          <Card className="border-white/40 bg-white/50 backdrop-blur-2xl shadow-[0_8px_32px_rgba(16,185,129,0.08)] rounded-[24px] overflow-hidden animate-in fade-in slide-in-from-bottom-2 duration-500">
+            <CardHeader className="bg-gradient-to-br from-green-50/60 via-emerald-50/40 to-green-50/60 backdrop-blur-xl border-b border-green-200/30 py-6 px-7">
+              <CardTitle className="text-green-900 flex items-center gap-2.5 text-[20px] font-bold tracking-tight">
+                <FileText className="h-5 w-5" strokeWidth={1.8} />
                 <span>Información del Caso</span>
               </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-6 p-6">
+            <CardContent className="space-y-6 p-7">
               <div className="space-y-3">
-                <h3 className="font-semibold text-green-800">Relato de los Hechos</h3>
-                <div className="p-4 border border-green-100 rounded-lg bg-green-50/30">
-                  <p className="whitespace-pre-wrap break-words text-green-900/80">{denuncia.relato_hechos}</p>
+                <h3 className="font-bold text-green-900 text-[15px] tracking-tight">Relato de los Hechos</h3>
+                <div className="p-4 border border-green-200/40 rounded-[14px] bg-green-50/30 backdrop-blur-sm">
+                  <p className="whitespace-pre-wrap break-words text-green-900/80 text-[14px] leading-relaxed">{denuncia.relato_hechos}</p>
                 </div>
               </div>
 
-              <Separator className="bg-green-200" />
+              <Separator className="bg-green-300/30" />
 
-              <div className="grid md:grid-cols-2 gap-6">
-                <div className="space-y-2">
-                  <h3 className="font-semibold text-green-800">Tipo de Falta</h3>
-                  <Badge variant="outline" className="border-green-300 text-green-700 capitalize">
+              <div className="grid md:grid-cols-2 gap-5">
+                <div className="space-y-2.5">
+                  <h3 className="font-bold text-green-900 text-[15px] tracking-tight">Tipo de Falta</h3>
+                  <Badge variant="outline" className="border-green-300/40 bg-green-100/60 text-green-700 capitalize rounded-[10px] px-3 py-1.5 text-[13px] shadow-sm">
                     {denuncia.falta}
                   </Badge>
                 </div>
-                <div className="space-y-2">
-                  <h3 className="font-semibold text-green-800">Fecha de Creación</h3>
-                  <p className="text-sm text-green-700/80">
+                <div className="space-y-2.5">
+                  <h3 className="font-bold text-green-900 text-[15px] tracking-tight">Fecha de Creación</h3>
+                  <p className="text-[14px] text-green-700/80 font-medium">
                     {new Date(
                       denuncia.fecha_creacion_personalizada || denuncia.fecha_creacion
                     ).toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' })}
@@ -482,30 +498,30 @@ export default function DenunciaDetailPage() {
             </CardContent>
           </Card>
 
-          {/* Tarjeta de Acciones Iniciales */}
+          {/* Card de Acciones Pendientes - iOS Style Amber */}
           {denuncia.estado === 'observacion' && userIsTecnico && (
-            <Card className="border-amber-200 shadow-lg">
-              <CardHeader className="bg-gradient-to-r from-amber-50 to-orange-50 border-b border-amber-200">
-                <CardTitle className="text-amber-900 flex items-center space-x-2">
-                  <AlertTriangle className="h-5 w-5" />
+            <Card className="border-white/40 bg-white/50 backdrop-blur-2xl shadow-[0_8px_32px_rgba(251,191,36,0.08)] rounded-[24px] overflow-hidden animate-in fade-in slide-in-from-bottom-2 duration-500">
+              <CardHeader className="bg-gradient-to-br from-amber-50/60 via-orange-50/40 to-amber-50/60 backdrop-blur-xl border-b border-amber-200/30 py-6 px-7">
+                <CardTitle className="text-amber-900 flex items-center gap-2.5 text-[20px] font-bold tracking-tight">
+                  <AlertTriangle className="h-5 w-5" strokeWidth={1.8} />
                   <span>Acciones Pendientes</span>
                 </CardTitle>
               </CardHeader>
-              <CardContent className="p-6">
+              <CardContent className="p-7">
                 <div className="flex gap-4">
                   <Button
                     onClick={() => handleUpdateState('admitida')}
-                    className="bg-green-600 hover:bg-green-700 flex-1"
+                    className="bg-gradient-to-b from-green-600 to-emerald-700 hover:from-green-700 hover:to-emerald-800 h-[48px] rounded-[12px] flex-1 shadow-sm hover:shadow-md transition-all duration-300 text-[15px] font-semibold"
                   >
-                    <CheckCircle className="mr-2 h-4 w-4" />
+                    <CheckCircle className="mr-2 h-4 w-4" strokeWidth={2} />
                     Admitir Denuncia
                   </Button>
                   <Button
                     variant="destructive"
                     onClick={() => handleUpdateState('rechazada')}
-                    className="flex-1"
+                    className="h-[48px] rounded-[12px] flex-1 shadow-sm hover:shadow-md transition-all duration-300 text-[15px] font-semibold"
                   >
-                    <XCircle className="mr-2 h-4 w-4" />
+                    <XCircle className="mr-2 h-4 w-4" strokeWidth={2} />
                     Rechazar Denuncia
                   </Button>
                 </div>
@@ -513,49 +529,49 @@ export default function DenunciaDetailPage() {
             </Card>
           )}
 
-          {/* Sistema de Pestañas para denuncias admitidas */}
+          {/* Sistema de Tabs - iOS Style */}
           {denuncia.estado === 'admitida' && (
-            <Card className="border-blue-200 shadow-lg">
+            <Card className="border-white/40 bg-white/50 backdrop-blur-2xl shadow-[0_8px_32px_rgba(59,130,246,0.08)] rounded-[24px] overflow-hidden">
               <CardContent className="p-0">
                 {!isDenunciaAntigua && denuncia.estado === 'admitida' && (
                   <Tabs defaultValue="planificacion" className="w-full">
-                    <TabsList className="grid w-full grid-cols-2 bg-blue-50/50 p-2">
+                    <TabsList className="grid w-full grid-cols-2 bg-blue-50/40 backdrop-blur-sm p-2 border-b border-blue-200/30">
                       <TabsTrigger
                         value="planificacion"
-                        className="flex items-center space-x-2 data-[state=active]:bg-blue-100 data-[state=active]:text-blue-900"
+                        className="flex items-center gap-2 data-[state=active]:bg-white/80 data-[state=active]:backdrop-blur-sm data-[state=active]:text-blue-900 data-[state=active]:shadow-sm rounded-[10px] h-[42px] text-[14px] font-semibold transition-all"
                       >
-                        <Calendar className="h-4 w-4" />
+                        <Calendar className="h-4 w-4" strokeWidth={2} />
                         <span>1. Planificación</span>
                       </TabsTrigger>
                       <TabsTrigger
                         value="evidencias"
                         disabled={!isCronogramaApproved}
-                        className="flex items-center space-x-2 data-[state=active]:bg-blue-100 data-[state=active]:text-blue-900"
+                        className="flex items-center gap-2 data-[state=active]:bg-white/80 data-[state=active]:backdrop-blur-sm data-[state=active]:text-blue-900 data-[state=active]:shadow-sm rounded-[10px] h-[42px] text-[14px] font-semibold transition-all"
                       >
-                        <FileCheck className="h-4 w-4" />
+                        <FileCheck className="h-4 w-4" strokeWidth={2} />
                         <span>2. Gestión de Evidencias</span>
                       </TabsTrigger>
                     </TabsList>
 
-                    {/* Contenido Pestaña 1: Planificación */}
-                    <TabsContent value="planificacion" className="p-6 space-y-6">
+                    {/* Contenido Pestaña 1: Planificación - iOS Style */}
+                    <TabsContent value="planificacion" className="p-7 space-y-6">
                       <div className="space-y-2">
-                        <CardTitle className="text-blue-900">Planificación y Cronograma</CardTitle>
-                        <CardDescription className="text-blue-700/80">
+                        <CardTitle className="text-blue-900 text-[20px] font-bold tracking-tight">Planificación y Cronograma</CardTitle>
+                        <CardDescription className="text-blue-600/70 text-[14px]">
                           Pasos a seguir según el Art. 27 del procedimiento.
                         </CardDescription>
                       </div>
 
                       {/* Estado: Sin cronograma - Técnico puede crear */}
                       {!cronograma && userIsTecnico && (
-                        <form onSubmit={handleCreateCronograma} className="space-y-4">
-                          <div className="space-y-4">
-                            <div className="bg-blue-50 p-4 rounded-lg border border-blue-200">
-                              <div className="flex items-start space-x-3">
-                                <Info className="h-5 w-5 text-blue-600 mt-0.5 flex-shrink-0" />
+                        <form onSubmit={handleCreateCronograma} className="space-y-5">
+                          <div className="space-y-5">
+                            <div className="bg-blue-50/60 backdrop-blur-sm p-5 rounded-[14px] border border-blue-200/40">
+                              <div className="flex items-start gap-3">
+                                <Info className="h-5 w-5 text-blue-600 mt-0.5 flex-shrink-0" strokeWidth={1.8} />
                                 <div>
-                                  <h4 className="font-medium text-blue-800">Elaborar Cronograma</h4>
-                                  <p className="text-sm text-blue-600 mt-1">
+                                  <h4 className="font-bold text-blue-900 text-[15px]">Elaborar Cronograma</h4>
+                                  <p className="text-[13px] text-blue-600/80 mt-1.5 leading-relaxed">
                                     La denuncia ha sido admitida. Elabora el cronograma de trabajo para la aprobación del Encargado.
                                   </p>
                                 </div>
@@ -566,10 +582,10 @@ export default function DenunciaDetailPage() {
                               name="descripcion_actividades"
                               placeholder="Detalla las actividades a realizar, plazos y responsables..."
                               required
-                              className="min-h-[120px] border-blue-200 focus:border-blue-500 focus:ring-blue-500"
+                              className="min-h-[120px] bg-white/70 backdrop-blur-sm border-blue-300/30 text-blue-900 text-[15px] placeholder:text-blue-400/60 p-4 rounded-[14px] focus:ring-0 focus:border-blue-500/60 focus:bg-white/90 transition-all duration-300 border shadow-sm focus:shadow-md hover:border-blue-400/50 resize-vertical"
                             />
-                            <Button type="submit" className="bg-blue-600 hover:bg-blue-700">
-                              <FileText className="mr-2 h-4 w-4" />
+                            <Button type="submit" className="bg-gradient-to-b from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 h-[48px] rounded-[12px] shadow-sm hover:shadow-md transition-all duration-300 text-[15px] font-semibold">
+                              <FileText className="mr-2 h-4 w-4" strokeWidth={2} />
                               Enviar Cronograma para Aprobación
                             </Button>
                           </div>
@@ -578,57 +594,60 @@ export default function DenunciaDetailPage() {
 
                       {/* Estado: Sin cronograma - Encargado espera */}
                       {!cronograma && userIsEncargado && (
-                        <div className="flex flex-col items-center justify-center py-12 text-center">
-                          <Clock className="h-16 w-16 text-blue-400 mb-4" />
-                          <p className="text-blue-700 font-medium">Esperando elaboración del cronograma</p>
-                          <p className="text-blue-600/70 text-sm mt-2">
+                        <div className="flex flex-col items-center justify-center py-16 text-center">
+                          <div className="p-5 bg-blue-100/50 backdrop-blur-sm rounded-[18px] mb-5">
+                            <Clock className="h-16 w-16 text-blue-500" strokeWidth={1.5} />
+                          </div>
+                          <p className="text-blue-800 font-bold text-[17px]">Esperando elaboración del cronograma</p>
+                          <p className="text-blue-600/70 text-[14px] mt-2 max-w-sm">
                             El técnico debe elaborar el cronograma de actividades para esta denuncia.
                           </p>
                         </div>
                       )}
 
-                      {/* Estados del cronograma (PENDIENTE, APROBADO, RECHAZADO) */}
+                      {/* Estados del cronograma */}
                       {cronograma && (
                         <div className="space-y-6">
                           {/* Estado: Cronograma PENDIENTE */}
                           {cronograma.estado === 'PENDIENTE' && (
-                            <div className="space-y-4">
+                            <div className="space-y-5">
                               <div className="flex justify-between items-center">
-                                <h3 className="font-semibold text-blue-900">Cronograma en Revisión</h3>
-                                <Badge variant="outline" className="bg-amber-100 text-amber-800 border-amber-200">
-                                  <Clock className="mr-1 h-3 w-3" />
+                                <h3 className="font-bold text-blue-900 text-[17px]">Cronograma en Revisión</h3>
+                                <Badge variant="outline" className="bg-amber-100/80 backdrop-blur-sm text-amber-800 border-amber-300/50 rounded-[10px] px-3 py-1.5 shadow-sm">
+                                  <Clock className="mr-1.5 h-3 w-3" strokeWidth={2} />
                                   Pendiente
                                 </Badge>
                               </div>
 
-                              <div className="p-4 border border-amber-200 rounded-lg bg-amber-50/30">
-                                <p className="text-sm whitespace-pre-wrap break-words text-amber-900">
+                              <div className="p-5 border border-amber-200/40 rounded-[14px] bg-amber-50/40 backdrop-blur-sm">
+                                <p className="text-[14px] whitespace-pre-wrap break-words text-amber-900 leading-relaxed">
                                   {cronograma.descripcion_actividades}
                                 </p>
                               </div>
 
                               {userIsEncargado && (
-                                <div className="flex gap-4 pt-4">
+                                <div className="flex gap-4 pt-2">
                                   <Button
                                     onClick={() => handleUpdateCronogramaStatus('APROBADO')}
-                                    className="bg-green-600 hover:bg-green-700"
+                                    className="bg-gradient-to-b from-green-600 to-emerald-700 hover:from-green-700 hover:to-emerald-800 h-[48px] rounded-[12px] flex-1 shadow-sm hover:shadow-md transition-all duration-300 text-[15px] font-semibold"
                                   >
-                                    <CheckCircle className="mr-2 h-4 w-4" />
+                                    <CheckCircle className="mr-2 h-4 w-4" strokeWidth={2} />
                                     Aprobar
                                   </Button>
                                   <Button
                                     variant="destructive"
                                     onClick={() => handleUpdateCronogramaStatus('RECHAZADO')}
+                                    className="h-[48px] rounded-[12px] flex-1 shadow-sm hover:shadow-md transition-all duration-300 text-[15px] font-semibold"
                                   >
-                                    <XCircle className="mr-2 h-4 w-4" />
+                                    <XCircle className="mr-2 h-4 w-4" strokeWidth={2} />
                                     Rechazar
                                   </Button>
                                 </div>
                               )}
 
                               {userIsTecnico && (
-                                <div className="bg-blue-50 p-4 rounded-lg border border-blue-200">
-                                  <p className="text-sm text-blue-600">
+                                <div className="bg-blue-50/60 backdrop-blur-sm p-5 rounded-[14px] border border-blue-200/40">
+                                  <p className="text-[13px] text-blue-700 leading-relaxed">
                                     El cronograma está en revisión por el encargado. Serás notificado una vez se tome una decisión.
                                   </p>
                                 </div>
@@ -638,27 +657,27 @@ export default function DenunciaDetailPage() {
 
                           {/* Estado: Cronograma APROBADO */}
                           {cronograma.estado === 'APROBADO' && (
-                            <div className="space-y-4">
+                            <div className="space-y-5">
                               <div className="flex justify-between items-center">
-                                <h3 className="font-semibold text-green-900">Cronograma Aprobado</h3>
-                                <Badge variant="outline" className="bg-green-100 text-green-800 border-green-200">
-                                  <CheckCircle className="mr-1 h-3 w-3" />
+                                <h3 className="font-bold text-green-900 text-[17px]">Cronograma Aprobado</h3>
+                                <Badge variant="outline" className="bg-green-100/80 backdrop-blur-sm text-green-800 border-green-300/50 rounded-[10px] px-3 py-1.5 shadow-sm">
+                                  <CheckCircle className="mr-1.5 h-3 w-3" strokeWidth={2} />
                                   Aprobado
                                 </Badge>
                               </div>
 
-                              <div className="p-4 border border-green-200 rounded-lg bg-green-50/30">
-                                <p className="text-sm whitespace-pre-wrap break-words text-green-900">
+                              <div className="p-5 border border-green-200/40 rounded-[14px] bg-green-50/40 backdrop-blur-sm">
+                                <p className="text-[14px] whitespace-pre-wrap break-words text-green-900 leading-relaxed">
                                   {cronograma.descripcion_actividades}
                                 </p>
                               </div>
 
-                              <div className="bg-green-50 p-4 rounded-lg border border-green-200">
-                                <div className="flex items-start space-x-3">
-                                  <CheckCircle className="h-5 w-5 text-green-600 mt-0.5 flex-shrink-0" />
+                              <div className="bg-green-50/60 backdrop-blur-sm p-5 rounded-[14px] border border-green-200/40">
+                                <div className="flex items-start gap-3">
+                                  <CheckCircle className="h-5 w-5 text-green-600 mt-0.5 flex-shrink-0" strokeWidth={1.8} />
                                   <div>
-                                    <h4 className="font-medium text-green-800">Próximos pasos</h4>
-                                    <p className="text-sm text-green-600 mt-1">
+                                    <h4 className="font-bold text-green-900 text-[15px]">Próximos pasos</h4>
+                                    <p className="text-[13px] text-green-700 mt-1.5 leading-relaxed">
                                       El cronograma ha sido aprobado. Procede con la ejecución de las actividades según lo planificado.
                                     </p>
                                   </div>
@@ -666,7 +685,7 @@ export default function DenunciaDetailPage() {
                               </div>
 
                               {cronograma.fecha_aprobacion && (
-                                <p className="text-sm text-green-700/70">
+                                <p className="text-[13px] text-green-700/70 font-medium">
                                   Aprobado el: {new Date(cronograma.fecha_aprobacion).toLocaleDateString('es-ES', {
                                     day: '2-digit',
                                     month: 'long',
@@ -679,23 +698,23 @@ export default function DenunciaDetailPage() {
 
                           {/* Estado: Cronograma RECHAZADO */}
                           {cronograma.estado === 'RECHAZADO' && (
-                            <div className="space-y-4">
+                            <div className="space-y-5">
                               <div className="flex justify-between items-center">
-                                <h3 className="font-semibold text-red-900">Cronograma Observado</h3>
-                                <Badge variant="destructive">
-                                  <XCircle className="mr-1 h-3 w-3" />
+                                <h3 className="font-bold text-red-900 text-[17px]">Cronograma Observado</h3>
+                                <Badge variant="destructive" className="rounded-[10px] px-3 py-1.5 shadow-sm">
+                                  <XCircle className="mr-1.5 h-3 w-3" strokeWidth={2} />
                                   Rechazado
                                 </Badge>
                               </div>
 
                               {userIsTecnico ? (
-                                <form onSubmit={handleResubmitCronograma} className="space-y-4">
-                                  <div className="bg-amber-50 p-4 rounded-lg border border-amber-200">
-                                    <div className="flex items-start space-x-3">
-                                      <AlertCircle className="h-5 w-5 text-amber-600 mt-0.5 flex-shrink-0" />
+                                <form onSubmit={handleResubmitCronograma} className="space-y-5">
+                                  <div className="bg-amber-50/60 backdrop-blur-sm p-5 rounded-[14px] border border-amber-200/40">
+                                    <div className="flex items-start gap-3">
+                                      <AlertCircle className="h-5 w-5 text-amber-600 mt-0.5 flex-shrink-0" strokeWidth={1.8} />
                                       <div>
-                                        <h4 className="font-medium text-amber-800">Correcciones requeridas</h4>
-                                        <p className="text-sm text-amber-600 mt-1">
+                                        <h4 className="font-bold text-amber-900 text-[15px]">Correcciones requeridas</h4>
+                                        <p className="text-[13px] text-amber-700 mt-1.5 leading-relaxed">
                                           El cronograma fue observado. Realiza las correcciones necesarias y reenvíalo para su aprobación.
                                         </p>
                                       </div>
@@ -705,21 +724,21 @@ export default function DenunciaDetailPage() {
                                     name="descripcion_actividades"
                                     defaultValue={cronograma.descripcion_actividades}
                                     required
-                                    className="min-h-[120px] border-amber-200 focus:border-amber-500 focus:ring-amber-500"
+                                    className="min-h-[120px] bg-white/70 backdrop-blur-sm border-amber-300/30 text-amber-900 text-[15px] placeholder:text-amber-400/60 p-4 rounded-[14px] focus:ring-0 focus:border-amber-500/60 focus:bg-white/90 transition-all duration-300 border shadow-sm focus:shadow-md hover:border-amber-400/50 resize-vertical"
                                   />
-                                  <Button type="submit" className="bg-amber-600 hover:bg-amber-700">
-                                    <RefreshCw className="mr-2 h-4 w-4" />
+                                  <Button type="submit" className="bg-gradient-to-b from-amber-600 to-amber-700 hover:from-amber-700 hover:to-amber-800 h-[48px] rounded-[12px] shadow-sm hover:shadow-md transition-all duration-300 text-[15px] font-semibold">
+                                    <RefreshCw className="mr-2 h-4 w-4" strokeWidth={2} />
                                     Reenviar Cronograma
                                   </Button>
                                 </form>
                               ) : (
-                                <div className="space-y-3">
-                                  <div className="p-4 border border-amber-200 rounded-lg bg-amber-50/30">
-                                    <p className="text-sm whitespace-pre-wrap break-words text-amber-900">
+                                <div className="space-y-4">
+                                  <div className="p-5 border border-amber-200/40 rounded-[14px] bg-amber-50/40 backdrop-blur-sm">
+                                    <p className="text-[14px] whitespace-pre-wrap break-words text-amber-900 leading-relaxed">
                                       {cronograma.descripcion_actividades}
                                     </p>
                                   </div>
-                                  <p className="text-sm text-amber-700/70">
+                                  <p className="text-[13px] text-amber-700/70">
                                     El técnico debe realizar las correcciones y reenviar el cronograma.
                                   </p>
                                 </div>
@@ -730,71 +749,71 @@ export default function DenunciaDetailPage() {
                       )}
                     </TabsContent>
 
-                    {/* Contenido Pestaña 2: Evidencias */}
-                    <TabsContent value="evidencias" className="p-6 space-y-6">
+                    {/* Contenido Pestaña 2: Evidencias - iOS Style */}
+                    <TabsContent value="evidencias" className="p-7 space-y-6">
                       <div className="space-y-2">
-                        <CardTitle className="text-blue-900">Gestión de Evidencias</CardTitle>
-                        <CardDescription className="text-blue-700/80">
+                        <CardTitle className="text-blue-900 text-[20px] font-bold tracking-tight">Gestión de Evidencias</CardTitle>
+                        <CardDescription className="text-blue-600/70 text-[14px]">
                           Sube y gestiona las evidencias relacionadas con la investigación.
                         </CardDescription>
                       </div>
 
-                      <form onSubmit={handleEvidenceSubmit} className="space-y-4 p-4 border border-blue-200 rounded-lg bg-blue-50/30">
-                        <div className="space-y-3">
-                          <div className="flex items-center space-x-2">
-                            <Upload className="h-4 w-4 text-blue-600" />
-                            <label className="text-sm font-medium text-blue-800">Subir Nueva Evidencia</label>
+                      <form onSubmit={handleEvidenceSubmit} className="space-y-5 p-5 border border-blue-200/40 rounded-[18px] bg-blue-50/40 backdrop-blur-sm">
+                        <div className="space-y-4">
+                          <div className="flex items-center gap-2.5">
+                            <Upload className="h-4 w-4 text-blue-600" strokeWidth={2} />
+                            <label className="text-[14px] font-bold text-blue-900">Subir Nueva Evidencia</label>
                           </div>
                           <Input
                             type="file"
                             onChange={(e) => setFile(e.target.files ? e.target.files[0] : null)}
                             required
-                            className="border-blue-200 focus:border-blue-500 focus:ring-blue-500"
+                            className="bg-white/70 backdrop-blur-sm border-blue-300/30 text-blue-900 text-[15px] h-[48px] px-4 rounded-[12px] focus:ring-0 focus:border-blue-500/60 focus:bg-white/90 transition-all duration-300 border shadow-sm focus:shadow-md hover:border-blue-400/50"
                           />
                           <Textarea
                             value={description}
                             onChange={(e) => setDescription(e.target.value)}
                             placeholder="Breve descripción de la evidencia..."
-                            className="border-blue-200 focus:border-blue-500 focus:ring-blue-500"
+                            className="bg-white/70 backdrop-blur-sm border-blue-300/30 text-blue-900 text-[15px] placeholder:text-blue-400/60 p-4 rounded-[14px] focus:ring-0 focus:border-blue-500/60 focus:bg-white/90 transition-all duration-300 border shadow-sm focus:shadow-md hover:border-blue-400/50 resize-vertical"
                           />
-                          <Button type="submit" className="bg-blue-600 hover:bg-blue-700 self-end">
-                            <Upload className="mr-2 h-4 w-4" />
+                          <Button type="submit" className="bg-gradient-to-b from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 h-[48px] rounded-[12px] self-end shadow-sm hover:shadow-md transition-all duration-300 text-[15px] font-semibold">
+                            <Upload className="mr-2 h-4 w-4" strokeWidth={2} />
                             Subir Evidencia
                           </Button>
                         </div>
                       </form>
 
-                      <Separator className="bg-blue-200" />
+                      <Separator className="bg-blue-300/30" />
 
-                      <div className="space-y-4">
-                        <h4 className="font-semibold text-blue-900">Evidencias Subidas</h4>
+                      <div className="space-y-5">
+                        <h4 className="font-bold text-blue-900 text-[17px]">Evidencias Subidas</h4>
                         {evidencias.length > 0 ? (
                           <div className="space-y-3">
                             {evidencias.map((ev) => (
-                              <Card key={ev.id} className="border-blue-100 hover:border-blue-300 transition-colors">
-                                <CardContent className="p-4">
+                              <Card key={ev.id} className="border-blue-200/30 bg-white/60 backdrop-blur-sm hover:border-blue-300/50 transition-all duration-300 rounded-[16px] shadow-sm hover:shadow-md">
+                                <CardContent className="p-5">
                                   <div className="flex items-center justify-between">
-                                    <div className="flex items-center space-x-3">
-                                      <FileText className="h-5 w-5 text-blue-600" />
+                                    <div className="flex items-center gap-3">
+                                      <FileText className="h-5 w-5 text-blue-600" strokeWidth={1.8} />
                                       <div>
                                         <a
                                           href={ev.url_archivo}
                                           target="_blank"
                                           rel="noopener noreferrer"
-                                          className="text-blue-700 hover:text-blue-900 hover:underline font-medium"
+                                          className="text-blue-700 hover:text-blue-900 hover:underline font-semibold text-[14px]"
                                         >
                                           {ev.nombre_archivo}
                                         </a>
-                                        <p className="text-sm text-blue-600/70">{ev.descripcion}</p>
+                                        <p className="text-[13px] text-blue-600/70 mt-1">{ev.descripcion}</p>
                                       </div>
                                     </div>
-                                    <Button variant="outline" size="sm" asChild className="border-blue-300">
+                                    <Button variant="outline" size="sm" asChild className="border-blue-300/40 bg-white/60 backdrop-blur-sm hover:bg-blue-50/80 rounded-[10px] h-[36px]">
                                       <a href={ev.url_archivo} download target="_blank" rel="noopener noreferrer">
-                                        <Download className="h-4 w-4" />
+                                        <Download className="h-4 w-4" strokeWidth={2} />
                                       </a>
                                     </Button>
                                   </div>
-                                  <p className="text-xs text-blue-500/60 mt-2">
+                                  <p className="text-[12px] text-blue-500/60 mt-3">
                                     Subido el: {new Date(ev.fecha_subida).toLocaleDateString()}
                                   </p>
                                 </CardContent>
@@ -802,10 +821,12 @@ export default function DenunciaDetailPage() {
                             ))}
                           </div>
                         ) : (
-                          <div className="text-center py-8 text-blue-600/60">
-                            <FileText className="h-12 w-12 mx-auto mb-4 opacity-40" />
-                            <p className="font-medium">Aún no se han cargado evidencias</p>
-                            <p className="text-sm">Sube la primera evidencia usando el formulario superior</p>
+                          <div className="text-center py-12 text-blue-600/60">
+                            <div className="p-5 bg-blue-100/40 backdrop-blur-sm rounded-[18px] mx-auto inline-block mb-4">
+              <FileText className="h-12 w-12 opacity-50" strokeWidth={1.5} />
+                            </div>
+                            <p className="font-semibold text-[15px]">Aún no se han cargado evidencias</p>
+                            <p className="text-[13px] mt-1">Sube la primera evidencia usando el formulario superior</p>
                           </div>
                         )}
                       </div>
@@ -816,66 +837,66 @@ export default function DenunciaDetailPage() {
             </Card>
           )}
           {isDenunciaAntigua && denuncia.estado === 'admitida' && (
-            <Card className="border-blue-200">
-              <CardContent className="p-6 space-y-6">
+            <Card className="border-white/40 bg-white/50 backdrop-blur-2xl shadow-[0_8px_32px_rgba(59,130,246,0.08)] rounded-[24px] overflow-hidden">
+              <CardContent className="p-7 space-y-6">
                 <div className="space-y-2">
-                  <CardTitle className="text-blue-900">Gestión Documental</CardTitle>
-                  <CardDescription className="text-blue-700/80">
+                  <CardTitle className="text-blue-900 text-[20px] font-bold tracking-tight">Gestión Documental</CardTitle>
+                  <CardDescription className="text-blue-600/70 text-[14px]">
                     Sube los archivos escaneados correspondientes a esta denuncia antigua.
                   </CardDescription>
                 </div>
 
-                <form onSubmit={handleEvidenceSubmit} className="space-y-4 p-4 border border-blue-200 rounded-lg bg-blue-50/30">
-                  <div className="space-y-3">
-                    <div className="flex items-center space-x-2">
-                      <Upload className="h-4 w-4 text-blue-600" />
-                      <label className="text-sm font-medium text-blue-800">Subir Nuevo Documento</label>
+                <form onSubmit={handleEvidenceSubmit} className="space-y-5 p-5 border border-blue-200/40 rounded-[18px] bg-blue-50/40 backdrop-blur-sm">
+                  <div className="space-y-4">
+                    <div className="flex items-center gap-2.5">
+                      <Upload className="h-4 w-4 text-blue-600" strokeWidth={2} />
+                      <label className="text-[14px] font-bold text-blue-900">Subir Nuevo Documento</label>
                     </div>
                     <Input
                       type="file"
                       onChange={(e) => setFile(e.target.files ? e.target.files[0] : null)}
                       required
-                      className="border-blue-200 focus:border-blue-500 focus:ring-blue-500"
+                      className="bg-white/70 backdrop-blur-sm border-blue-300/30 text-blue-900 text-[15px] h-[48px] px-4 rounded-[12px] focus:ring-0 focus:border-blue-500/60 focus:bg-white/90 transition-all duration-300 border shadow-sm focus:shadow-md hover:border-blue-400/50"
                     />
                     <Textarea
                       value={description}
                       onChange={(e) => setDescription(e.target.value)}
                       placeholder="Describe el documento (ej: Relato de Hechos, Evidencia, etc.)"
-                      className="border-blue-200 focus:border-blue-500 focus:ring-blue-500"
+                      className="bg-white/70 backdrop-blur-sm border-blue-300/30 text-blue-900 text-[15px] placeholder:text-blue-400/60 p-4 rounded-[14px] focus:ring-0 focus:border-blue-500/60 focus:bg-white/90 transition-all duration-300 border shadow-sm focus:shadow-md hover:border-blue-400/50 resize-vertical"
                     />
-                    <Button type="submit" className="bg-blue-600 hover:bg-blue-700 self-end">
-                      <Upload className="mr-2 h-4 w-4" />
+                    <Button type="submit" className="bg-gradient-to-b from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 h-[48px] rounded-[12px] self-end shadow-sm hover:shadow-md transition-all duration-300 text-[15px] font-semibold">
+                      <Upload className="mr-2 h-4 w-4" strokeWidth={2} />
                       Subir Documento
                     </Button>
                   </div>
                 </form>
 
-                <Separator className="bg-blue-200" />
+                <Separator className="bg-blue-300/30" />
 
-                <div className="space-y-4">
-                  <h4 className="font-semibold text-blue-900">Documentos Subidos</h4>
+                <div className="space-y-5">
+                  <h4 className="font-bold text-blue-900 text-[17px]">Documentos Subidos</h4>
                   {evidencias.length > 0 ? (
                     <div className="space-y-3">
                       {evidencias.map((ev) => (
-                        <Card key={ev.id} className="border-blue-100 hover:border-blue-300 transition-colors">
-                          <CardContent className="p-4">
+                        <Card key={ev.id} className="border-blue-200/30 bg-white/60 backdrop-blur-sm hover:border-blue-300/50 transition-all duration-300 rounded-[16px] shadow-sm hover:shadow-md">
+                          <CardContent className="p-5">
                             <div className="flex items-center justify-between">
-                              <div className="flex items-center space-x-3">
-                                <FileText className="h-5 w-5 text-blue-600" />
+                              <div className="flex items-center gap-3">
+                                <FileText className="h-5 w-5 text-blue-600" strokeWidth={1.8} />
                                 <div>
-                                  <a href={ev.url_archivo} target="_blank" rel="noopener noreferrer" className="text-blue-700 hover:text-blue-900 hover:underline font-medium">
+                                  <a href={ev.url_archivo} target="_blank" rel="noopener noreferrer" className="text-blue-700 hover:text-blue-900 hover:underline font-semibold text-[14px]">
                                     {ev.nombre_archivo}
                                   </a>
-                                  <p className="text-sm text-blue-600/70">{ev.descripcion}</p>
+                                  <p className="text-[13px] text-blue-600/70 mt-1">{ev.descripcion}</p>
                                 </div>
                               </div>
-                              <Button variant="outline" size="sm" asChild className="border-blue-300">
+                              <Button variant="outline" size="sm" asChild className="border-blue-300/40 bg-white/60 backdrop-blur-sm hover:bg-blue-50/80 rounded-[10px] h-[36px]">
                                 <a href={ev.url_archivo} download target="_blank" rel="noopener noreferrer">
-                                  <Download className="h-4 w-4" />
+                                  <Download className="h-4 w-4" strokeWidth={2} />
                                 </a>
                               </Button>
                             </div>
-                            <p className="text-xs text-blue-500/60 mt-2">
+                            <p className="text-[12px] text-blue-500/60 mt-3">
                               Subido el: {new Date(ev.fecha_subida).toLocaleDateString()}
                             </p>
                           </CardContent>
@@ -883,10 +904,12 @@ export default function DenunciaDetailPage() {
                       ))}
                     </div>
                   ) : (
-                    <div className="text-center py-8 text-blue-600/60">
-                      <FileText className="h-12 w-12 mx-auto mb-4 opacity-40" />
-                      <p className="font-medium">Aún no se han cargado documentos</p>
-                      <p className="text-sm">Sube el primer documento usando el formulario superior</p>
+                    <div className="text-center py-12 text-blue-600/60">
+                      <div className="p-5 bg-blue-100/40 backdrop-blur-sm rounded-[18px] mx-auto inline-block mb-4">
+                        <FileText className="h-12 w-12 opacity-50" strokeWidth={1.5} />
+                      </div>
+                      <p className="font-semibold text-[15px]">Aún no se han cargado documentos</p>
+                      <p className="text-[13px] mt-1">Sube el primer documento usando el formulario superior</p>
                     </div>
                   )}
                 </div>
@@ -895,21 +918,21 @@ export default function DenunciaDetailPage() {
           )}
         </div>
 
-        {/* Columna Derecha: Información y Acciones Finales */}
-        <div className="space-y-8">
-          {/* Tarjeta de Plazos */}
+        {/* Columna Derecha: Cards de Información y Acciones - iOS Style */}
+        <div className="space-y-6">
+          {/* Card de Plazos - iOS Style Purple */}
           {!isDenunciaAntigua && isCronogramaApproved && (
-            <Card className="border-purple-200 shadow-lg">
-              <CardHeader className="bg-gradient-to-r from-purple-50 to-violet-50 border-b border-purple-200">
-                <CardTitle className="text-purple-900 flex items-center space-x-2">
-                  <Calendar className="h-5 w-5" />
+            <Card className="border-white/40 bg-white/50 backdrop-blur-2xl shadow-[0_8px_32px_rgba(147,51,234,0.08)] rounded-[24px] overflow-hidden animate-in fade-in slide-in-from-right-2 duration-500">
+              <CardHeader className="bg-gradient-to-br from-purple-50/60 via-violet-50/40 to-purple-50/60 backdrop-blur-xl border-b border-purple-200/30 py-6 px-7">
+                <CardTitle className="text-purple-900 flex items-center gap-2.5 text-[20px] font-bold tracking-tight">
+                  <Calendar className="h-5 w-5" strokeWidth={1.8} />
                   <span>Plazos Clave</span>
                 </CardTitle>
               </CardHeader>
-              <CardContent className="p-6 space-y-4">
+              <CardContent className="p-7 space-y-5">
                 <div className="text-center">
-                  <h4 className="font-semibold text-purple-800 mb-2">Fecha Límite para Informe</h4>
-                  <p className={`text-xl font-bold ${cronograma.fecha_limite_final ? 'text-purple-600' : 'text-green-600'}`}>
+                  <h4 className="font-bold text-purple-800 mb-3 text-[15px]">Fecha Límite para Informe</h4>
+                  <p className={`text-[20px] font-bold ${cronograma.fecha_limite_final ? 'text-purple-600' : 'text-green-600'}`}>
                     {new Date(cronograma.fecha_limite_final ?? cronograma.fecha_limite_inicial ?? '').toLocaleDateString('es-ES', {
                       year: 'numeric',
                       month: 'long',
@@ -917,13 +940,13 @@ export default function DenunciaDetailPage() {
                     })}
                   </p>
                   {cronograma.fecha_limite_final && (
-                    <Badge variant="outline" className="border-purple-300 text-purple-700 mt-2">
+                    <Badge variant="outline" className="border-purple-300/40 bg-purple-100/60 text-purple-700 mt-3 rounded-[10px] px-3 py-1.5 shadow-sm">
                       Plazo Ampliado
                     </Badge>
                   )}
                 </div>
 
-                <Separator className="bg-purple-200" />
+                <Separator className="bg-purple-300/30" />
 
                 {/* Lógica para el Técnico */}
                 {userIsTecnico && (
@@ -940,7 +963,7 @@ export default function DenunciaDetailPage() {
                           return (
                             <Button
                               onClick={() => setIsExtensionDialogOpen(true)}
-                              className="w-full bg-purple-600 hover:bg-purple-700"
+                              className="w-full bg-gradient-to-b from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 h-[48px] rounded-[12px] shadow-sm hover:shadow-md transition-all duration-300 text-[15px] font-semibold"
                             >
                               Solicitar Ampliación de Plazo
                             </Button>
@@ -951,20 +974,20 @@ export default function DenunciaDetailPage() {
                     })()}
 
                     {cronograma.estado_ampliacion === 'SOLICITADA' && (
-                      <Badge variant="secondary" className="w-full justify-center bg-amber-100 text-amber-800 border-amber-200">
-                        <Clock className="mr-1 h-3 w-3" />
+                      <Badge variant="secondary" className="w-full justify-center bg-amber-100/80 text-amber-800 border-amber-300/50 rounded-[10px] px-3 py-2 shadow-sm">
+                        <Clock className="mr-1.5 h-3 w-3" strokeWidth={2} />
                         Solicitud de Ampliación Enviada
                       </Badge>
                     )}
                     {cronograma.estado_ampliacion === 'APROBADA' && (
-                      <Badge variant="outline" className="w-full justify-center bg-green-100 text-green-800 border-green-200">
-                        <CheckCircle className="mr-1 h-3 w-3" />
+                      <Badge variant="outline" className="w-full justify-center bg-green-100/80 backdrop-blur-sm text-green-800 border-green-300/50 rounded-[10px] px-3 py-2 shadow-sm">
+                        <CheckCircle className="mr-1.5 h-3 w-3" strokeWidth={2} />
                         Ampliación Aprobada
                       </Badge>
                     )}
                     {cronograma.estado_ampliacion === 'RECHAZADA' && (
-                      <Badge variant="destructive" className="w-full justify-center">
-                        <XCircle className="mr-1 h-3 w-3" />
+                      <Badge variant="destructive" className="w-full justify-center rounded-[10px] px-3 py-2 shadow-sm">
+                        <XCircle className="mr-1.5 h-3 w-3" strokeWidth={2} />
                         Ampliación Rechazada
                       </Badge>
                     )}
@@ -973,16 +996,16 @@ export default function DenunciaDetailPage() {
 
                 {/* Lógica para el Encargado */}
                 {userIsEncargado && cronograma.estado_ampliacion === 'SOLICITADA' && (
-                  <div className="p-4 bg-purple-50 rounded-lg border border-purple-200 space-y-4">
-                    <h4 className="font-semibold text-purple-800">Solicitud de Ampliación Pendiente</h4>
-                    <blockquote className="text-sm border-l-4 border-purple-400 pl-3 italic text-purple-700">
+                  <div className="p-5 bg-purple-50/60 backdrop-blur-sm rounded-[14px] border border-purple-200/40 space-y-4">
+                    <h4 className="font-bold text-purple-900 text-[15px]">Solicitud de Ampliación Pendiente</h4>
+                    <blockquote className="text-[13px] border-l-[3px] border-purple-400 pl-3.5 italic text-purple-700 leading-relaxed">
                       {cronograma.justificacion_ampliacion}
                     </blockquote>
-                    <div className="flex gap-2">
+                    <div className="flex gap-3">
                       <Button
                         size="sm"
                         onClick={() => handleApproveExtension('APROBADA')}
-                        className="bg-green-600 hover:bg-green-700 flex-1"
+                        className="bg-gradient-to-b from-green-600 to-emerald-700 hover:from-green-700 hover:to-emerald-800 h-[40px] rounded-[10px] flex-1 shadow-sm hover:shadow-md transition-all duration-300 text-[14px] font-semibold"
                       >
                         Aprobar
                       </Button>
@@ -990,7 +1013,7 @@ export default function DenunciaDetailPage() {
                         size="sm"
                         variant="destructive"
                         onClick={() => handleApproveExtension('RECHAZADA')}
-                        className="flex-1"
+                        className="h-[40px] rounded-[10px] flex-1 shadow-sm hover:shadow-md transition-all duration-300 text-[14px] font-semibold"
                       >
                         Rechazar
                       </Button>
@@ -1001,41 +1024,43 @@ export default function DenunciaDetailPage() {
             </Card>
           )}
 
-          {/* Tarjeta para el Informe de Rechazo */}
+          {/* Card Informe de Rechazo - iOS Style Red */}
           {denuncia.estado === 'rechazada' && (
-            <Card className="border-red-200 shadow-lg">
-              <CardHeader className="bg-gradient-to-r from-red-50 to-orange-50 border-b border-red-200">
-                <CardTitle className="text-red-900 flex items-center space-x-2">
-                  <XCircle className="h-5 w-5" />
+            <Card className="border-white/40 bg-white/50 backdrop-blur-2xl shadow-[0_8px_32px_rgba(239,68,68,0.08)] rounded-[24px] overflow-hidden animate-in fade-in slide-in-from-right-2 duration-500">
+              <CardHeader className="bg-gradient-to-br from-red-50/60 via-orange-50/40 to-red-50/60 backdrop-blur-xl border-b border-red-200/30 py-6 px-7">
+                <CardTitle className="text-red-900 flex items-center gap-2.5 text-[20px] font-bold tracking-tight">
+                  <XCircle className="h-5 w-5" strokeWidth={1.8} />
                   <span>Informe de Rechazo</span>
                 </CardTitle>
               </CardHeader>
-              <CardContent className="p-6">
+              <CardContent className="p-7">
                 {denuncia.motivo_rechazo ? (
                   <div className="text-center space-y-4">
                      <Button
                       onClick={() => setIsRechazoDialogOpen(true)}
-                      className="w-full bg-red-600 hover:bg-red-700"
+                      className="w-full bg-gradient-to-b from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 h-[48px] rounded-[12px] shadow-sm hover:shadow-md transition-all duration-300 text-[15px] font-semibold"
                     >
-                      <FileText className="mr-2 h-4 w-4" />
+                      <FileText className="mr-2 h-4 w-4" strokeWidth={2} />
                       Ver justificación
                     </Button>
-                    <p className="text-xs text-red-700/70">
+                    <p className="text-[12px] text-red-700/70">
                       La denuncia fue rechazada. Haz clic para ver la justificación.
                     </p>
                   </div>
                 ) : (
                   <div className="text-center space-y-4">
-                    <AlertCircle className="h-12 w-12 text-red-400 mx-auto" />
+                    <div className="p-5 bg-red-100/40 backdrop-blur-sm rounded-[18px] mx-auto inline-block">
+                      <AlertCircle className="h-12 w-12 text-red-500" strokeWidth={1.5} />
+                    </div>
                     <div className="space-y-2">
-                      <p className="text-red-800 font-medium">Informe Pendiente</p>
-                      <p className="text-sm text-red-700/70">
+                      <p className="text-red-900 font-bold text-[15px]">Informe Pendiente</p>
+                      <p className="text-[13px] text-red-700/70 leading-relaxed">
                         La denuncia fue rechazada. Es necesario redactar el informe de justificación.
                       </p>
                     </div>
-                    <Button className="w-full bg-red-600 hover:bg-red-700" asChild>
+                    <Button className="w-full bg-gradient-to-b from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 h-[48px] rounded-[12px] shadow-sm hover:shadow-md transition-all duration-300 text-[15px] font-semibold" asChild>
                       <Link href={`/dashboard/denuncia/${denuncia.id}/rechazo`}>
-                        <FileText className="mr-2 h-4 w-4" />
+                        <FileText className="mr-2 h-4 w-4" strokeWidth={2} />
                         Redactar Informe de Rechazo
                       </Link>
                     </Button>
@@ -1045,21 +1070,21 @@ export default function DenunciaDetailPage() {
             </Card>
           )}
 
-          {/* Tarjeta de Informe Final */}
-          <Card className="border-emerald-200 shadow-lg">
-            <CardHeader className="bg-gradient-to-r from-emerald-50 to-teal-50 border-b border-emerald-200">
-              <CardTitle className="text-emerald-900 flex items-center space-x-2">
-                <TrendingUp className="h-5 w-5" />
+          {/* Card Informe Final - iOS Style Emerald */}
+          <Card className="border-white/40 bg-white/50 backdrop-blur-2xl shadow-[0_8px_32px_rgba(16,185,129,0.08)] rounded-[24px] overflow-hidden animate-in fade-in slide-in-from-right-2 duration-500">
+            <CardHeader className="bg-gradient-to-br from-emerald-50/60 via-teal-50/40 to-emerald-50/60 backdrop-blur-xl border-b border-emerald-200/30 py-6 px-7">
+              <CardTitle className="text-emerald-900 flex items-center gap-2.5 text-[20px] font-bold tracking-tight">
+                <TrendingUp className="h-5 w-5" strokeWidth={1.8} />
                 <span>Informe Final</span>
               </CardTitle>
             </CardHeader>
-            <CardContent className="p-6 space-y-4">
-              <p className="text-sm text-emerald-700/80">
+            <CardContent className="p-7 space-y-4">
+              <p className="text-[14px] text-emerald-700/80 leading-relaxed">
                 Una vez completada la investigación, redacta el informe final del caso.
               </p>
 
               <Button
-                className="w-full bg-emerald-600 hover:bg-emerald-700"
+                className="w-full bg-gradient-to-b from-emerald-600 to-emerald-700 hover:from-emerald-700 hover:to-emerald-800 h-[48px] rounded-[12px] shadow-sm hover:shadow-md transition-all duration-300 text-[15px] font-semibold"
                 disabled={
                   denuncia.estado !== 'rechazada' &&
                   !(denuncia.estado === 'admitida' && isCronogramaApproved) &&
@@ -1075,71 +1100,71 @@ export default function DenunciaDetailPage() {
               >
                 {informe ? (
                   <>
-                    <FileText className="mr-2 h-4 w-4" />
+                    <FileText className="mr-2 h-4 w-4" strokeWidth={2} />
                     Ver Informe Final
                   </>
                 ) : (
                   <>
-                    <FileText className="mr-2 h-4 w-4" />
+                    <FileText className="mr-2 h-4 w-4" strokeWidth={2} />
                     Redactar Informe
                   </>
                 )}
               </Button>
 
               {informe && (
-                <p className="text-xs text-emerald-600/70 text-center">
+                <p className="text-[12px] text-emerald-600/70 text-center font-medium">
                   Creado el: {new Date(informe.fecha_creacion).toLocaleDateString()}
                 </p>
               )}
             </CardContent>
           </Card>
 
-          {/* Tarjeta de Involucrados */}
-          <Card className="border-slate-200 shadow-lg">
-            <CardHeader className="bg-gradient-to-r from-slate-50 to-gray-50 border-b border-slate-200">
-              <CardTitle className="text-slate-900 flex items-center space-x-2">
-                <Users className="h-5 w-5" />
+          {/* Card Involucrados - iOS Style Slate */}
+          <Card className="border-white/40 bg-white/50 backdrop-blur-2xl shadow-[0_8px_32px_rgba(100,116,139,0.06)] rounded-[24px] overflow-hidden animate-in fade-in slide-in-from-right-2 duration-500">
+            <CardHeader className="bg-gradient-to-br from-slate-50/60 via-gray-50/40 to-slate-50/60 backdrop-blur-xl border-b border-slate-200/30 py-6 px-7">
+              <CardTitle className="text-slate-900 flex items-center gap-2.5 text-[20px] font-bold tracking-tight">
+                <Users className="h-5 w-5" strokeWidth={1.8} />
                 <span>Involucrados</span>
               </CardTitle>
             </CardHeader>
-            <CardContent className="p-6 space-y-6">
+            <CardContent className="p-7 space-y-6">
               <div>
-                <h3 className="font-semibold text-slate-800 mb-3 flex items-center space-x-2">
-                  <User className="h-4 w-4" />
+                <h3 className="font-bold text-slate-800 mb-3.5 flex items-center gap-2 text-[15px]">
+                  <User className="h-4 w-4" strokeWidth={2} />
                   <span>Denunciante(s)</span>
                 </h3>
                 {denuncia.denunciantes.length > 0 ? (
-                  <div className="space-y-2">
+                  <div className="space-y-2.5">
                     {denuncia.denunciantes.map((persona, index) => (
-                      <div key={index} className="flex items-center space-x-2 p-2 rounded-lg bg-slate-50">
-                        <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-                        <span className="text-sm text-slate-700">{persona.nombre}</span>
+                      <div key={index} className="flex items-center gap-2.5 p-3 rounded-[12px] bg-slate-50/60 backdrop-blur-sm border border-slate-200/30">
+                        <div className="w-2 h-2 bg-green-500 rounded-full shadow-sm"></div>
+                        <span className="text-[14px] text-slate-700 font-medium">{persona.nombre}</span>
                       </div>
                     ))}
                   </div>
                 ) : (
-                  <p className="text-sm text-slate-500 italic">No se especificaron denunciantes.</p>
+                  <p className="text-[13px] text-slate-500 italic pl-1">No se especificaron denunciantes.</p>
                 )}
               </div>
 
-              <Separator className="bg-slate-200" />
+              <Separator className="bg-slate-300/30" />
 
               <div>
-                <h3 className="font-semibold text-slate-800 mb-3 flex items-center space-x-2">
-                  <Shield className="h-4 w-4" />
+                <h3 className="font-bold text-slate-800 mb-3.5 flex items-center gap-2 text-[15px]">
+                  <Shield className="h-4 w-4" strokeWidth={2} />
                   <span>Denunciado(s)</span>
                 </h3>
                 {denuncia.denunciados.length > 0 ? (
-                  <div className="space-y-2">
+                  <div className="space-y-2.5">
                     {denuncia.denunciados.map((persona, index) => (
-                      <div key={index} className="flex items-center space-x-2 p-2 rounded-lg bg-slate-50">
-                        <div className="w-2 h-2 bg-red-500 rounded-full"></div>
-                        <span className="text-sm text-slate-700">{persona.nombre}</span>
+                      <div key={index} className="flex items-center gap-2.5 p-3 rounded-[12px] bg-slate-50/60 backdrop-blur-sm border border-slate-200/30">
+                        <div className="w-2 h-2 bg-red-500 rounded-full shadow-sm"></div>
+                        <span className="text-[14px] text-slate-700 font-medium">{persona.nombre}</span>
                       </div>
                     ))}
                   </div>
                 ) : (
-                  <p className="text-sm text-slate-500 italic">No se especificaron denunciados.</p>
+                  <p className="text-[13px] text-slate-500 italic pl-1">No se especificaron denunciados.</p>
                 )}
               </div>
             </CardContent>
@@ -1147,55 +1172,55 @@ export default function DenunciaDetailPage() {
         </div>
       </main>
 
-      {/* Dialog para Justificación de Rechazo */}
+      {/* Dialog Rechazo - iOS Style */}
       <Dialog open={isRechazoDialogOpen} onOpenChange={setIsRechazoDialogOpen}>
-        <DialogContent className="max-w-2xl border-red-200">
+        <DialogContent className="max-w-2xl border-white/40 bg-white/95 backdrop-blur-2xl rounded-[20px] shadow-[0_8px_32px_rgba(239,68,68,0.15)]">
           <DialogHeader>
-            <DialogTitle className="text-red-900 flex items-center space-x-2">
-              <XCircle className="h-5 w-5" />
+            <DialogTitle className="text-red-900 flex items-center gap-2.5 text-[20px] font-bold">
+              <XCircle className="h-5 w-5" strokeWidth={1.8} />
               <span>Justificación del Rechazo</span>
             </DialogTitle>
-            <DialogDescription className="text-red-700/80">
+            <DialogDescription className="text-red-700/70 text-[14px] mt-2">
               A continuación se detalla el motivo por el cual la denuncia fue rechazada.
             </DialogDescription>
           </DialogHeader>
           <div className="py-4">
-            <div className="p-4 border border-red-200 rounded-lg bg-red-50/30 max-h-[60vh] overflow-y-auto">
-              <p className="text-sm text-red-900 whitespace-pre-wrap break-all">
+            <div className="p-5 border border-red-200/40 rounded-[14px] bg-red-50/40 backdrop-blur-sm max-h-[60vh] overflow-y-auto">
+              <p className="text-[14px] text-red-900 whitespace-pre-wrap break-all leading-relaxed">
                 {denuncia?.motivo_rechazo}
               </p>
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setIsRechazoDialogOpen(false)}>
+            <Button variant="outline" onClick={() => setIsRechazoDialogOpen(false)} className="h-[42px] rounded-[10px] px-5 text-[14px] font-semibold">
               Cerrar
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
 
-      {/* Dialog para Ampliación de Plazo */}
+      {/* Dialog Ampliación - iOS Style */}
       <Dialog open={isExtensionDialogOpen} onOpenChange={setIsExtensionDialogOpen}>
-        <DialogContent className="sm:max-w-[425px] border-purple-200">
+        <DialogContent className="sm:max-w-[425px] border-white/40 bg-white/95 backdrop-blur-2xl rounded-[20px] shadow-[0_8px_32px_rgba(147,51,234,0.15)]">
           <DialogHeader>
-            <DialogTitle className="text-purple-900 flex items-center space-x-2">
-              <Calendar className="h-5 w-5" />
+            <DialogTitle className="text-purple-900 flex items-center gap-2.5 text-[20px] font-bold">
+              <Calendar className="h-5 w-5" strokeWidth={1.8} />
               <span>Solicitar Ampliación de Plazo</span>
             </DialogTitle>
-            <DialogDescription className="text-purple-700/80">
+            <DialogDescription className="text-purple-700/70 text-[14px] mt-2">
               Justifica por qué necesitas una ampliación de 5 días hábiles. Esta acción solo se puede realizar una vez.
             </DialogDescription>
           </DialogHeader>
-          <form onSubmit={handleRequestExtension} className="space-y-4 py-4">
+          <form onSubmit={handleRequestExtension} className="space-y-5 py-4">
             <Textarea
               placeholder="Escribe tu justificación aquí..."
               value={justificacionAmplacion}
               onChange={(e) => setJustificacionAmplacion(e.target.value)}
               required
-              className="min-h-[100px] border-purple-200 focus:border-purple-500 focus:ring-purple-500"
+              className="min-h-[100px] bg-white/70 backdrop-blur-sm border-purple-300/30 text-purple-900 text-[15px] placeholder:text-purple-400/60 p-4 rounded-[14px] focus:ring-0 focus:border-purple-500/60 focus:bg-white/90 transition-all duration-300 border shadow-sm focus:shadow-md hover:border-purple-400/50 resize-vertical"
             />
             <DialogFooter>
-              <Button type="submit" className="bg-purple-600 hover:bg-purple-700">
+              <Button type="submit" className="bg-gradient-to-b from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 h-[48px] rounded-[12px] px-6 shadow-sm hover:shadow-md transition-all duration-300 text-[15px] font-semibold">
                 Enviar Solicitud
               </Button>
             </DialogFooter>
