@@ -2,37 +2,20 @@
 
 import { NextResponse, NextRequest } from "next/server";
 import { PrismaClient, Prisma } from "@prisma/client";
-import jwt from "jsonwebtoken";
+import { withAuth, JwtPayload } from "@/lib/auth";
 
 const prisma = new PrismaClient();
 
-interface JwtPayload {
-  userId: string;
-  nombre: string;
-  rol: string;
-}
-
-const verifyToken = (token: string) => {
-  try {
-    // ✅ SEGURIDAD: JWT_SECRET validado en lib/init.ts
-    return jwt.verify(
-      token,
-      process.env.JWT_SECRET!
-    ) as JwtPayload;
-  } catch {
-    return null;
-  }
-};
-
-export async function GET(
+/**
+ * GET /api/denuncias/[id]/cronograma
+ * Obtiene el cronograma de una denuncia
+ * Requiere: autenticación
+ */
+async function handleGET(
   request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+  { params }: { params: Promise<{ id: string }> },
+  user: JwtPayload
 ) {
-  const token = request.headers.get("Authorization")?.split(" ")[1];
-  if (!token || !verifyToken(token)) {
-    return NextResponse.json({ error: "No autorizado" }, { status: 401 });
-  }
-
   try {
     const { id } = await params;
     const cronograma = await prisma.cronograma.findUnique({
@@ -53,16 +36,16 @@ export async function GET(
   }
 }
 
-export async function POST(
+/**
+ * POST /api/denuncias/[id]/cronograma
+ * Crea un nuevo cronograma para una denuncia
+ * Requiere: autenticación
+ */
+async function handlePOST(
   request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+  { params }: { params: Promise<{ id: string }> },
+  user: JwtPayload
 ) {
-  const token = request.headers.get("Authorization")?.split(" ")[1];
-  const decoded = token ? verifyToken(token) : null;
-  if (!decoded) {
-    return NextResponse.json({ error: "No autorizado" }, { status: 401 });
-  }
-
   try {
     const { id: denunciaId } = await params;
     const { descripcion_actividades } = await request.json();
@@ -106,16 +89,16 @@ export async function POST(
   }
 }
 
-export async function PATCH(
+/**
+ * PATCH /api/denuncias/[id]/cronograma
+ * Actualiza un cronograma rechazado
+ * Requiere: autenticación
+ */
+async function handlePATCH(
   request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+  { params }: { params: Promise<{ id: string }> },
+  user: JwtPayload
 ) {
-  const token = request.headers.get("Authorization")?.split(" ")[1];
-  const decoded = token ? verifyToken(token) : null;
-  if (!decoded) {
-    return NextResponse.json({ error: "No autorizado" }, { status: 401 });
-  }
-
   try {
     const { id: denunciaId } = await params;
     const { descripcion_actividades } = await request.json();
@@ -153,3 +136,8 @@ export async function PATCH(
     );
   }
 }
+
+// ✅ SEGURIDAD: Middleware centralizado
+export const GET = withAuth(handleGET);
+export const POST = withAuth(handlePOST);
+export const PATCH = withAuth(handlePATCH);

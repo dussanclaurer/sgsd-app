@@ -2,44 +2,22 @@
 
 import { NextResponse, NextRequest } from "next/server";
 import { PrismaClient } from "@prisma/client";
-import jwt from "jsonwebtoken";
+import { withAuth, JwtPayload } from "@/lib/auth";
 
 const prisma = new PrismaClient();
 
-interface JwtPayload {
-  userId: string;
-  nombre: string;
-  rol: string;
-}
-
-const verifyToken = (token: string) => {
-  try {
-    // ✅ SEGURIDAD: JWT_SECRET validado en lib/init.ts
-    return jwt.verify(
-      token,
-      process.env.JWT_SECRET!
-    ) as JwtPayload;
-  } catch {
-    return null;
-  }
-};
-
-export async function POST(
+/**
+ * POST /api/denuncias/[id]/cronograma/solicitar-ampliacion
+ * Solicita una ampliación de plazo para un cronograma
+ * Requiere: rol tecnico_control
+ */
+async function handlePOST(
   request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+  { params }: { params: Promise<{ id: string }> },
+  user: JwtPayload
 ) {
-  const token = request.headers.get("Authorization")?.split(" ")[1];
-  const decoded = token ? verifyToken(token) : null;
-  if (!decoded) {
-    return NextResponse.json({ error: "No autorizado" }, { status: 401 });
-  }
-
-  if (decoded.rol !== "tecnico_control") {
-    return NextResponse.json({ error: "Acceso denegado" }, { status: 403 });
-  }
-
   try {
-    const { id: denunciaId } = await params; // ← await aquí
+    const { id: denunciaId } = await params;
     const { justificacion } = await request.json();
 
     if (!justificacion) {
@@ -79,3 +57,6 @@ export async function POST(
     );
   }
 }
+
+// ✅ SEGURIDAD: Middleware centralizado con restricción de rol
+export const POST = withAuth(handlePOST, ['tecnico_control']);

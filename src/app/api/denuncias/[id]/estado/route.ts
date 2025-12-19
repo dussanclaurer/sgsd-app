@@ -2,42 +2,22 @@
 
 import { NextResponse, NextRequest } from "next/server";
 import { PrismaClient, EstadoDenuncia } from "@prisma/client";
-import jwt from "jsonwebtoken";
+import { withAuth, JwtPayload } from "@/lib/auth";
 
 const prisma = new PrismaClient();
 
-interface JwtPayload {
-  userId: string;
-  nombre: string;
-  rol: string;
-}
-
-const verifyToken = (token: string) => {
-  try {
-    // ✅ SEGURIDAD: JWT_SECRET validado en lib/init.ts
-    return jwt.verify(
-      token,
-      process.env.JWT_SECRET!
-    ) as JwtPayload;
-  } catch {
-    return null;
-  }
-};
-
-export async function PATCH(
+/**
+ * PATCH /api/denuncias/[id]/estado
+ * Actualiza el estado de una denuncia
+ * Requiere: autenticación
+ */
+async function handlePATCH(
   request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+  { params }: { params: Promise<{ id: string }> },
+  user: JwtPayload
 ) {
   try {
     const { id: denunciaId } = await params;
-    const authHeader = request.headers.get("Authorization");
-    const token = authHeader?.split(" ")[1];
-    const decoded = token ? verifyToken(token) : null;
-
-    if (!decoded) {
-      return NextResponse.json({ error: "No autorizado" }, { status: 401 });
-    }
-
     const { estado } = await request.json();
 
     if (!Object.values(EstadoDenuncia).includes(estado)) {
@@ -60,3 +40,6 @@ export async function PATCH(
     );
   }
 }
+
+// ✅ SEGURIDAD: Middleware centralizado
+export const PATCH = withAuth(handlePATCH);

@@ -2,36 +2,16 @@
 
 import { NextResponse, NextRequest } from 'next/server';
 import { PrismaClient } from '@prisma/client';
-import jwt from 'jsonwebtoken';
+import { withAuthSimple, JwtPayload } from '@/lib/auth';
 
 const prisma = new PrismaClient();
 
-interface JwtPayload {
-    userId: string;
-    nombre: string;
-    rol: string;
-}
-
-const verifyToken = (token: string) => {
-    try {
-        // ✅ SEGURIDAD: JWT_SECRET validado en lib/init.ts
-        return jwt.verify(token, process.env.JWT_SECRET!) as JwtPayload;
-    } catch { 
-        return null;
-    }
-};
-
-export async function GET(request: NextRequest) {
-    const token = request.headers.get('Authorization')?.split(' ')[1];
-    const decoded = token ? verifyToken(token) : null;
-    if (!decoded) {
-        return NextResponse.json({ error: 'No autorizado' }, { status: 401 });
-    }
-
-    if (decoded.rol !== 'encargado_fiscalizacion') {
-        return NextResponse.json({ error: 'Acceso denegado. Permiso insuficiente.' }, { status: 403 });
-    }
-
+/**
+ * GET /api/cronogramas/pendientes
+ * Obtiene cronogramas pendientes de aprobación
+ * Requiere: rol encargado_fiscalizacion
+ */
+async function handleGET(request: NextRequest, user: JwtPayload) {
     try {
         const cronogramasPendientes = await prisma.cronograma.findMany({
             where: { estado: 'PENDIENTE' },
@@ -44,3 +24,6 @@ export async function GET(request: NextRequest) {
         return NextResponse.json({ error: 'Error interno del servidor' }, { status: 500 });
     }
 }
+
+// ✅ SEGURIDAD: Middleware centralizado con restricción de rol
+export const GET = withAuthSimple(handleGET, ['encargado_fiscalizacion']);

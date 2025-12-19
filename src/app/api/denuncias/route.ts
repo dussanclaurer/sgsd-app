@@ -2,39 +2,18 @@
 
 import { NextResponse, NextRequest } from "next/server";
 import { PrismaClient } from "@prisma/client";
-import jwt from "jsonwebtoken";
+import { withAuthSimple, JwtPayload } from "@/lib/auth";
 
 const prisma = new PrismaClient();
 
-interface JwtPayload {
-  userId: string;
-  nombre: string;
-  rol: string;
-}
-
-const verifyToken = (token: string) => {
+/**
+ * POST /api/denuncias
+ * Crea una nueva denuncia
+ * Requiere: autenticación
+ */
+async function handlePOST(request: NextRequest, user: JwtPayload) {
   try {
-    // ✅ SEGURIDAD: JWT_SECRET validado en lib/init.ts
-    const JWT_SECRET = process.env.JWT_SECRET!;
-    return jwt.verify(token, JWT_SECRET) as JwtPayload;
-  } catch {
-    return null;
-  }
-};
-
-export async function POST(request: NextRequest) {
-  try {
-    const token = request.headers.get("Authorization")?.split(" ")[1];
-    const decoded = token ? verifyToken(token) : null;
-
-    if (!decoded) {
-      return NextResponse.json(
-        { error: "No autorizado: Token inválido" },
-        { status: 401 }
-      );
-    }
-
-    const fiscalizadorId = decoded.userId;
+    const fiscalizadorId = user.userId;
     const body = await request.json();
     const {
       ciudad,
@@ -87,13 +66,13 @@ export async function POST(request: NextRequest) {
   }
 }
 
-export async function GET(request: NextRequest) {
+/**
+ * GET /api/denuncias
+ * Obtiene todas las denuncias con paginación opcional
+ * Requiere: autenticación
+ */
+async function handleGET(request: NextRequest, user: JwtPayload) {
   try {
-    const token = request.headers.get("Authorization")?.split(" ")[1];
-    if (!token || !verifyToken(token)) {
-      return NextResponse.json({ error: "No autorizado" }, { status: 401 });
-    }
-
     const { searchParams } = new URL(request.url);
     const limitParam = searchParams.get("limit");
     const take = limitParam ? parseInt(limitParam, 10) : undefined;
@@ -112,3 +91,7 @@ export async function GET(request: NextRequest) {
     );
   }
 }
+
+// ✅ SEGURIDAD: Middleware centralizado
+export const POST = withAuthSimple(handlePOST);
+export const GET = withAuthSimple(handleGET);

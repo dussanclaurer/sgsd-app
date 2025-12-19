@@ -2,27 +2,9 @@
 
 import { NextResponse, NextRequest } from "next/server";
 import { PrismaClient, EstadoCronograma } from "@prisma/client";
-import jwt from "jsonwebtoken";
+import { withAuth, JwtPayload } from "@/lib/auth";
 
 const prisma = new PrismaClient();
-
-interface JwtPayload {
-  userId: string;
-  nombre: string;
-  rol: string;
-}
-
-const verifyToken = (token: string) => {
-  try {
-    // ✅ SEGURIDAD: JWT_SECRET validado en lib/init.ts
-    return jwt.verify(
-      token,
-      process.env.JWT_SECRET!
-    ) as JwtPayload;
-  } catch {
-    return null;
-  }
-};
 
 function addBusinessDays(startDate: Date, days: number): Date {
   const currentDate = new Date(startDate);
@@ -37,22 +19,18 @@ function addBusinessDays(startDate: Date, days: number): Date {
   return currentDate;
 }
 
-export async function PATCH(
+/**
+ * PATCH /api/denuncias/[id]/cronograma/estado
+ * Actualiza el estado de un cronograma (aprobado/rechazado)
+ * Requiere: rol encargado_fiscalizacion
+ */
+async function handlePATCH(
   request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+  { params }: { params: Promise<{ id: string }> },
+  user: JwtPayload
 ) {
-  const token = request.headers.get("Authorization")?.split(" ")[1];
-  const decoded = token ? verifyToken(token) : null;
-  if (!decoded) {
-    return NextResponse.json({ error: "No autorizado" }, { status: 401 });
-  }
-
-  if (decoded.rol !== "encargado_fiscalizacion") {
-    return NextResponse.json({ error: "Acceso denegado" }, { status: 403 });
-  }
-
   try {
-    const { id: denunciaId } = await params; // ← await aquí
+    const { id: denunciaId } = await params;
     const { estado } = await request.json();
 
     if (
@@ -95,3 +73,6 @@ export async function PATCH(
     );
   }
 }
+
+// ✅ SEGURIDAD: Middleware centralizado con restricción de rol
+export const PATCH = withAuth(handlePATCH, ['encargado_fiscalizacion']);

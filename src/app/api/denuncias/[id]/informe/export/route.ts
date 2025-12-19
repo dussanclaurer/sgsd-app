@@ -4,29 +4,11 @@ import { NextResponse, NextRequest } from "next/server";
 import { PrismaClient } from "@prisma/client";
 import { PDFDocument, PDFFont, rgb, PDFPage } from "pdf-lib";
 import fontkit from "@pdf-lib/fontkit";
-import jwt from "jsonwebtoken";
+import { withAuth, JwtPayload } from "@/lib/auth";
 import fs from "fs";
 import path from "path";
 
 const prisma = new PrismaClient();
-
-interface JwtPayload {
-  userId: string;
-  nombre: string;
-  rol: string;
-}
-
-const verifyToken = (token: string) => {
-  try {
-    // ✅ SEGURIDAD: JWT_SECRET validado en lib/init.ts
-    return jwt.verify(
-      token,
-      process.env.JWT_SECRET!
-    ) as JwtPayload;
-  } catch {
-    return null;
-  }
-};
 
 const getFullRoleName = (roleName: string) => {
   switch (roleName.toLowerCase()) {
@@ -252,15 +234,16 @@ class PDFReportGenerator {
   }
 }
 
-export async function GET(
+/**
+ * GET /api/denuncias/[id]/informe/export
+ * Genera y descarga el PDF del informe final
+ * Requiere: autenticación
+ */
+async function handleGET(
   request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+  { params }: { params: Promise<{ id: string }> },
+  user: JwtPayload
 ) {
-  const token = request.headers.get("Authorization")?.split(" ")[1];
-  if (!token || !verifyToken(token)) {
-    return NextResponse.json({ error: "No autorizado" }, { status: 401 });
-  }
-
   try {
     const { id: denunciaId } = await params;
     const informe = await prisma.informeFinal.findUnique({
@@ -409,3 +392,6 @@ export async function GET(
     );
   }
 }
+
+// ✅ SEGURIDAD: Middleware centralizado
+export const GET = withAuth(handleGET);

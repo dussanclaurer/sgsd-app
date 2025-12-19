@@ -2,7 +2,6 @@
 
 import { NextResponse, NextRequest } from "next/server";
 import { PrismaClient } from "@prisma/client";
-import jwt from "jsonwebtoken";
 import { promises as fs } from "fs";
 import path from "path";
 import {
@@ -10,6 +9,7 @@ import {
   sanitizeFileName,
   UPLOAD_DIR,
 } from "@/lib/fileValidation";
+import { withAuth, JwtPayload } from "@/lib/auth";
 
 const prisma = new PrismaClient();
 
@@ -19,37 +19,18 @@ export const config = {
   },
 };
 
-interface JwtPayload {
-  userId: string;
-  nombre: string;
-  rol: string;
-}
-
-const verifyToken = (token: string) => {
-  try {
-    // ✅ SEGURIDAD: JWT_SECRET validado en lib/init.ts
-    return jwt.verify(
-      token,
-      process.env.JWT_SECRET!
-    ) as JwtPayload;
-  } catch {
-    return null;
-  }
-};
-
-export async function GET(
+/**
+ * GET /api/denuncias/[id]/evidencias
+ * Obtiene todas las evidencias de una denuncia
+ * Requiere: autenticación
+ */
+async function handleGET(
   request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+  { params }: { params: Promise<{ id: string }> },
+  user: JwtPayload
 ) {
-  const authHeader = request.headers.get("Authorization");
-  const token = authHeader?.split(" ")[1];
-  const decoded = token ? verifyToken(token) : null;
-  if (!decoded) {
-    return NextResponse.json({ error: "No autorizado" }, { status: 401 });
-  }
-
   try {
-    const { id } = await params; // ← await aquí
+    const { id } = await params;
     const evidencias = await prisma.evidencia.findMany({
       where: { denuncia_id: id },
       orderBy: { fecha_subida: "desc" },
@@ -63,16 +44,16 @@ export async function GET(
   }
 }
 
-export async function POST(
+/**
+ * POST /api/denuncias/[id]/evidencias
+ * Sube una nueva evidencia a una denuncia
+ * Requiere: autenticación
+ */
+async function handlePOST(
   request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+  { params }: { params: Promise<{ id: string }> },
+  user: JwtPayload
 ) {
-  const token = request.headers.get("Authorization")?.split(" ")[1];
-  const decoded = token ? verifyToken(token) : null;
-  if (!decoded) {
-    return NextResponse.json({ error: "No autorizado" }, { status: 401 });
-  }
-
   try {
     const { id: denunciaId } = await params;
 
@@ -130,7 +111,7 @@ export async function POST(
         nombre_archivo: sanitizedOriginalName, // Nombre sanitizado para mostrar
         tipo_archivo: validation.mimeType!, // Tipo VALIDADO, no el que envió el cliente
         descripcion: description || null,
-        subido_por_id: decoded.userId,
+        subido_por_id: user.userId,
       },
     });
 
@@ -145,3 +126,7 @@ export async function POST(
     );
   }
 }
+
+// ✅ SEGURIDAD: Middleware centralizado
+export const GET = withAuth(handleGET);
+export const POST = withAuth(handlePOST);

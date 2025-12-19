@@ -2,30 +2,21 @@
 
 import { NextResponse, NextRequest } from "next/server";
 import { PrismaClient, EstadoDenuncia } from "@prisma/client";
-import jwt from "jsonwebtoken";
+import { withAuth, JwtPayload } from "@/lib/auth";
 
 const prisma = new PrismaClient();
 
-const verifyToken = (token: string) => {
-  try {
-    // ✅ SEGURIDAD: JWT_SECRET validado en lib/init.ts
-    return jwt.verify(token, process.env.JWT_SECRET!);
-  } catch {
-    return null;
-  }
-};
-
-export async function GET(
+/**
+ * GET /api/denuncias/[id]
+ * Obtiene una denuncia por ID
+ * Requiere: autenticación
+ */
+async function handleGET(
   request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+  { params }: { params: Promise<{ id: string }> },
+  user: JwtPayload
 ) {
   try {
-    const token = request.headers.get("Authorization")?.split(" ")[1];
-
-    if (!token || !verifyToken(token)) {
-      return NextResponse.json({ error: "No autorizado" }, { status: 401 });
-    }
-
     const { id } = await params;
     const denuncia = await prisma.denuncia.findUnique({
       where: { id },
@@ -47,22 +38,23 @@ export async function GET(
   }
 }
 
-export async function PATCH(
+/**
+ * PATCH /api/denuncias/[id]
+ * Actualiza el estado de una denuncia
+ * Requiere: autenticación
+ */
+async function handlePATCH(
   request: NextRequest,
-  context: { params: Promise<{ id: string }> }
+  { params }: { params: Promise<{ id: string }> },
+  user: JwtPayload
 ) {
-  const token = request.headers.get("Authorization")?.split(" ")[1];
-  if (!token || !verifyToken(token)) {
-    return NextResponse.json({ error: "No autorizado" }, { status: 401 });
-  }
-
   try {
     const { estado } = await request.json();
     if (!Object.values(EstadoDenuncia).includes(estado)) {
       return NextResponse.json({ error: "Estado no válido" }, { status: 400 });
     }
 
-    const { id } = await context.params;
+    const { id } = await params;
 
     const updatedDenuncia = await prisma.denuncia.update({
       where: { id },
@@ -77,3 +69,7 @@ export async function PATCH(
     );
   }
 }
+
+// ✅ SEGURIDAD: Middleware centralizado
+export const GET = withAuth(handleGET);
+export const PATCH = withAuth(handlePATCH);

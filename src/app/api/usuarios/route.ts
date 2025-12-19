@@ -2,58 +2,14 @@
 
 import { NextResponse, NextRequest } from "next/server";
 import { Prisma, PrismaClient } from "@prisma/client";
-import jwt from "jsonwebtoken";
 import bcrypt from "bcryptjs";
+import { withAuthSimple, JwtPayload } from "@/lib/auth";
 
 const prisma = new PrismaClient();
 
-interface JwtPayload {
-  userId: string;
-  nombre: string;
-  rol: string;
-}
-
-const verifyToken = (token: string) => {
-  try {
-    // ✅ SEGURIDAD: JWT_SECRET validado en lib/init.ts
-    return jwt.verify(
-      token,
-      process.env.JWT_SECRET!
-    ) as JwtPayload;
-  } catch {
-    return null;
-  }
-};
-
-export async function GET(request: NextRequest) {
-  const token = request.headers.get("Authorization")?.split(" ")[1];
-  const decoded = token ? verifyToken(token) : null;
-
-  if (!decoded || decoded.rol !== "administrador") {
-    return NextResponse.json({ error: "Acceso denegado." }, { status: 403 });
-  }
-
-  try {
-    const users = await prisma.user.findMany({
-      include: { rol: true },
-      orderBy: { nombre: "asc" },
-    });
-
-    const usersWithoutPasswords = users.map((user) => {
-      const { ...userWithoutPassword } = user;
-      return userWithoutPassword;
-    });
-
-    return NextResponse.json(usersWithoutPasswords);
-  } catch (error) {
-    console.error("Error al obtener usuarios:", error);
-    return NextResponse.json(
-      { error: "Error interno del servidor" },
-      { status: 500 }
-    );
-  }
-}
-
+/**
+ * Genera un nombre de usuario único basado en el nombre completo
+ */
 const generateUniqueUsername = async (fullName: string): Promise<string> => {
   if (!fullName) {
     throw new Error("El nombre completo es requerido para generar un usuario.");
@@ -79,13 +35,39 @@ const generateUniqueUsername = async (fullName: string): Promise<string> => {
   return finalUsername;
 };
 
-export async function POST(request: Request) {
-  const token = request.headers.get("Authorization")?.split(" ")[1];
-  const decoded = token ? verifyToken(token) : null;
-  if (!decoded || decoded.rol !== "administrador") {
-    return NextResponse.json({ error: "Acceso denegado." }, { status: 403 });
-  }
+/**
+ * GET /api/usuarios
+ * Obtiene todos los usuarios
+ * Requiere: rol de administrador
+ */
+async function handleGET(request: NextRequest, user: JwtPayload) {
+  try {
+    const users = await prisma.user.findMany({
+      include: { rol: true },
+      orderBy: { nombre: "asc" },
+    });
 
+    const usersWithoutPasswords = users.map((user) => {
+      const { ...userWithoutPassword } = user;
+      return userWithoutPassword;
+    });
+
+    return NextResponse.json(usersWithoutPasswords);
+  } catch (error) {
+    console.error("Error al obtener usuarios:", error);
+    return NextResponse.json(
+      { error: "Error interno del servidor" },
+      { status: 500 }
+    );
+  }
+}
+
+/**
+ * POST /api/usuarios
+ * Crea un nuevo usuario
+ * Requiere: rol de administrador
+ */
+async function handlePOST(request: NextRequest, user: JwtPayload) {
   try {
     const body = await request.json();
     const { nombre, password, rol_id } = body;
@@ -134,3 +116,7 @@ export async function POST(request: Request) {
     );
   }
 }
+
+// ✅ SEGURIDAD: Middleware centralizado con restricción de rol
+export const GET = withAuthSimple(handleGET, ['administrador']);
+export const POST = withAuthSimple(handlePOST, ['administrador']);

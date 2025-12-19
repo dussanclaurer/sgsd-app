@@ -1,40 +1,17 @@
 // app/api/roles/route.ts
 
-import { NextResponse, NextRequest } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { PrismaClient } from "@prisma/client";
-import jwt from "jsonwebtoken";
+import { withAuthSimple, JwtPayload } from "@/lib/auth";
 
 const prisma = new PrismaClient();
 
-interface JwtPayload {
-  userId: string;
-  nombre: string;
-  rol: string;
-}
-
-const verifyToken = (token: string) => {
-  try {
-    // ✅ SEGURIDAD: JWT_SECRET validado en lib/init.ts
-    return jwt.verify(
-      token,
-      process.env.JWT_SECRET!
-    ) as JwtPayload;
-  } catch {
-    return null;
-  }
-};
-
-export async function GET(request: NextRequest) {
-  const token = request.headers.get("Authorization")?.split(" ")[1];
-  const decoded = token ? verifyToken(token) : null;
-  if (!decoded) {
-    return NextResponse.json({ error: "No autorizado" }, { status: 401 });
-  }
-
-  if (decoded.rol !== "administrador") {
-    return NextResponse.json({ error: "Acceso denegado." }, { status: 403 });
-  }
-
+/**
+ * GET /api/roles
+ * Obtiene todos los roles (excepto administrador)
+ * Requiere: rol de administrador
+ */
+async function handleGET(request: NextRequest, user: JwtPayload) {
   try {
     const roles = await prisma.role.findMany({
       where: {
@@ -53,3 +30,6 @@ export async function GET(request: NextRequest) {
     );
   }
 }
+
+// ✅ SEGURIDAD: Middleware centralizado con restricción de rol
+export const GET = withAuthSimple(handleGET, ['administrador']);

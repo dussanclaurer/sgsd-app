@@ -1,39 +1,21 @@
 // app/api/usuarios/[id]/route.ts
 
-import { NextResponse, NextRequest } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { PrismaClient } from "@prisma/client";
-import jwt from "jsonwebtoken";
+import { withAuth, JwtPayload } from "@/lib/auth";
 
 const prisma = new PrismaClient();
 
-interface JwtPayload {
-  userId: string;
-  nombre: string;
-  rol: string;
-}
-
-const verifyToken = (token: string) => {
-  try {
-    // ✅ SEGURIDAD: JWT_SECRET validado en lib/init.ts
-    return jwt.verify(
-      token,
-      process.env.JWT_SECRET!
-    ) as JwtPayload;
-  } catch {
-    return null;
-  }
-};
-
-export async function PUT(
+/**
+ * PUT /api/usuarios/[id]
+ * Actualiza el estado activo de un usuario
+ * Requiere: rol de administrador
+ */
+async function handlePUT(
   request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+  { params }: { params: Promise<{ id: string }> },
+  user: JwtPayload
 ) {
-  const token = request.headers.get("Authorization")?.split(" ")[1];
-  const decoded = token ? verifyToken(token) : null;
-  if (!decoded || decoded.rol !== "administrador") {
-    return NextResponse.json({ error: "Acceso denegado." }, { status: 403 });
-  }
-
   try {
     const { id: userId } = await params;
     const body = await request.json();
@@ -63,3 +45,6 @@ export async function PUT(
     );
   }
 }
+
+// ✅ SEGURIDAD: Middleware centralizado con restricción de rol
+export const PUT = withAuth(handlePUT, ['administrador']);
