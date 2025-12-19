@@ -33,7 +33,9 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'La cuenta de este usuario está desactivada.' }, { status: 403 }); 
     }
     
-    const JWT_SECRET = process.env.JWT_SECRET || 'default-secret-key';
+    // ✅ SEGURIDAD: JWT_SECRET validado en lib/init.ts
+    // No necesitamos fallback porque la app no inicia sin él
+    const JWT_SECRET = process.env.JWT_SECRET!;
 
     const token = jwt.sign(
       { userId: user.id, 

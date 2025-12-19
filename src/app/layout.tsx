@@ -4,6 +4,9 @@ import { Toaster } from "@/components/ui/sonner";
 import { AuthProvider } from "@/contexts/AuthContext"; 
 import './globals.css';
 
+// ✅ SEGURIDAD: Validar variables de entorno al iniciar
+import '@/lib/init';
+
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {

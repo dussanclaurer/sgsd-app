@@ -14,6 +14,7 @@ interface JwtPayload {
 
 function verifyToken(token: string): JwtPayload | null {
   try {
+    // ✅ SEGURIDAD: JWT_SECRET validado en lib/init.ts
     return jwt.verify(token, process.env.JWT_SECRET!) as JwtPayload;
   } catch {
     return null;

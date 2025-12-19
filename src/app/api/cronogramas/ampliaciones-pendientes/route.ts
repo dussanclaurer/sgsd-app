@@ -14,7 +14,8 @@ interface JwtPayload {
 
 const verifyToken = (token: string) => {
     try {
-        return jwt.verify(token, process.env.JWT_SECRET || 'default-secret-key') as JwtPayload;
+        // ✅ SEGURIDAD: JWT_SECRET validado en lib/init.ts
+        return jwt.verify(token, process.env.JWT_SECRET!) as JwtPayload;
     } catch {
         return null;
     }

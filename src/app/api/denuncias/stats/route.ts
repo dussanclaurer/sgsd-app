@@ -8,7 +8,8 @@ const prisma = new PrismaClient();
 
 const verifyToken = (token: string) => {
   try {
-    return jwt.verify(token, process.env.JWT_SECRET || "default-secret-key");
+    // ✅ SEGURIDAD: JWT_SECRET validado en lib/init.ts
+    return jwt.verify(token, process.env.JWT_SECRET!);
   } catch {
     return null;
   }
