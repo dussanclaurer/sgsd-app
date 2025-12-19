@@ -5,6 +5,11 @@ import { PrismaClient } from "@prisma/client";
 import jwt from "jsonwebtoken";
 import { promises as fs } from "fs";
 import path from "path";
+import {
+  validateUploadedFile,
+  sanitizeFileName,
+  UPLOAD_DIR,
+} from "@/lib/fileValidation";
 
 const prisma = new PrismaClient();
 
@@ -69,7 +74,7 @@ export async function POST(
   }
 
   try {
-    const { id: denunciaId } = await params; // ← await aquí
+    const { id: denunciaId } = await params;
 
     const denuncia = await prisma.denuncia.findUnique({
       where: { id: denunciaId },
@@ -92,23 +97,39 @@ export async function POST(
       );
     }
 
+    // ✅ SEGURIDAD: Convertir a buffer para validación
     const bytes = await file.arrayBuffer();
     const buffer = Buffer.from(bytes);
 
-    const uploadDir = path.join(process.cwd(), "public/uploads");
+    // ✅ SEGURIDAD: Validar archivo (magic bytes, tipo, tamaño)
+    const validation = await validateUploadedFile(buffer, file.name, file.size);
+    
+    if (!validation.valid) {
+      return NextResponse.json(
+        { error: validation.error },
+        { status: 400 }
+      );
+    }
+
+    // ✅ SEGURIDAD: Usar directorio PRIVADO (no public/)
+    const uploadDir = path.join(process.cwd(), UPLOAD_DIR);
     await fs.mkdir(uploadDir, { recursive: true });
-    const filePath = path.join(uploadDir, `${Date.now()}-${file.name}`);
+    
+    // ✅ SEGURIDAD: Usar nombre generado de forma segura
+    const filePath = path.join(uploadDir, validation.safeFileName!);
     await fs.writeFile(filePath, buffer);
 
-    const relativePath = `/uploads/${path.basename(filePath)}`;
+    // ✅ SEGURIDAD: Sanitizar nombre original para mostrar
+    const sanitizedOriginalName = sanitizeFileName(file.name);
 
+    // Guardar en BD con información validada
     const nuevaEvidencia = await prisma.evidencia.create({
       data: {
         denuncia_id: denunciaId,
-        url_archivo: relativePath,
-        nombre_archivo: file.name,
-        tipo_archivo: file.type,
-        descripcion: description,
+        url_archivo: validation.safeFileName!, // Solo el nombre, no ruta completa
+        nombre_archivo: sanitizedOriginalName, // Nombre sanitizado para mostrar
+        tipo_archivo: validation.mimeType!, // Tipo VALIDADO, no el que envió el cliente
+        descripcion: description || null,
         subido_por_id: decoded.userId,
       },
     });
@@ -116,7 +137,7 @@ export async function POST(
     return NextResponse.json(nuevaEvidencia, { status: 201 });
   } catch (error) {
     if (error instanceof Error) {
-      console.error(error.message);
+      console.error("Error al subir archivo:", error.message);
     }
     return NextResponse.json(
       { error: "Error al subir el archivo." },
