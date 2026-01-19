@@ -266,7 +266,7 @@ export default function TecnicoDashboard() {
                     Tipo de Falta
                   </TableHead>
                   <TableHead className="text-green-900 font-semibold text-[13px] tracking-wide text-right">
-                    Fecha
+                    Fecha y Hora
                   </TableHead>
                 </TableRow>
               </TableHeader>
@@ -308,6 +308,8 @@ export default function TecnicoDashboard() {
                           day: "2-digit",
                           month: "2-digit",
                           year: "numeric",
+                          hour: "2-digit",
+                          minute: "2-digit",
                         })}
                       </TableCell>
                     </TableRow>

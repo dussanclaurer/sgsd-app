@@ -138,12 +138,11 @@ export default function RegistrarDenunciaPage() {
                                     <DatePicker date={fechaPersonalizada} setDate={setFechaPersonalizada} />
                                 </div>
                             )}
-                            {/* Sección Ciudad - iOS Style con tema Green */}
                             <div className="space-y-4 p-5 rounded-[18px] border border-green-200/40 bg-green-50/30 backdrop-blur-sm">
                                 <div className="flex items-center gap-2.5 text-green-900">
                                     <MapPin className="h-5 w-5" strokeWidth={1.8} />
                                     {/*XXX: Se sugiere no colocar en el título fecha de recepción */}
-                                    <h3 className="font-bold text-[17px] tracking-tight">Lugar y Fecha de Recepción</h3>
+                                    <h3 className="font-bold text-[17px] tracking-tight">Lugar de Recepción</h3>
                                 </div>
                                 <div className="space-y-4">
                                     <div className="space-y-2.5">
@@ -155,11 +154,10 @@ export default function RegistrarDenunciaPage() {
                                             className="bg-white/70 backdrop-blur-sm border-green-300/30 text-green-900 text-[15px] placeholder:text-green-400/60 h-[48px] px-4 rounded-[12px] focus:ring-0 focus:border-green-500/60 focus:bg-white/90 transition-all duration-300 border shadow-sm focus:shadow-md hover:border-green-400/50"
                                         />
                                     </div>
-                                    <div className="flex items-center space-x-2 text-sm text-green-700/70">
-                                        <Calendar className="h-4 w-4" />
+                                    <div className="flex items-center gap-2.5 text-[13px] text-green-700/60 px-1">
+                                        <Calendar className="h-4 w-4" strokeWidth={1.8} />
                                         <span>La fecha y hora se registrarán automáticamente</span>
                                     </div>
-                                    {/*TODO: Aunque se tiene el mensaje anterior, es preciso mostrar cuál es esa fecha con la que se recepcionará, incluso inactivarlo y dejarlo con la fecha de hoy (fecha del servidor) */}
                                 </div>
                             </div>
 

@@ -9,13 +9,7 @@ import { withAuth, withAuthSimple, JwtPayload } from "@/lib/auth";
  */
 async function handleGET(request: NextRequest, user: JwtPayload) {
   try {
-    const roles = await prisma.role.findMany({
-      where: {
-        nombre: {
-          not: "administrador",
-        },
-      },
-    });
+    const roles = await prisma.role.findMany();
 
     return NextResponse.json(roles);
   } catch (error) {
