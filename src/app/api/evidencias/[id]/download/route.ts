@@ -1,13 +1,12 @@
 // app/api/evidencias/[id]/download/route.ts
 
-import { NextResponse, NextRequest } from "next/server";
-import { PrismaClient } from "@prisma/client";
-import { promises as fs } from "fs";
+import { NextRequest, NextResponse } from "next/server";
+import { prisma } from "@/lib/prisma";
 import path from "path";
+import fs from "fs/promises";
+import jwt from "jsonwebtoken";
 import { UPLOAD_DIR } from "@/lib/fileValidation";
 import { withAuth, JwtPayload } from "@/lib/auth";
-
-const prisma = new PrismaClient();
 
 /**
  * GET /api/evidencias/[id]/download
@@ -78,8 +77,8 @@ async function handleGET(
         // Tipo de contenido validado
         "Content-Type": evidencia.tipo_archivo || "application/octet-stream",
         
-        // Forzar descarga con el nombre original (sanitizado)
-        "Content-Disposition": `attachment; filename="${evidencia.nombre_archivo}"`,
+        // Forzar descarga con el nombre original (sanitizado) con soporte UTF-8
+        "Content-Disposition": `attachment; filename="${evidencia.nombre_archivo}"; filename*=UTF-8''${encodeURIComponent(evidencia.nombre_archivo || "evidencia")}`,
         
         // ✅ SEGURIDAD: Prevenir que el navegador ejecute el archivo
         "X-Content-Type-Options": "nosniff",

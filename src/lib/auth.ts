@@ -34,12 +34,20 @@ export function verifyToken(token: string): JwtPayload | null {
 }
 
 /**
- * Extrae el token JWT del header Authorization
+ * Extrae el token JWT del request
+ * Prioridad: 1) httpOnly cookie, 2) Authorization header (fallback para compatibilidad)
  * 
  * @param request - Request de Next.js
  * @returns Token extraído o null si no existe
  */
 export function extractTokenFromRequest(request: NextRequest): string | null {
+  // ✅ CSRF PROTECTION: Prioridad 1 - Leer de httpOnly cookie (nuevo sistema seguro)
+  const cookieToken = request.cookies.get('authToken')?.value;
+  if (cookieToken) {
+    return cookieToken;
+  }
+
+  // ⚠️ FALLBACK: Leer de Authorization header (compatibilidad temporal)
   const authHeader = request.headers.get('Authorization');
   
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
@@ -65,6 +73,46 @@ export function hasRequiredRole(
   }
   
   return allowedRoles.includes(userRole);
+}
+
+/**
+ * Valida que el request provenga del mismo origen
+ * Previene CSRF verificando Origin/Referer headers
+ * 
+ * @param request - Request de Next.js
+ * @returns true si el origen es válido
+ */
+function validateOrigin(request: NextRequest): boolean {
+  const origin = request.headers.get('origin');
+  const referer = request.headers.get('referer');
+  const host = request.headers.get('host');
+
+  if (!host) {
+    return false;
+  }
+
+  // Para requests del mismo origen, verificar
+  if (origin) {
+    try {
+      const originHost = new URL(origin).host;
+      if (originHost !== host) {
+        return false;
+      }
+    } catch {
+      return false;
+    }
+  } else if (referer) {
+    try {
+      const refererHost = new URL(referer).host;
+      if (refererHost !== host) {
+        return false;
+      }
+    } catch {
+      return false;
+    }
+  }
+
+  return true;
 }
 
 /**
@@ -104,6 +152,17 @@ export function withAuth<TParams = any>(
     request: NextRequest,
     context: { params: TParams }
   ): Promise<NextResponse> => {
+    // 0. CSRF Protection: Para requests mutantes, validar origen
+    const method = request.method;
+    if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(method)) {
+      if (!validateOrigin(request)) {
+        return NextResponse.json(
+          { error: 'Acceso denegado: Origen de request inválido' },
+          { status: 403 }
+        );
+      }
+    }
+
     // 1. Extraer token
     const token = extractTokenFromRequest(request);
     
@@ -160,6 +219,17 @@ export function withAuthSimple(
   allowedRoles?: string[]
 ) {
   return async (request: NextRequest): Promise<NextResponse> => {
+    // 0. CSRF Protection: Para requests mutantes, validar origen
+    const method = request.method;
+    if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(method)) {
+      if (!validateOrigin(request)) {
+        return NextResponse.json(
+          { error: 'Acceso denegado: Origen de request inválido' },
+          { status: 403 }
+        );
+      }
+    }
+
     // 1. Extraer token
     const token = extractTokenFromRequest(request);
     

@@ -25,46 +25,40 @@ export default function RechazoPage() {
     const [isLoading, setIsLoading] = useState(false);
     const [motivo, setMotivo] = useState('');
 
-    const handleRechazoSubmit = async (event: FormEvent<HTMLFormElement>) => {
-        event.preventDefault();
-        setIsLoading(true);
-        
-        const token = localStorage.getItem('authToken');
-        const formData = new FormData(event.currentTarget);
-        const motivo = formData.get('motivo_rechazo') as string;
+    const [isSubmitting, setIsSubmitting] = useState(false); // Changed from isLoading to isSubmitting
+    const [motivoRechazo, setMotivoRechazo] = useState(''); // Changed from motivo to motivoRechazo
 
-        if (!motivo.trim()) {
-            toast.error('Por favor, ingresa los motivos del rechazo.');
-            setIsLoading(false);
+    const handleSubmit = async (e: FormEvent<HTMLFormElement>) => { // Renamed function and updated signature
+        e.preventDefault();
+        
+        if (!motivoRechazo.trim()) {
+            toast.error("El motivo de rechazo es obligatorio.");
             return;
         }
 
+        setIsSubmitting(true);
         try {
-            const response = await fetch(`/api/denuncias/${id}/informe-rechazo`, {
-                method: 'PATCH',
-                headers: { 
-                    'Content-Type': 'application/json', 
-                    'Authorization': `Bearer ${token}` 
+            // ✅ CSRF PROTECTION: httpOnly cookies se envían automáticamente
+            const response = await fetch(`/api/denuncias/${params.id}/informe-rechazo`, {
+                method: 'POST', // Changed from PATCH to POST
+                headers: {
+                    'Content-Type': 'application/json',
                 },
-                body: JSON.stringify({ motivo_rechazo: motivo }),
+                credentials: 'include', // New: automatically sends httpOnly cookies
+                body: JSON.stringify({ motivo_rechazo: motivoRechazo }),
             });
-            
+
             if (!response.ok) {
                 const errorData = await response.json();
-                throw new Error(errorData.error || 'Error al guardar el informe de rechazo.');
+                throw new Error(errorData.error || 'Error al registrar el rechazo');
             }
-            
-            toast.success('Informe de rechazo guardado correctamente.');
-            router.push(`/dashboard/denuncia/${id}`);
-            
+
+            toast.success('Rechazo registrado exitosamente');
+            router.push(`/dashboard/denuncia/${params.id}`);
         } catch (error) {
-            if (error instanceof Error) {
-                toast.error(error.message);
-            } else {
-                toast.error("Ocurrió un error inesperado.");
-            }
+            toast.error(error instanceof Error ? error.message : 'Error al registrar el rechazo');
         } finally {
-            setIsLoading(false);
+            setIsSubmitting(false);
         }
     };
 
@@ -90,7 +84,7 @@ export default function RechazoPage() {
             </header>
 
             <main className="container flex justify-center p-4 md:p-6">
-                <form onSubmit={handleRechazoSubmit} className="w-full max-w-4xl">
+                <form onSubmit={handleSubmit} className="w-full max-w-4xl">
                     <Card className="border-red-200 shadow-xl">
                         <CardHeader className="bg-gradient-to-r from-red-50 to-orange-50 border-b border-red-200">
                             <div className="flex items-center space-x-3">
@@ -156,7 +150,7 @@ export default function RechazoPage() {
                                     variant="outline" 
                                     onClick={() => router.push(`/dashboard/denuncia/${id}`)}
                                     className="border-red-300 text-red-700 hover:bg-red-50 flex-1"
-                                    disabled={isLoading}
+                                    disabled={isSubmitting}
                                 >
                                     <ArrowLeft className="mr-2 h-4 w-4" />
                                     Cancelar
@@ -164,10 +158,10 @@ export default function RechazoPage() {
                                 <Button 
                                     type="submit" 
                                     size="lg"
-                                    disabled={isLoading || motivo.length < 10}
+                                    disabled={isSubmitting || motivo.length < 10}
                                     className="bg-red-600 hover:bg-red-700 text-white flex-1 transition-all duration-200 hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed"
                                 >
-                                    {isLoading ? (
+                                    {isSubmitting ? (
                                         <div className="flex items-center space-x-2">
                                             <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
                                             <span>Guardando...</span>

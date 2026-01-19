@@ -47,11 +47,11 @@ export default function GestionUsuariosPage() {
 
   const fetchData = async () => {
     setIsLoading(true);
-    const token = localStorage.getItem('authToken');
     try {
+      // ✅ CSRF PROTECTION: httpOnly cookies se envían automáticamente
       const [usersRes, rolesRes] = await Promise.all([
-        fetch('/api/usuarios', { headers: { 'Authorization': `Bearer ${token}` } }),
-        fetch('/api/roles', { headers: { 'Authorization': `Bearer ${token}` } }),
+        fetch('/api/usuarios', { credentials: 'include' }),
+        fetch('/api/roles', { credentials: 'include' }),
       ]);
       const usersData = await usersRes.json();
       const rolesData = await rolesRes.json();
@@ -93,11 +93,12 @@ export default function GestionUsuariosPage() {
   }, [searchTerm, roleFilter, statusFilter, users]);
 
   const handleToggleUserStatus = async (user: User) => {
-    const token = localStorage.getItem('authToken');
     try {
+      // ✅ CSRF PROTECTION: httpOnly cookies se envían automáticamente
       const response = await fetch(`/api/usuarios/${user.id}`, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
         body: JSON.stringify({ activo: !user.activo }),
       });
       if (!response.ok) throw new Error("No se pudo actualizar el estado.");
@@ -114,12 +115,13 @@ export default function GestionUsuariosPage() {
 
   const handleCreateUser = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const token = localStorage.getItem('authToken');
 
     try {
+      // ✅ CSRF PROTECTION: httpOnly cookies se envían automáticamente
       const response = await fetch('/api/usuarios', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
         body: JSON.stringify({
           nombre: newUser.nombre,
           password: newUser.password,

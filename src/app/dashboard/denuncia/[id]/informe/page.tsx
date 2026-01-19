@@ -108,15 +108,15 @@ export default function InformeFinalPage() {
 
   const executeFinalSubmit = async () => {
     setIsLoading(true);
-    const token = localStorage.getItem("authToken");
 
     try {
+      // ✅ CSRF PROTECTION: httpOnly cookies se envían automáticamente
       const response = await fetch(`/api/denuncias/${id}/informe`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
         },
+        credentials: 'include',
         body: JSON.stringify(formData),
       });
 

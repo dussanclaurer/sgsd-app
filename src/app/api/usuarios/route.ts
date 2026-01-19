@@ -1,11 +1,10 @@
 // app/api/usuarios/route.ts
 
 import { NextResponse, NextRequest } from "next/server";
-import { Prisma, PrismaClient } from "@prisma/client";
+import { Prisma } from "@prisma/client";
+import { prisma } from "@/lib/prisma";
 import bcrypt from "bcryptjs";
-import { withAuthSimple, JwtPayload } from "@/lib/auth";
-
-const prisma = new PrismaClient();
+import { withAuth, withAuthSimple, JwtPayload } from "@/lib/auth";
 
 /**
  * Genera un nombre de usuario único basado en el nombre completo

@@ -1,10 +1,9 @@
 // app/api/denuncias/[id]/cronograma/solicitar-ampliacion/route.ts
 
 import { NextResponse, NextRequest } from "next/server";
-import { PrismaClient } from "@prisma/client";
+import { Prisma } from "@prisma/client";
+import { prisma } from "@/lib/prisma";
 import { withAuth, JwtPayload } from "@/lib/auth";
-
-const prisma = new PrismaClient();
 
 /**
  * POST /api/denuncias/[id]/cronograma/solicitar-ampliacion

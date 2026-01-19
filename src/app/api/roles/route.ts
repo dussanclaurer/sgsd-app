@@ -1,10 +1,6 @@
-// app/api/roles/route.ts
-
-import { NextRequest, NextResponse } from "next/server";
-import { PrismaClient } from "@prisma/client";
-import { withAuthSimple, JwtPayload } from "@/lib/auth";
-
-const prisma = new PrismaClient();
+import { NextResponse, NextRequest } from "next/server";
+import { prisma } from "@/lib/prisma";
+import { withAuth, withAuthSimple, JwtPayload } from "@/lib/auth";
 
 /**
  * GET /api/roles

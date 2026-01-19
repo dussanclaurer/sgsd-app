@@ -1,10 +1,9 @@
 // app/api/denuncias/[id]/route.ts
 
 import { NextResponse, NextRequest } from "next/server";
-import { PrismaClient, EstadoDenuncia } from "@prisma/client";
+import { EstadoDenuncia } from "@prisma/client";
+import { prisma } from "@/lib/prisma";
 import { withAuth, JwtPayload } from "@/lib/auth";
-
-const prisma = new PrismaClient();
 
 /**
  * GET /api/denuncias/[id]

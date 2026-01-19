@@ -1,17 +1,17 @@
 // app/api/denuncias/[id]/evidencias/route.ts
 
-import { NextResponse, NextRequest } from "next/server";
-import { PrismaClient } from "@prisma/client";
-import { promises as fs } from "fs";
+import { NextRequest, NextResponse } from "next/server";
+import { prisma } from "@/lib/prisma";
+import fs from "fs/promises";
 import path from "path";
+import jwt from "jsonwebtoken";
+import { fileTypeFromBuffer } from 'file-type';
 import {
   validateUploadedFile,
   sanitizeFileName,
   UPLOAD_DIR,
 } from "@/lib/fileValidation";
 import { withAuth, JwtPayload } from "@/lib/auth";
-
-const prisma = new PrismaClient();
 
 export const config = {
   api: {
@@ -35,7 +35,15 @@ async function handleGET(
       where: { denuncia_id: id },
       orderBy: { fecha_subida: "desc" },
     });
-    return NextResponse.json(evidencias);
+    
+    // Transformar para devolver la URL de descarga segura
+    const evidenciasConUrl = evidencias.map(ev => ({
+      ...ev,
+      // Reemplazamos el nombre interno por la URL pública del endpoint de descarga
+      url_archivo: `/api/evidencias/${ev.id}/download`
+    }));
+
+    return NextResponse.json(evidenciasConUrl);
   } catch {
     return NextResponse.json(
       { error: "Error al obtener evidencias" },

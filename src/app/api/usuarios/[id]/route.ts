@@ -1,10 +1,9 @@
 // app/api/usuarios/[id]/route.ts
 
-import { NextRequest, NextResponse } from "next/server";
-import { PrismaClient } from "@prisma/client";
+import { NextResponse, NextRequest } from "next/server";
+import { prisma } from "@/lib/prisma";
+import bcrypt from "bcryptjs";
 import { withAuth, JwtPayload } from "@/lib/auth";
-
-const prisma = new PrismaClient();
 
 /**
  * PUT /api/usuarios/[id]

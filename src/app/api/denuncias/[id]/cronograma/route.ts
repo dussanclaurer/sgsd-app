@@ -1,10 +1,10 @@
 // app/api/denuncias/[id]/cronograma/route.ts
 
 import { NextResponse, NextRequest } from "next/server";
-import { PrismaClient, Prisma } from "@prisma/client";
+import { Prisma } from "@prisma/client";
+import { prisma } from "@/lib/prisma";
 import { withAuth, JwtPayload } from "@/lib/auth";
-
-const prisma = new PrismaClient();
+import { sanitizeAndValidateLongText } from "@/lib/sanitize";
 
 /**
  * GET /api/denuncias/[id]/cronograma
@@ -50,12 +50,19 @@ async function handlePOST(
     const { id: denunciaId } = await params;
     const { descripcion_actividades } = await request.json();
 
-    if (!descripcion_actividades) {
+    // ✅ SEGURIDAD: Validar y sanitizar descripción
+    const validationResult = sanitizeAndValidateLongText(
+      descripcion_actividades,
+      'Descripción de actividades'
+    );
+    
+    if (!validationResult.valid) {
       return NextResponse.json(
-        { error: "La descripción de actividades es requerida." },
+        { error: validationResult.error },
         { status: 400 }
       );
     }
+
     const denuncia = await prisma.denuncia.findUnique({
       where: { id: denunciaId },
     });
@@ -68,7 +75,7 @@ async function handlePOST(
     const nuevoCronograma = await prisma.cronograma.create({
       data: {
         denuncia_id: denunciaId,
-        descripcion_actividades,
+        descripcion_actividades: validationResult.sanitized,
       },
     });
     return NextResponse.json(nuevoCronograma, { status: 201 });
@@ -103,12 +110,19 @@ async function handlePATCH(
     const { id: denunciaId } = await params;
     const { descripcion_actividades } = await request.json();
 
-    if (!descripcion_actividades) {
+    // ✅ SEGURIDAD: Validar y sanitizar descripción
+    const validationResult = sanitizeAndValidateLongText(
+      descripcion_actividades,
+      'Descripción de actividades'
+    );
+    
+    if (!validationResult.valid) {
       return NextResponse.json(
-        { error: "La descripción es requerida para reenviar." },
+        { error : validationResult.error },
         { status: 400 }
       );
     }
+
     const cronogramaExistente = await prisma.cronograma.findUnique({
       where: { denuncia_id: denunciaId },
     });
@@ -121,7 +135,7 @@ async function handlePATCH(
     const cronogramaActualizado = await prisma.cronograma.update({
       where: { denuncia_id: denunciaId },
       data: {
-        descripcion_actividades: descripcion_actividades,
+        descripcion_actividades: validationResult.sanitized,
         estado: "PENDIENTE",
       },
     });

@@ -58,15 +58,15 @@ export default function TecnicoDashboard() {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    const token = localStorage.getItem("authToken");
     const fetchData = async () => {
       try {
+        // ✅ CSRF PROTECTION: httpOnly cookies se envían automáticamente
         const [statsRes, denunciasRes] = await Promise.all([
           fetch("/api/denuncias/stats", {
-            headers: { Authorization: `Bearer ${token}` },
+            credentials: 'include', // ← Enviar httpOnly cookies
           }),
           fetch("/api/denuncias?limit=5", {
-            headers: { Authorization: `Bearer ${token}` },
+            credentials: 'include', // ← Enviar httpOnly cookies
           }),
         ]);
 
@@ -154,7 +154,6 @@ export default function TecnicoDashboard() {
       <div className="flex items-center justify-center min-h-[400px]">
         <div className="text-center space-y-5">
           <div className="relative w-14 h-14 mx-auto">
-            {/* iOS-style spinner with gradient */}
             <div className="absolute inset-0 rounded-full bg-gradient-to-tr from-green-600 to-emerald-700 opacity-20 blur-md"></div>
             <div className="relative w-14 h-14 border-[3px] border-green-200/30 border-t-green-600 rounded-full animate-spin"></div>
           </div>
@@ -168,7 +167,7 @@ export default function TecnicoDashboard() {
 
   return (
     <div className="space-y-6 pb-8">
-      {/* Header Section - iOS Style */}
+      {/* Header Section */}
       <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-5 animate-in fade-in slide-in-from-top-4 duration-500">
         <div className="space-y-2">
           <h2 className="text-[32px] font-bold tracking-tight text-green-900 leading-tight">
@@ -189,7 +188,7 @@ export default function TecnicoDashboard() {
         </Button>
       </div>
 
-      {/* Stats Grid - iOS Style with Frosted Glass */}
+      {/* Stats Grid */}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-5 animate-in fade-in slide-in-from-bottom-2 duration-500">
         {[
           { title: "Denuncias Totales", value: stats?.total ?? 0 },
@@ -235,7 +234,7 @@ export default function TecnicoDashboard() {
         })}
       </div>
 
-      {/* Recent Denuncias Section - iOS Style with Premium Frosted Glass */}
+      {/* Recent Denuncias Section */}
       <Card className="border-white/40 bg-white/50 backdrop-blur-2xl shadow-[0_8px_32px_rgba(16,185,129,0.08)] rounded-[24px] overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-700">
         <CardHeader className="bg-gradient-to-br from-green-50/60 via-emerald-50/40 to-green-50/60 backdrop-blur-xl border-b border-green-200/30 py-6 px-7">
           <div className="flex items-center justify-between">
@@ -358,60 +357,6 @@ export default function TecnicoDashboard() {
           )}
         </CardContent>
       </Card>
-      {/* 
-            Quick Actions Section 
-            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-                <Card className="border-blue-200 bg-blue-50/50">
-                    <CardHeader>
-                        <CardTitle className="text-blue-900 flex items-center space-x-2">
-                            <FileText className="h-5 w-5" />
-                            <span>Documentación</span>
-                        </CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        <p className="text-blue-700/80 text-sm mb-4">
-                            Accede a formatos y plantillas para el proceso de denuncias
-                        </p>
-                        <Button variant="outline" className="w-full border-blue-300 text-blue-700 hover:bg-blue-100">
-                            Ver Formatos
-                        </Button>
-                    </CardContent>
-                </Card>
-
-                <Card className="border-amber-200 bg-amber-50/50">
-                    <CardHeader>
-                        <CardTitle className="text-amber-900 flex items-center space-x-2">
-                            <Clock className="h-5 w-5" />
-                            <span>Pendientes</span>
-                        </CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        <p className="text-amber-700/80 text-sm mb-4">
-                            Revisa las denuncias que requieren tu atención inmediata
-                        </p>
-                        <Button variant="outline" className="w-full border-amber-300 text-amber-700 hover:bg-amber-100">
-                            Ver Pendientes
-                        </Button>
-                    </CardContent>
-                </Card>
-
-                <Card className="border-green-200 bg-green-50/50">
-                    <CardHeader>
-                        <CardTitle className="text-green-900 flex items-center space-x-2">
-                            <TrendingUp className="h-5 w-5" />
-                            <span>Reportes</span>
-                        </CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        <p className="text-green-700/80 text-sm mb-4">
-                            Genera reportes y estadísticas de tu gestión
-                        </p>
-                        <Button variant="outline" className="w-full border-green-300 text-green-700 hover:bg-green-100">
-                            Generar Reporte
-                        </Button>
-                    </CardContent>
-                </Card>
-            </div>*/}
     </div>
   );
 }

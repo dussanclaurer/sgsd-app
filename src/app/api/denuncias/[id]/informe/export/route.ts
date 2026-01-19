@@ -1,14 +1,13 @@
 // app/api/denuncias/[id]/informe/export/route.ts
 
 import { NextResponse, NextRequest } from "next/server";
-import { PrismaClient } from "@prisma/client";
+import { prisma } from "@/lib/prisma";
 import { PDFDocument, PDFFont, rgb, PDFPage } from "pdf-lib";
 import fontkit from "@pdf-lib/fontkit";
 import { withAuth, JwtPayload } from "@/lib/auth";
 import fs from "fs";
 import path from "path";
 
-const prisma = new PrismaClient();
 
 const getFullRoleName = (roleName: string) => {
   switch (roleName.toLowerCase()) {
@@ -375,11 +374,13 @@ async function handleGET(
     }
 
     const pdfBytes = await generator.getPdfBytes();
+    const filename = `Informe-Final-${informe.denuncia.codigo_denuncia}.pdf`;
+    
     return new NextResponse(Buffer.from(pdfBytes), {
       status: 200,
       headers: {
         "Content-Type": "application/pdf",
-        "Content-Disposition": `attachment; filename="Informe-Final-${informe.denuncia.codigo_denuncia}.pdf"`,
+        "Content-Disposition": `attachment; filename="${filename}"; filename*=UTF-8''${encodeURIComponent(filename)}`,
       },
     });
   } catch (error) {

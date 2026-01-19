@@ -1,10 +1,9 @@
 // app/api/cronogramas/ampliaciones-pendientes/route.ts
 
-import { NextResponse, NextRequest } from 'next/server';
-import { PrismaClient } from '@prisma/client';
-import { withAuthSimple, JwtPayload } from '@/lib/auth';
-
-const prisma = new PrismaClient();
+import { NextResponse, NextRequest } from "next/server";
+import { Prisma } from "@prisma/client";
+import { prisma } from "@/lib/prisma";
+import { withAuthSimple, JwtPayload } from "@/lib/auth";
 
 /**
  * GET /api/cronogramas/ampliaciones-pendientes

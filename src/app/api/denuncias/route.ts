@@ -1,10 +1,9 @@
 // app/api/denuncias/route.ts
 
 import { NextResponse, NextRequest } from "next/server";
-import { PrismaClient } from "@prisma/client";
+import { prisma } from "@/lib/prisma";
 import { withAuthSimple, JwtPayload } from "@/lib/auth";
-
-const prisma = new PrismaClient();
+import { sanitizeText, sanitizeJSON, validatePersonaArray, sanitizeAndValidateLongText } from "@/lib/sanitize";
 
 /**
  * POST /api/denuncias
@@ -24,12 +23,42 @@ async function handlePOST(request: NextRequest, user: JwtPayload) {
       fecha_creacion_personalizada,
     } = body;
 
+    // ✅ SEGURIDAD: Validar campos requeridos
     if (!denunciantes || !denunciados || !falta) {
       return NextResponse.json(
         { error: "Faltan campos requeridos del acta." },
         { status: 400 }
       );
     }
+
+    // ✅ SEGURIDAD: Validar estructura de denunciantes y denunciados
+    if (!validatePersonaArray(denunciantes)) {
+      return NextResponse.json(
+        { error: "Los denunciantes deben tener nombres válidos (entre 3 y 200 caracteres)." },
+        { status: 400 }
+      );
+    }
+
+    if (!validatePersonaArray(denunciados)) {
+      return NextResponse.json(
+        { error: "Los denunciados deben tener nombres válidos (entre 3 y 200 caracteres)." },
+        { status: 400 }
+      );
+    }
+
+    // ✅ SEGURIDAD: Validar y sanitizar relato_hechos
+    const relatoResult = sanitizeAndValidateLongText(relato_hechos, 'Relato de hechos');
+    if (!relatoResult.valid) {
+      return NextResponse.json(
+        { error: relatoResult.error },
+        { status: 400 }
+      );
+    }
+
+    // ✅ SEGURIDAD: Sanitizar todos los campos de texto
+    const ciudadSanitizada = sanitizeText(ciudad || '');
+    const denunciantesSanitizados = sanitizeJSON(denunciantes);
+    const denunciadosSanitizados = sanitizeJSON(denunciados);
 
     const year = new Date().getFullYear();
     const count = await prisma.denuncia.count({
@@ -41,11 +70,11 @@ async function handlePOST(request: NextRequest, user: JwtPayload) {
 
     const dataToCreate = {
       codigo_denuncia,
-      ciudad,
-      denunciantes,
-      denunciados,
-      relato_hechos: relato_hechos || "",
-      falta,
+      ciudad: ciudadSanitizada,
+      denunciantes: denunciantesSanitizados,
+      denunciados: denunciadosSanitizados,
+      relato_hechos: relatoResult.sanitized,
+      falta, // Enum de Prisma, no sanitizar
       fiscalizador_asignado_id: fiscalizadorId,
       fecha_creacion_personalizada: fecha_creacion_personalizada
         ? new Date(fecha_creacion_personalizada)

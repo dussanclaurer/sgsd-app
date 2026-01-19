@@ -12,11 +12,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { Eye, EyeOff, Shield, LogIn, Scale } from 'lucide-react';
-import { jwtDecode } from 'jwt-decode';
-
-interface AuthUser {
-  rol: string;
-}
 
 export default function LoginPage() {
   const [nombre_usuario, setNombreUsuario] = useState('');
@@ -33,26 +28,11 @@ export default function LoginPage() {
     setIsLoading(true);
 
     try {
-      const response = await fetch('/api/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ nombre_usuario, password }),
-      });
-      const data = await response.json();
-      if (!response.ok) {
-        throw new Error(data.error || 'Algo salió mal');
-      }
-
-      login(data.token);
-
+      // ✅ CSRF PROTECTION: login() ahora maneja todo (cookies httpOnly)
+      await login(nombre_usuario, password);
+      
       toast.success('¡Bienvenido! Sesión iniciada correctamente.');
-
-      const decodedUser: AuthUser = jwtDecode(data.token);
-      if (decodedUser.rol.toLowerCase() === 'administrador') {
-        router.push('/admin/usuarios');
-      } else {
-        router.push('/dashboard');
-      }
+      // Navegación se maneja automáticamente en AuthContext
     } catch (error) {
       if (error instanceof Error) {
         setError(error.message);

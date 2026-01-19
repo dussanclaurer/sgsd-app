@@ -100,24 +100,23 @@ export default function DenunciaDetailPage() {
   useEffect(() => {
     if (!id) return;
     const fetchData = async () => {
-      const token = localStorage.getItem('authToken');
-      if (!token) {
-        router.push('/login');
-        return;
-      }
-
       try {
         const response = await fetch(`/api/denuncias/${id}`, {
-          headers: { 'Authorization': `Bearer ${token}` },
+          credentials: 'include',
         });
 
         const cronogramaRes = await fetch(`/api/denuncias/${id}/cronograma`, {
-          headers: { 'Authorization': `Bearer ${token}` },
+          credentials: 'include',
         });
 
         if (cronogramaRes.ok) {
           const cronogramaData = await cronogramaRes.json();
           setCronograma(cronogramaData);
+        }
+
+        if (response.status === 401) {
+          router.push('/login');
+          return;
         }
 
         if (!response.ok) throw new Error('No se pudo cargar la denuncia.');
@@ -126,14 +125,14 @@ export default function DenunciaDetailPage() {
 
         if (denunciaData.estado === 'admitida' || denunciaData.estado === 'rechazada') {
           const evidenciasRes = await fetch(`/api/denuncias/${id}/evidencias`, {
-            headers: { 'Authorization': `Bearer ${token}` },
+            credentials: 'include',
           });
           if (!evidenciasRes.ok) throw new Error('No se pudieron cargar las evidencias.');
           const evidenciasData = await evidenciasRes.json();
           setEvidencias(evidenciasData);
 
           const informeRes = await fetch(`/api/denuncias/${id}/informe`, {
-            headers: { 'Authorization': `Bearer ${token}` },
+            credentials: 'include',
           });
           if (informeRes.status === 200) {
             const informeData = await informeRes.json();
@@ -155,14 +154,13 @@ export default function DenunciaDetailPage() {
   }, [id, router]);
 
   const handleUpdateState = async (newState: 'admitida' | 'rechazada') => {
-    const token = localStorage.getItem('authToken');
     try {
       const response = await fetch(`/api/denuncias/${id}/estado`, {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`,
         },
+        credentials: 'include',
         body: JSON.stringify({ estado: newState }),
       });
 
@@ -190,7 +188,6 @@ export default function DenunciaDetailPage() {
       return;
     }
 
-    const token = localStorage.getItem('authToken');
     const formData = new FormData();
     formData.append('file', file);
     formData.append('description', description);
@@ -198,9 +195,7 @@ export default function DenunciaDetailPage() {
     try {
       const response = await fetch(`/api/denuncias/${id}/evidencias`, {
         method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-        },
+        credentials: 'include',
         body: formData,
       });
 
@@ -229,14 +224,13 @@ export default function DenunciaDetailPage() {
     const formData = new FormData(event.currentTarget);
     const descripcion = formData.get('descripcion_actividades') as string;
 
-    const token = localStorage.getItem('authToken');
     try {
       const response = await fetch(`/api/denuncias/${id}/cronograma`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`,
         },
+        credentials: 'include',
         body: JSON.stringify({ descripcion_actividades: descripcion }),
       });
       if (!response.ok) {
@@ -256,14 +250,13 @@ export default function DenunciaDetailPage() {
   };
 
   const handleUpdateCronogramaStatus = async (newStatus: 'APROBADO' | 'RECHAZADO') => {
-    const token = localStorage.getItem('authToken');
     try {
       const response = await fetch(`/api/denuncias/${id}/cronograma/estado`, {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`,
         },
+        credentials: 'include',
         body: JSON.stringify({ estado: newStatus }),
       });
       if (!response.ok) {
@@ -287,11 +280,11 @@ export default function DenunciaDetailPage() {
     const formData = new FormData(event.currentTarget);
     const descripcion = formData.get('descripcion_actividades') as string;
 
-    const token = localStorage.getItem('authToken');
     try {
       const response = await fetch(`/api/denuncias/${id}/cronograma`, {
         method: 'PATCH',
-        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
         body: JSON.stringify({ descripcion_actividades: descripcion }),
       });
       if (!response.ok) {
@@ -312,11 +305,11 @@ export default function DenunciaDetailPage() {
 
   const handleRequestExtension = async (event: FormEvent) => {
     event.preventDefault();
-    const token = localStorage.getItem('authToken');
     try {
       const response = await fetch(`/api/denuncias/${id}/cronograma/solicitar-ampliacion`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
         body: JSON.stringify({ justificacion: justificacionAmplacion }),
       });
       if (!response.ok) {
@@ -338,11 +331,11 @@ export default function DenunciaDetailPage() {
   };
 
   const handleApproveExtension = async (decision: 'APROBADA' | 'RECHAZADA') => {
-    const token = localStorage.getItem('authToken');
     try {
       const response = await fetch(`/api/denuncias/${id}/cronograma/aprobar-ampliacion`, {
         method: 'PATCH',
-        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
         body: JSON.stringify({ estado: decision }),
       });
       if (!response.ok) {

@@ -60,18 +60,18 @@ export default function EncargadoDashboard() {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    const token = localStorage.getItem("authToken");
     const fetchTareas = async () => {
       try {
+        // ✅ CSRF PROTECTION: httpOnly cookies se envían automáticamente  
         const [cronoRes, ampRes, denunciasRes] = await Promise.all([
           fetch("/api/cronogramas/pendientes", {
-            headers: { Authorization: `Bearer ${token}` },
+            credentials: 'include', // ← Enviar httpOnly cookies
           }),
           fetch("/api/cronogramas/ampliaciones-pendientes", {
-            headers: { Authorization: `Bearer ${token}` },
+            credentials: 'include', // ← Enviar httpOnly cookies
           }),
           fetch("/api/denuncias?limit=5", {
-            headers: { Authorization: `Bearer ${token}` },
+            credentials: 'include', // ← Enviar httpOnly cookies
           }),
         ]);
 

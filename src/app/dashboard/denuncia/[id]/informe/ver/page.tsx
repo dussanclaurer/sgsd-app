@@ -52,14 +52,10 @@ export default function VerInformeFinalPage() {
   useEffect(() => {
     if (!id) return;
     const fetchInforme = async () => {
-      const token = localStorage.getItem("authToken");
-      if (!token) {
-        router.push("/login");
-        return;
-      }
       try {
+        // ✅ CSRF PROTECTION: httpOnly cookies se envían automáticamente
         const response = await fetch(`/api/denuncias/${id}/informe`, {
-          headers: { Authorization: `Bearer ${token}` },
+          credentials: 'include',
         });
         if (!response.ok) {
           throw new Error("No se pudo cargar el informe final.");
@@ -80,13 +76,13 @@ export default function VerInformeFinalPage() {
   }, [id, router]);
 
   const handleExportPDF = async () => {
-    const token = localStorage.getItem("authToken");
     setIsExporting(true);
     toast.info("Generando PDF...");
 
     try {
+      // ✅ CSRF PROTECTION: httpOnly cookies se envían automáticamente
       const response = await fetch(`/api/denuncias/${id}/informe/export`, {
-        headers: { Authorization: `Bearer ${token}` },
+        credentials: 'include',
       });
       if (!response.ok) throw new Error("No se pudo generar el PDF.");
 

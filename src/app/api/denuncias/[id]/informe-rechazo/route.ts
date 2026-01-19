@@ -1,50 +1,40 @@
 // app/api/denuncias/[id]/informe-rechazo/route.ts
 
 import { NextRequest, NextResponse } from "next/server";
-import { PrismaClient } from "@prisma/client";
-import jwt from "jsonwebtoken";
+import { prisma } from "@/lib/prisma";
+import { withAuth, JwtPayload } from "@/lib/auth";
+import { sanitizeAndValidateLongText } from "@/lib/sanitize";
 
-const prisma = new PrismaClient();
-
-interface JwtPayload {
-  userId: string;
-  nombre: string;
-  rol: string;
-}
-
-function verifyToken(token: string): JwtPayload | null {
-  try {
-    // ✅ SEGURIDAD: JWT_SECRET validado en lib/init.ts
-    return jwt.verify(token, process.env.JWT_SECRET!) as JwtPayload;
-  } catch {
-    return null;
-  }
-}
-
-export async function PATCH(
+/**
+ * PATCH /api/denuncias/[id]/informe-rechazo
+ * Actualiza el motivo de rechazo de una denuncia
+ * Requiere: autenticación
+ */
+async function handlePATCH(
   request: NextRequest,
-  context: { params: Promise<{ id: string }> }
+  { params }: { params: Promise<{ id: string }> },
+  user: JwtPayload
 ) {
-  const token = request.headers.get("Authorization")?.split(" ")[1];
-  const decoded = token ? verifyToken(token) : null;
-  if (!decoded) {
-    return NextResponse.json({ error: "No autorizado" }, { status: 401 });
-  }
-
   try {
     const { motivo_rechazo } = await request.json();
-    if (!motivo_rechazo) {
+    
+    // ✅ SEGURIDAD: Validar y sanitizar motivo_rechazo
+    const motivoCheck = sanitizeAndValidateLongText(motivo_rechazo, 'Motivo de rechazo');
+    
+    if (!motivoCheck.valid) {
       return NextResponse.json(
-        { error: "El motivo del rechazo es requerido." },
+        { error: motivoCheck.error },
         { status: 400 }
       );
     }
 
-    const { id } = await context.params;
+    const { id } = await params;
 
     const updatedDenuncia = await prisma.denuncia.update({
       where: { id },
-      data: { motivo_rechazo },
+      data: { 
+        motivo_rechazo: motivoCheck.sanitized 
+      },
     });
 
     return NextResponse.json(updatedDenuncia);
@@ -56,3 +46,6 @@ export async function PATCH(
     );
   }
 }
+
+// ✅ SEGURIDAD: Middleware centralizado
+export const PATCH = withAuth(handlePATCH);

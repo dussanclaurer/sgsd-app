@@ -34,7 +34,6 @@ export default function RegistrarDenunciaPage() {
         event.preventDefault();
         setIsLoading(true);
 
-        const token = localStorage.getItem('authToken');
         const formData = new FormData(event.currentTarget);
 
         const nuevaDenuncia: any = {
@@ -50,12 +49,13 @@ export default function RegistrarDenunciaPage() {
         }
 
         try {
+            // ✅ CSRF PROTECTION: httpOnly cookies se envían automáticamente
             const response = await fetch('/api/denuncias', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${token}`,
                 },
+                credentials: 'include',
                 body: JSON.stringify(nuevaDenuncia),
             });
 

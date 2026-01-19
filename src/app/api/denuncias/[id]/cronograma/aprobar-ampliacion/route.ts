@@ -1,10 +1,9 @@
 // app/api/denuncias/[id]/cronograma/aprobar-ampliacion/route.ts
 
 import { NextResponse, NextRequest } from "next/server";
-import { PrismaClient, EstadoAmpliacion } from "@prisma/client";
+import { Prisma, EstadoAmpliacion } from "@prisma/client";
+import { prisma } from "@/lib/prisma";
 import { withAuth, JwtPayload } from "@/lib/auth";
-
-const prisma = new PrismaClient();
 
 function addBusinessDays(startDate: Date, days: number): Date {
   const currentDate = new Date(startDate);

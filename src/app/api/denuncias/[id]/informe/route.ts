@@ -1,10 +1,10 @@
 // app/api/denuncias/[id]/informe/route.ts
 
 import { NextResponse, NextRequest } from "next/server";
-import { Prisma, PrismaClient } from "@prisma/client";
+import { Prisma } from "@prisma/client";
+import { prisma } from "@/lib/prisma";
 import { withAuth, JwtPayload } from "@/lib/auth";
-
-const prisma = new PrismaClient();
+import { sanitizeText, sanitizeAndValidateLongText } from "@/lib/sanitize";
 
 /**
  * GET /api/denuncias/[id]/informe
@@ -63,6 +63,27 @@ async function handlePOST(
       );
     }
 
+    // ✅ SEGURIDAD: Sanitizar campos de texto corto
+    const destinatarioNombreSanitized = sanitizeText(destinatario_nombre || '');
+    const destinatarioCargoSanitized = sanitizeText(destinatario_cargo || '');
+    const referenciaSanitized = sanitizeText(referencia || '');
+
+    // ✅ SEGURIDAD: Validar y sanitizar campos de texto largo
+    const antecedentesCheck = sanitizeAndValidateLongText(antecedentes, 'Antecedentes');
+    if (!antecedentesCheck.valid) return NextResponse.json({ error: antecedentesCheck.error }, { status: 400 });
+
+    const marcoNormativoCheck = sanitizeAndValidateLongText(marco_normativo, 'Marco Normativo');
+    if (!marcoNormativoCheck.valid) return NextResponse.json({ error: marcoNormativoCheck.error }, { status: 400 });
+
+    const analisisCheck = sanitizeAndValidateLongText(analisis_desarrollo, 'Análisis');
+    if (!analisisCheck.valid) return NextResponse.json({ error: analisisCheck.error }, { status: 400 });
+
+    const conclusionesCheck = sanitizeAndValidateLongText(conclusiones, 'Conclusiones');
+    if (!conclusionesCheck.valid) return NextResponse.json({ error: conclusionesCheck.error }, { status: 400 });
+
+    const recomendacionesCheck = sanitizeAndValidateLongText(recomendaciones, 'Recomendaciones');
+    if (!recomendacionesCheck.valid) return NextResponse.json({ error: recomendacionesCheck.error }, { status: 400 });
+
     const denuncia = await prisma.denuncia.findUnique({
       where: { id: denunciaId },
     });
@@ -80,14 +101,14 @@ async function handlePOST(
       data: {
         denuncia_id: denunciaId,
         creado_por_id: user.userId,
-        destinatario_nombre,
-        destinatario_cargo,
-        referencia,
-        antecedentes,
-        marco_normativo,
-        analisis_desarrollo,
-        conclusiones,
-        recomendaciones,
+        destinatario_nombre: destinatarioNombreSanitized,
+        destinatario_cargo: destinatarioCargoSanitized,
+        referencia: referenciaSanitized,
+        antecedentes: antecedentesCheck.sanitized,
+        marco_normativo: marcoNormativoCheck.sanitized,
+        analisis_desarrollo: analisisCheck.sanitized,
+        conclusiones: conclusionesCheck.sanitized,
+        recomendaciones: recomendacionesCheck.sanitized,
       },
     });
 

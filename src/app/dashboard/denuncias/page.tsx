@@ -42,16 +42,11 @@ export default function HistorialDenunciasPage() {
   const router = useRouter();
 
   useEffect(() => {
-    const token = localStorage.getItem('authToken');
-    if (!token) {
-      router.push('/login');
-      return;
-    }
-
     const fetchAllDenuncias = async () => {
       try {
+        // ✅ CSRF PROTECTION: httpOnly cookies se envían automáticamente
         const response = await fetch('/api/denuncias', {
-          headers: { 'Authorization': `Bearer ${token}` }
+          credentials: 'include',
         });
 
         if (!response.ok) {
@@ -107,11 +102,11 @@ export default function HistorialDenunciasPage() {
 
   const handleRefresh = async () => {
     setIsLoading(true);
-    const token = localStorage.getItem('authToken');
 
     try {
+      // ✅ CSRF PROTECTION: httpOnly cookies se envían automáticamente
       const response = await fetch('/api/denuncias', {
-        headers: { 'Authorization': `Bearer ${token}` }
+        credentials: 'include',
       });
 
       if (!response.ok) throw new Error('Error al actualizar las denuncias');
