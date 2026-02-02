@@ -14,17 +14,21 @@ services:
       - "5434:5432"
 
   app:
-    build: . 
+    build:
+      context: .
+      args:
+        - DATABASE_URL=postgresql://postgres:12345678@db:5432/sgsd?connect_timeout=300
+        - JWT_SECRET=4JFWlkbQk+1nmwBNx+Mf0YLO37CYVb76NQTEtMDgzfp7LpodpWHJbypADm1vGV+al5BGKtioX3HVjCAtNsLOJA==
     container_name: sgsd_app
     restart: always
     ports:
       - "3001:3000"
     depends_on:
-      - db 
+      - db
     environment:
       - NODE_ENV=production
       - DATABASE_URL=postgresql://postgres:12345678@db:5432/sgsd?connect_timeout=300
-      - JWT_SECRET=una-clave-secreta-muy-fuerte-para-docker
+      - JWT_SECRET=4JFWlkbQk+1nmwBNx+Mf0YLO37CYVb76NQTEtMDgzfp7LpodpWHJbypADm1vGV+al5BGKtioX3HVjCAtNsLOJA==
 
 volumes:
   postgres_data:

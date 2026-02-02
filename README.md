@@ -35,8 +35,27 @@ The easiest way to deploy your Next.js app is to use the [Vercel Platform](https
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
 
+## Docker Deployment
 
-## Docker deploy
-docker compose up -d
-docker compose exec app npx prisma migrate deploy
-docker compose exec app npx prisma db seed
+To run the application with Docker and Docker Compose:
+
+1. **Build and start the containers:**
+
+   ```bash
+   docker compose up -d --build
+   ```
+
+   The application will be accessible at [http://localhost:3001](http://localhost:3001).
+   The database migrations will run automatically on startup.
+
+2. **Seed the database (Optional):**
+   If you need initial data, run:
+
+   ```bash
+   docker compose exec app npx prisma db seed
+   ```
+
+3. **Stop the containers:**
+   ```bash
+   docker compose down
+   ```

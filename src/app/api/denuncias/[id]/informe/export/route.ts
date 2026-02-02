@@ -8,7 +8,6 @@ import { withAuth, JwtPayload } from "@/lib/auth";
 import fs from "fs";
 import path from "path";
 
-
 const getFullRoleName = (roleName: string) => {
   switch (roleName.toLowerCase()) {
     case "tecnico_control":
@@ -36,7 +35,7 @@ class PDFReportGenerator {
     pdfDoc: PDFDocument,
     font: PDFFont,
     boldFont: PDFFont,
-    logoImage: any
+    logoImage: any,
   ) {
     this.pdfDoc = pdfDoc;
     this.font = font;
@@ -79,7 +78,7 @@ class PDFReportGenerator {
       lineHeight: number;
       maxWidth: number;
       bold?: boolean;
-    }
+    },
   ) {
     const {
       x = this.margins.left,
@@ -167,7 +166,7 @@ class PDFReportGenerator {
   drawField(
     label: string,
     content: string,
-    options?: { multiline?: boolean; maxWidth?: number }
+    options?: { multiline?: boolean; maxWidth?: number },
   ) {
     const {
       multiline = false,
@@ -241,7 +240,7 @@ class PDFReportGenerator {
 async function handleGET(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
-  user: JwtPayload
+  user: JwtPayload,
 ) {
   try {
     const { id: denunciaId } = await params;
@@ -256,21 +255,21 @@ async function handleGET(
     if (!informe) {
       return NextResponse.json(
         { error: "Informe no encontrado." },
-        { status: 404 }
+        { status: 404 },
       );
     }
 
     const logoBytes = fs.readFileSync(
       path.join(
         process.cwd(),
-        "public/images/LOGO-CONSEJO-DE-LA-MAGISTRATURA.png"
-      )
+        "public/images/LOGO-CONSEJO-DE-LA-MAGISTRATURA.png",
+      ),
     );
     const fontBytes = fs.readFileSync(
-      path.join(process.cwd(), "public/fonts/DejaVuSans.ttf")
+      path.join(process.cwd(), "public/fonts/DejaVuSans.ttf"),
     );
     const boldFontBytes = fs.readFileSync(
-      path.join(process.cwd(), "public/fonts/DejaVuSans-Bold.ttf")
+      path.join(process.cwd(), "public/fonts/DejaVuSans-Bold.ttf"),
     );
 
     const pdfDoc = await PDFDocument.create();
@@ -285,7 +284,7 @@ async function handleGET(
     // Título y subtítulo
     const title = `INFORME N°${
       informe.denuncia.codigo_denuncia.split("-")[2]
-    }/2025`;
+    }/${new Date().getFullYear()}`;
     const subtitle = "UNIDAD DE CONTROL Y FISCALIZACIÓN";
 
     const titleWidth = boldFont.widthOfTextAtSize(title, 12);
@@ -313,7 +312,7 @@ async function handleGET(
       `${
         informe.destinatario_nombre
       }\n${informe.destinatario_cargo.toUpperCase()}`,
-      { multiline: true }
+      { multiline: true },
     );
 
     const rolFormateado = getFullRoleName(informe.creado_por.rol.nombre)
@@ -322,13 +321,13 @@ async function handleGET(
     generator.drawField(
       "DE:",
       `${informe.creado_por.nombre}\n${rolFormateado}`,
-      { multiline: true }
+      { multiline: true },
     );
 
     generator.drawField("REF.:", informe.referencia);
 
     const fechaFormateada = `Trinidad, ${new Date(
-      informe.fecha_creacion
+      informe.fecha_creacion,
     ).toLocaleDateString("es-ES", {
       day: "2-digit",
       month: "long",
@@ -375,7 +374,7 @@ async function handleGET(
 
     const pdfBytes = await generator.getPdfBytes();
     const filename = `Informe-Final-${informe.denuncia.codigo_denuncia}.pdf`;
-    
+
     return new NextResponse(Buffer.from(pdfBytes), {
       status: 200,
       headers: {
@@ -389,7 +388,7 @@ async function handleGET(
     }
     return NextResponse.json(
       { error: "Error interno al generar el PDF." },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
