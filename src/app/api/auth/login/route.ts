@@ -1,33 +1,38 @@
-import { NextResponse, NextRequest } from 'next/server';
+import { NextResponse, NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
-import bcrypt from 'bcryptjs';
-import jwt from 'jsonwebtoken';
-import { checkLoginRateLimit, resetLoginAttempts } from '@/lib/rateLimit';
+import bcrypt from "bcryptjs";
+import jwt from "jsonwebtoken";
+import { checkLoginRateLimit, resetLoginAttempts } from "@/lib/rateLimit";
 
 export async function POST(request: NextRequest) {
   try {
     // ✅ SEGURIDAD: Obtener IP del cliente
-    const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 
-               request.headers.get('x-real-ip') || 
-               'unknown';
+    const ip =
+      request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+      request.headers.get("x-real-ip") ||
+      "unknown";
 
     // ✅ SEGURIDAD: Verificar rate limit ANTES de procesar credenciales
     const rateLimitResult = checkLoginRateLimit(ip);
-    
+
     if (!rateLimitResult.allowed) {
-      const minutesRemaining = Math.ceil((rateLimitResult.blockedUntil! - Date.now()) / 60000);
-      
+      const minutesRemaining = Math.ceil(
+        (rateLimitResult.blockedUntil! - Date.now()) / 60000,
+      );
+
       return NextResponse.json(
-        { 
+        {
           error: `Demasiados intentos fallidos. Intente nuevamente en ${minutesRemaining} minutos.`,
           retryAfter: rateLimitResult.blockedUntil,
         },
-        { 
+        {
           status: 429,
           headers: {
-            'Retry-After': String(Math.ceil((rateLimitResult.blockedUntil! - Date.now()) / 1000)),
+            "Retry-After": String(
+              Math.ceil((rateLimitResult.blockedUntil! - Date.now()) / 1000),
+            ),
           },
-        }
+        },
       );
     }
 
@@ -42,28 +47,37 @@ export async function POST(request: NextRequest) {
     });
 
     if (!user) {
-      return NextResponse.json({ error: 'Credenciales inválidas' }, { status: 401 });
+      return NextResponse.json(
+        { error: "Credenciales inválidas" },
+        { status: 401 },
+      );
     }
 
-    const isPasswordCorrect = await bcrypt.compare(password, user.password_hash);
+    const isPasswordCorrect = await bcrypt.compare(
+      password,
+      user.password_hash,
+    );
 
     if (!isPasswordCorrect) {
-      return NextResponse.json({ error: 'Credenciales inválidas' }, { status: 401 });
+      return NextResponse.json(
+        { error: "Credenciales inválidas" },
+        { status: 401 },
+      );
     }
 
     if (!user.activo) {
-      return NextResponse.json({ error: 'La cuenta de este usuario está desactivada.' }, { status: 403 }); 
+      return NextResponse.json(
+        { error: "La cuenta de este usuario está desactivada." },
+        { status: 403 },
+      );
     }
-    
+
     // ✅ SEGURIDAD: Generar token
     const JWT_SECRET = process.env.JWT_SECRET!;
     const token = jwt.sign(
-      { userId: user.id, 
-        nombre: user.nombre,
-        rol: user.rol.nombre
-      },
+      { userId: user.id, nombre: user.nombre, rol: user.rol.nombre },
       JWT_SECRET,
-      { expiresIn: '8h' }
+      { expiresIn: "8h" },
     );
 
     // ✅ CSRF PROTECTION: Establecer JWT en httpOnly cookie
@@ -77,21 +91,23 @@ export async function POST(request: NextRequest) {
     });
 
     // Establecer cookie httpOnly con el token
-    response.cookies.set('authToken', token, {
+    response.cookies.set("authToken", token, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'strict',
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax", // 'lax' permite navegación normal; 'strict' bloqueaba la cookie tras redirect
       maxAge: 8 * 60 * 60, // 8 horas
-      path: '/',
+      path: "/",
     });
 
     // ✅ SEGURIDAD: Resetear contador de intentos tras login exitoso
     resetLoginAttempts(ip);
 
     return response;
-
   } catch (error) {
-    console.error('❌ Error en login:', error);
-    return NextResponse.json({ error: 'Error en el servidor', details: String(error) }, { status: 500 });
+    console.error("❌ Error en login:", error);
+    return NextResponse.json(
+      { error: "Error en el servidor", details: String(error) },
+      { status: 500 },
+    );
   }
 }
