@@ -29,6 +29,9 @@ services:
       - NODE_ENV=production
       - DATABASE_URL=postgresql://postgres:12345678@db:5432/sgsd?connect_timeout=300
       - JWT_SECRET=4JFWlkbQk+1nmwBNx+Mf0YLO37CYVb76NQTEtMDgzfp7LpodpWHJbypADm1vGV+al5BGKtioX3HVjCAtNsLOJA==
+      # SECURE_COOKIE=false: requerido cuando el acceso es por HTTP (sin SSL/HTTPS)
+      # Cambiar a 'true' cuando se configure un certificado SSL/HTTPS en el servidor
+      - SECURE_COOKIE=false
 
 volumes:
   postgres_data:

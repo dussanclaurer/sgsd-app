@@ -93,7 +93,10 @@ export async function POST(request: NextRequest) {
     // Establecer cookie httpOnly con el token
     response.cookies.set("authToken", token, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
+      // IMPORTANTE: 'secure: true' solo funciona con HTTPS.
+      // Si el sistema corre sobre HTTP (acceso por IP sin SSL), debe ser false.
+      // Activar solo cuando se configure SSL/HTTPS en el servidor.
+      secure: process.env.SECURE_COOKIE === "true",
       sameSite: "lax", // 'lax' permite navegación normal; 'strict' bloqueaba la cookie tras redirect
       maxAge: 8 * 60 * 60, // 8 horas
       path: "/",

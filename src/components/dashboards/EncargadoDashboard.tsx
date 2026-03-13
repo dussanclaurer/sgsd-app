@@ -34,6 +34,7 @@ import {
   Shield,
   FileText,
   RefreshCw,
+  BarChart3,
 } from "lucide-react";
 
 interface TareaPendiente {
@@ -153,7 +154,17 @@ export default function EncargadoDashboard() {
             Gestión de revisiones y aprobaciones pendientes
           </p>
         </div>
-        <div className="flex items-center">
+        <div className="flex items-center gap-3">
+          <Button
+            variant="outline"
+            asChild
+            className="border-green-300/40 bg-white/60 backdrop-blur-sm text-green-700 hover:bg-green-50/80 hover:border-green-400/60 h-[44px] rounded-[12px] shadow-sm hover:shadow-md transition-all duration-300 text-[14px] font-semibold px-4"
+          >
+            <Link href="/dashboard/indicadores" className="flex items-center gap-2">
+              <BarChart3 className="h-4 w-4" strokeWidth={2} />
+              <span className="tracking-wide">Ver Indicadores</span>
+            </Link>
+          </Button>
           <Button
             variant="outline"
             className="border-green-300/40 bg-white/60 backdrop-blur-sm text-green-700 hover:bg-green-50/80 hover:border-green-400/60 h-[44px] rounded-[12px] shadow-sm hover:shadow-md transition-all duration-300 text-[14px] font-semibold px-4"
