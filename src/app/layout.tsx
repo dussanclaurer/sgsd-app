@@ -1,10 +1,10 @@
-import type { Metadata } from "next";
+﻿import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
 import { AuthProvider } from "@/contexts/AuthContext"; 
 import './globals.css';
 
-// ✅ SEGURIDAD: Validar variables de entorno al iniciar
+// SEGURIDAD: Validar variables de entorno al iniciar
 import '@/lib/init';
 
 const inter = Inter({ subsets: ["latin"] });
@@ -28,3 +28,4 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     </html>
   );
 }
+

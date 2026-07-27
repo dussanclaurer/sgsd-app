@@ -1,8 +1,8 @@
-// src/lib/rateLimit.ts
+﻿// src/lib/rateLimit.ts
 /**
  * Rate Limiting en Memoria (Sin Redis)
  * 
- * ✅ SEGURIDAD: Protege endpoint de login contra brute-force attacks
+ * SEGURIDAD: Protege endpoint de login contra brute-force attacks
  * 
  * NOTA: Esta implementación usa memoria del proceso. Si el servidor se reinicia,
  * los contadores se resetean. Para producción de alta escala con múltiples
@@ -132,3 +132,4 @@ export function getRateLimitStats(): {
     blockedIPs: blockedCount,
   };
 }
+

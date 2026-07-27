@@ -1,4 +1,4 @@
-// app/admin/layout.tsx
+﻿// app/admin/layout.tsx
 
 "use client";
 
@@ -44,7 +44,7 @@ export default function AdminLayout({
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-100 via-violet-50 to-indigo-100">
-      {/* Header - iOS Style */}
+      {/* Header - Estilo iOS */}
       <header className="sticky top-0 z-50 border-b bg-white/70 backdrop-blur-2xl shadow-[0_1px_3px_rgba(139,92,246,0.08)] border-white/40">
         <div className="container flex h-[72px] items-center justify-between px-5 md:px-8">
           {/* Logo and Brand */}
@@ -64,7 +64,7 @@ export default function AdminLayout({
 
           {/* Desktop Navigation */}
           <div className="hidden md:flex items-center gap-6">
-            {/* User Info */}
+            {/* Información de Usuario */}
             {user && (
               <div className="flex items-center gap-4 pl-4 border-l border-purple-200/40">
                 <div className="text-right">
@@ -93,7 +93,7 @@ export default function AdminLayout({
             </Button>
           </div>
 
-          {/* Mobile Menu Button */}
+          {/* Menú Móvil Button */}
           <div className="flex md:hidden items-center gap-2">
             <Button 
               variant="ghost" 
@@ -106,11 +106,11 @@ export default function AdminLayout({
           </div>
         </div>
 
-        {/* Mobile Menu - iOS Style */}
+        {/* Menú Móvil - Estilo iOS */}
         {isMobileMenuOpen && (
           <div className="md:hidden border-t border-purple-200/30 bg-white/95 backdrop-blur-2xl">
             <div className="container px-4 py-5 space-y-4">
-              {/* Search Bar */}
+              {/* Barra de Búsqueda */}
               <div className="relative">
                 <Search className="absolute left-3.5 top-1/2 transform -translate-y-1/2 h-4 w-4 text-purple-500" strokeWidth={2} />
                 <input
@@ -120,7 +120,7 @@ export default function AdminLayout({
                 />
               </div>
 
-              {/* User Info */}
+              {/* Información de Usuario */}
               {user && (
                 <div className="flex items-center gap-3.5 p-4 bg-purple-50/60 backdrop-blur-sm rounded-[14px] border border-purple-200/30">
                   <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-indigo-600 rounded-[12px] flex items-center justify-center text-white font-bold text-[17px] shadow-sm">
@@ -168,7 +168,7 @@ export default function AdminLayout({
         )}
       </header>
 
-      {/* Welcome Banner - iOS Style */}
+      {/* Banner de Bienvenida - Estilo iOS */}
       <div className="container p-5 md:p-8">
         <div className="relative bg-gradient-to-br from-purple-600 via-violet-700 to-indigo-700 rounded-[24px] p-7 md:p-8 text-white shadow-[0_8px_32px_rgba(139,92,246,0.25)] mb-8 overflow-hidden">
           <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full blur-3xl -mr-32 -mt-32"></div>
@@ -203,7 +203,7 @@ export default function AdminLayout({
         </main>
       </div>
 
-      {/* Footer - iOS Style */}
+      {/* Footer - Estilo iOS */}
       <footer className="border-t border-purple-200/30 bg-white/70 backdrop-blur-xl mt-12">
         <div className="container px-5 md:px-8 py-7">
           <div className="flex flex-col md:flex-row justify-between items-center gap-4">

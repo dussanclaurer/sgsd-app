@@ -1,4 +1,4 @@
-// app/api/usuarios/route.ts
+﻿// app/api/usuarios/route.ts
 
 import { NextResponse, NextRequest } from "next/server";
 import { Prisma } from "@prisma/client";
@@ -116,6 +116,7 @@ async function handlePOST(request: NextRequest, user: JwtPayload) {
   }
 }
 
-// ✅ SEGURIDAD: Middleware centralizado con restricción de rol
+// SEGURIDAD: Middleware centralizado con restricción de rol
 export const GET = withAuthSimple(handleGET, ['administrador']);
 export const POST = withAuthSimple(handlePOST, ['administrador']);
+

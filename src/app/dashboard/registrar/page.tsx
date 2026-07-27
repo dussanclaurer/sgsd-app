@@ -1,4 +1,4 @@
-// app/dashboard/registrar/page.tsx
+﻿// app/dashboard/registrar/page.tsx
 
 "use client";
 
@@ -26,16 +26,20 @@ import {
 
 export default function RegistrarDenunciaPage() {
     const router = useRouter();
+    // 1. Estado Local del Formulario (Carga, Tipo de denuncia, Fecha personalizada)
     const [isLoading, setIsLoading] = useState(false);
     const [isAntigua, setIsAntigua] = useState(false);
     const [fechaPersonalizada, setFechaPersonalizada] = useState<Date | undefined>();
 
+    // 2. Manejador de Envío del Formulario
     const handleCreateDenuncia = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
         setIsLoading(true);
 
+        // 3. Extracción de Datos usando FormData
         const formData = new FormData(event.currentTarget);
 
+        // 4. Construcción del Payload para la API
         const nuevaDenuncia: any = {
             ciudad: formData.get('ciudad'),
             denunciantes: [{ nombre: formData.get('denunciante_nombre'), ci: formData.get('denunciante_ci') }],
@@ -49,7 +53,8 @@ export default function RegistrarDenunciaPage() {
         }
 
         try {
-            // ✅ CSRF PROTECTION: httpOnly cookies se envían automáticamente
+            // 5. Envío de Petición al Servidor (API Endpoint /api/denuncias)
+            // SEGURIDAD: httpOnly cookies (sesión) se envían automáticamente
             const response = await fetch('/api/denuncias', {
                 method: 'POST',
                 headers: {
@@ -80,7 +85,7 @@ export default function RegistrarDenunciaPage() {
 
     return (
         <div className="min-h-screen bg-gradient-to-br from-green-100 via-emerald-50 to-green-50">
-            {/* Header - iOS Style */}
+            {/* 6. Barra de Navegación (Header) */}
             <header className="sticky top-0 z-10 border-b bg-white/70 backdrop-blur-2xl supports-[backdrop-filter]:bg-white/60 shadow-[0_1px_3px_rgba(16,185,129,0.08)] border-white/40">
                 <div className="container flex h-[72px] items-center px-5 md:px-8">
                     <Button 
@@ -119,7 +124,7 @@ export default function RegistrarDenunciaPage() {
                         </CardHeader>
 
                         <CardContent className="space-y-6 p-7 md:p-8">
-                            {/* Checkbox Denuncia Antigua - iOS Style */}
+                            {/* 7. Sección de Interfaz: Opciones de Denuncia (Normal/Antigua) */}
                             <div className="flex items-center gap-3 p-4 bg-green-50/40 backdrop-blur-sm rounded-[14px] border border-green-200/30">
                                 <Checkbox 
                                     id="is-antigua" 
@@ -131,13 +136,15 @@ export default function RegistrarDenunciaPage() {
                                 </label>
                             </div>
 
-                            {/* Campo de Fecha Condicional - iOS Style */}
+                            {/* Campo de Fecha Condicional - Estilo iOS */}
                             {isAntigua && (
                                 <div className="space-y-2.5 animate-in fade-in slide-in-from-top-2 duration-300">
                                     <label className="text-[13px] font-semibold text-green-900 tracking-wide uppercase opacity-70 pl-1">Fecha Original de la Denuncia</label>
                                     <DatePicker date={fechaPersonalizada} setDate={setFechaPersonalizada} />
                                 </div>
                             )}
+                            
+                            {/* 8. Sección de Interfaz: Datos de Recepción */}
                             <div className="space-y-4 p-5 rounded-[18px] border border-green-200/40 bg-green-50/30 backdrop-blur-sm">
                                 <div className="flex items-center gap-2.5 text-green-900">
                                     <MapPin className="h-5 w-5" strokeWidth={1.8} />
@@ -163,7 +170,7 @@ export default function RegistrarDenunciaPage() {
 
                             <Separator className="bg-green-300/30" />
 
-                            {/* Sección Denunciante - iOS Style con tema Amber */}
+                            {/* 9. Sección de Interfaz: Datos del Denunciante */}
                             <div className="space-y-4 p-5 rounded-[18px] border border-amber-200/40 bg-amber-50/30 backdrop-blur-sm">
                                 <div className="flex items-center gap-2.5 text-amber-900">
                                     <User className="h-5 w-5" strokeWidth={1.8} />
@@ -199,7 +206,7 @@ export default function RegistrarDenunciaPage() {
 
                             <Separator className="bg-amber-300/30" />
 
-                            {/* Sección Denunciado - iOS Style con tema Blue */}
+                            {/* 10. Sección de Interfaz: Datos del Denunciado */}
                             <div className="space-y-4 p-5 rounded-[18px] border border-blue-200/40 bg-blue-50/30 backdrop-blur-sm">
                                 <div className="flex items-center gap-2.5 text-blue-900">
                                     <Users className="h-5 w-5" strokeWidth={1.8} />
@@ -231,7 +238,7 @@ export default function RegistrarDenunciaPage() {
 
                             <Separator className="bg-blue-300/30" />
 
-                            {/* Sección Descripción - iOS Style con tema Purple */}
+                            {/* 11. Sección de Interfaz: Descripción y Relato */}
                             <div className="space-y-4 p-5 rounded-[18px] border border-purple-200/40 bg-purple-50/30 backdrop-blur-sm">
                                 <div className="flex items-center gap-2.5 text-purple-900">
                                     <Scale className="h-5 w-5" strokeWidth={1.8} />
@@ -270,7 +277,7 @@ export default function RegistrarDenunciaPage() {
                                 </div>
                             </div>
 
-                            {/* Botón Submit - iOS Style Premium */}
+                            {/* Botón Submit - Estilo iOS Premium */}
                             <div className="flex justify-end pt-6">
                                 <Button
                                     type="submit"

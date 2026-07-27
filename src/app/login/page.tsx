@@ -1,4 +1,4 @@
-// app/login/page.tsx
+﻿// app/login/page.tsx
 
 "use client";
 
@@ -28,7 +28,7 @@ export default function LoginPage() {
     setIsLoading(true);
 
     try {
-      // ✅ CSRF PROTECTION: login() ahora maneja todo (cookies httpOnly)
+      // PROTECCIÓN CSRF: login() ahora maneja todo (cookies httpOnly)
       await login(nombre_usuario, password);
       
       toast.success('¡Bienvenido! Sesión iniciada correctamente.');
@@ -57,7 +57,7 @@ export default function LoginPage() {
 
       {/* Main Container with iOS-style Animation */}
       <div className="relative w-full max-w-[420px] animate-in fade-in slide-in-from-bottom-4 duration-700">
-        {/* Frosted Glass Card - iOS Style */}
+        {/* Frosted Glass Card - Estilo iOS */}
         <Card className="bg-white/60 backdrop-blur-2xl border-white/40 shadow-[0_8px_32px_0_rgba(16,185,129,0.12)] rounded-[28px] overflow-hidden">
           <CardHeader className="text-center pb-6 pt-10 px-8">
             {/* Logo Container with iOS-style Depth */}
@@ -89,7 +89,7 @@ export default function LoginPage() {
 
           <CardContent className="space-y-5 px-8 pb-8">
             <form onSubmit={handleSubmit} className="space-y-5">
-              {/* Username Field - iOS Style */}
+              {/* Username Field - Estilo iOS */}
               <div className="space-y-2">
                 <Label htmlFor="username" className="text-green-900 text-[13px] font-semibold tracking-wide uppercase opacity-70 pl-1">
                   Usuario
@@ -108,7 +108,7 @@ export default function LoginPage() {
                 </div>
               </div>
 
-              {/* Password Field - iOS Style */}
+              {/* Password Field - Estilo iOS */}
               <div className="space-y-2">
                 <Label htmlFor="password" className="text-green-900 text-[13px] font-semibold tracking-wide uppercase opacity-70 pl-1">
                   Contraseña
@@ -139,7 +139,7 @@ export default function LoginPage() {
                 </div>
               </div>
 
-              {/* Submit Button - iOS Style with Premium Feel */}
+              {/* Submit Button - Estilo iOS with Premium Feel */}
               <div className="pt-2">
                 <Button
                   type="submit"
@@ -161,7 +161,7 @@ export default function LoginPage() {
               </div>
             </form>
 
-            {/* Additional Info - iOS Style */}
+            {/* Additional Info - Estilo iOS */}
             <div className="text-center pt-6 mt-2">
               <p className="text-green-700/60 text-[14px] leading-relaxed">
                 ¿Problemas para acceder?{' '}
@@ -176,7 +176,7 @@ export default function LoginPage() {
           </CardContent>
         </Card>
 
-        {/* Footer - iOS Style with Better Spacing */}
+        {/* Footer - Estilo iOS with Better Spacing */}
         <div className="text-center mt-10 space-y-1.5 px-4">
           <p className="text-green-700/50 text-[13px] font-medium tracking-wide">
             © {new Date().getFullYear()} SISDEF · Todos los derechos reservados
@@ -190,7 +190,7 @@ export default function LoginPage() {
         </div>
       </div>
 
-      {/* Floating Elements - More Subtle iOS Style */}
+      {/* Floating Elements - More Subtle Estilo iOS */}
       <div className="absolute top-[20%] left-[15%] w-3 h-3 bg-green-400/30 rounded-full blur-[1px] animate-pulse"></div>
       <div className="absolute bottom-[30%] right-[20%] w-4 h-4 bg-emerald-400/20 rounded-full blur-[1px] animate-pulse [animation-delay:1000ms]"></div>
       <div className="absolute top-[35%] right-[25%] w-2.5 h-2.5 bg-green-300/40 rounded-full blur-[1px] animate-pulse [animation-delay:500ms]"></div>

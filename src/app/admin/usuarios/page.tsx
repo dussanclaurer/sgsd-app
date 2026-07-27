@@ -1,4 +1,4 @@
-// app/admin/usuarios/page.tsx
+﻿// app/admin/usuarios/page.tsx
 
 "use client";
 
@@ -75,7 +75,7 @@ export default function GestionUsuariosPage() {
   const fetchData = async () => {
     setIsLoading(true);
     try {
-      // ✅ CSRF PROTECTION: httpOnly cookies se envían automáticamente
+      // PROTECCIÓN CSRF: httpOnly cookies se envían automáticamente
       const [usersRes, rolesRes] = await Promise.all([
         fetch("/api/usuarios", { credentials: "include" }),
         fetch("/api/roles", { credentials: "include" }),
@@ -163,7 +163,7 @@ export default function GestionUsuariosPage() {
 
   const handleToggleUserStatus = async (user: User) => {
     try {
-      // ✅ CSRF PROTECTION: httpOnly cookies se envían automáticamente
+      // PROTECCIÓN CSRF: httpOnly cookies se envían automáticamente
       const response = await fetch(`/api/usuarios/${user.id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
@@ -188,7 +188,7 @@ export default function GestionUsuariosPage() {
     event.preventDefault();
 
     try {
-      // ✅ CSRF PROTECTION: httpOnly cookies se envían automáticamente
+      // PROTECCIÓN CSRF: httpOnly cookies se envían automáticamente
       const response = await fetch("/api/usuarios", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -252,7 +252,7 @@ export default function GestionUsuariosPage() {
 
   return (
     <div className="space-y-6">
-      {/* Header Section - iOS Style */}
+      {/* Header Section - Estilo iOS */}
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div className="space-y-2">
           <h2 className="text-[28px] font-bold tracking-tight text-purple-900">
@@ -277,7 +277,7 @@ export default function GestionUsuariosPage() {
         </Button>
       </div>
 
-      {/* Formulario de Nuevo Usuario - iOS Style */}
+      {/* Formulario de Nuevo Usuario - Estilo iOS */}
       {showForm && (
         <Card className="border-white/40 bg-white/50 backdrop-blur-2xl shadow-[0_8px_32px_rgba(139,92,246,0.1)] rounded-[24px] overflow-hidden">
           <CardHeader className="bg-gradient-to-br from-purple-50/60 via-violet-50/40 to-purple-50/60 backdrop-blur-xl border-b border-purple-200/30 py-6 px-7">
@@ -399,7 +399,7 @@ export default function GestionUsuariosPage() {
         </Card>
       )}
 
-      {/* Filters Section - iOS Style */}
+      {/* Sección de Filtros - Estilo iOS */}
       <Card className="border-white/40 bg-white/50 backdrop-blur-2xl shadow-[0_8px_32px_rgba(139,92,246,0.06)] rounded-[24px] overflow-hidden">
         <CardContent className="p-5">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
@@ -457,7 +457,7 @@ export default function GestionUsuariosPage() {
         </CardContent>
       </Card>
 
-      {/* Users Table - iOS Style */}
+      {/* Tabla de Usuarios - Estilo iOS */}
       <Card className="border-white/40 bg-white/50 backdrop-blur-2xl shadow-[0_8px_32px_rgba(139,92,246,0.1)] rounded-[24px] overflow-hidden">
         <CardHeader className="bg-gradient-to-br from-purple-50/60 via-violet-50/40 to-purple-50/60 backdrop-blur-xl border-b border-purple-200/30 py-6 px-7">
           <div className="flex items-center justify-between">
@@ -475,7 +475,7 @@ export default function GestionUsuariosPage() {
           </div>
         </CardHeader>
         <CardContent className="p-0">
-          {/*TODO: Aunque en base de datos no lo tienes, es muy importante tener la fecha del registro y/o actualización */}
+          {/*POR HACER: Aunque en base de datos no lo tienes, es muy importante tener la fecha del registro y/o actualización */}
           <Table>
             <TableHeader className="bg-purple-50/30">
               <TableRow>
@@ -579,3 +579,4 @@ export default function GestionUsuariosPage() {
     </div>
   );
 }
+

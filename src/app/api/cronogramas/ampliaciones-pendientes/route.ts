@@ -1,4 +1,4 @@
-// app/api/cronogramas/ampliaciones-pendientes/route.ts
+﻿// app/api/cronogramas/ampliaciones-pendientes/route.ts
 
 import { NextResponse, NextRequest } from "next/server";
 import { Prisma } from "@prisma/client";
@@ -24,5 +24,5 @@ async function handleGET(request: NextRequest, user: JwtPayload) {
     }
 }
 
-// ✅ SEGURIDAD: Middleware centralizado con restricción de rol
+// SEGURIDAD: Middleware centralizado con restricción de rol
 export const GET = withAuthSimple(handleGET, ['encargado_fiscalizacion']);

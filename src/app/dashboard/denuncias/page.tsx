@@ -1,4 +1,4 @@
-// app/dashboard/denuncias/page.tsx
+﻿// app/dashboard/denuncias/page.tsx
 
 "use client";
 
@@ -44,7 +44,7 @@ export default function HistorialDenunciasPage() {
   useEffect(() => {
     const fetchAllDenuncias = async () => {
       try {
-        // ✅ CSRF PROTECTION: httpOnly cookies se envían automáticamente
+        // PROTECCIÓN CSRF: httpOnly cookies se envían automáticamente
         const response = await fetch('/api/denuncias', {
           credentials: 'include',
         });
@@ -104,7 +104,7 @@ export default function HistorialDenunciasPage() {
     setIsLoading(true);
 
     try {
-      // ✅ CSRF PROTECTION: httpOnly cookies se envían automáticamente
+      // PROTECCIÓN CSRF: httpOnly cookies se envían automáticamente
       const response = await fetch('/api/denuncias', {
         credentials: 'include',
       });

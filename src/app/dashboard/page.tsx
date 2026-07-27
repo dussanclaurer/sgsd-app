@@ -1,4 +1,4 @@
-// app/dashboard/page.tsx
+﻿// app/dashboard/page.tsx
 
 "use client";
 
@@ -12,6 +12,7 @@ import { LogOut, User, Shield, Menu, Bell, Search } from "lucide-react";
 import { useState } from "react";
 
 export default function DashboardPage() {
+  // 1. Contexto de Autenticación y Estado Local
   const { user, isLoading, logout } = useAuth();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
@@ -39,6 +40,7 @@ export default function DashboardPage() {
     );
   }
 
+  // 2. Utilidades de Interfaz (Estilos e íconos dinámicos según el rol)
   const getRoleBadgeColor = (rol: string) => {
     switch (rol) {
       case "tecnico_control":
@@ -63,10 +65,10 @@ export default function DashboardPage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-green-50 via-emerald-50 to-green-100">
-      {/* Header/Navbar - iOS Style */}
+      {/* 3. Barra Superior (Header) - Contiene Logo, Perfil del Usuario y Cerrar Sesión */}
       <header className="sticky top-0 z-50 border-b bg-white/70 backdrop-blur-2xl shadow-[0_1px_3px_rgba(16,185,129,0.08)] border-white/40">
         <div className="container flex h-[72px] items-center justify-between px-5 md:px-8">
-          {/* Logo and Brand - iOS Style */}
+          {/* Logo and Brand - Estilo iOS */}
           <div className="flex items-center gap-4">
             <div className="flex items-center gap-3.5">
               <div className="relative">
@@ -93,7 +95,7 @@ export default function DashboardPage() {
 
           {/* Desktop Navigation */}
           <div className="hidden md:flex items-center gap-6">
-            {/* User Info - iOS Style */}
+            {/* Información de Usuario - Estilo iOS */}
             {user && (
               <div className="flex items-center gap-4 pl-5 border-l border-green-200/40">
                 <div className="text-right">
@@ -119,7 +121,7 @@ export default function DashboardPage() {
               </div>
             )}
 
-            {/* Logout Button - iOS Style */}
+            {/* Logout Button - Estilo iOS */}
             <Button
               variant="outline"
               onClick={logout}
@@ -130,7 +132,7 @@ export default function DashboardPage() {
             </Button>
           </div>
 
-          {/* Mobile Menu Button */}
+          {/* Menú Móvil Button */}
           <div className="flex md:hidden items-center gap-2">
             <Button
               variant="ghost"
@@ -143,11 +145,11 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        {/* Mobile Menu - iOS Style */}
+        {/* Menú Móvil - Estilo iOS */}
         {isMobileMenuOpen && (
           <div className="md:hidden border-t border-green-200/30 bg-white/80 backdrop-blur-2xl animate-in slide-in-from-top-2 duration-300">
             <div className="container px-5 py-5 space-y-4">
-              {/* Search Bar - iOS Style */}
+              {/* Barra de Búsqueda - Estilo iOS */}
               <div className="relative">
                 <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 h-4 w-4 text-green-500/60" strokeWidth={2} />
                 <input
@@ -157,7 +159,7 @@ export default function DashboardPage() {
                 />
               </div>
 
-              {/* User Info - Mobile iOS Style */}
+              {/* Información de Usuario - Mobile Estilo iOS */}
               {user && (
                 <div className="flex items-center gap-3.5 p-4 bg-green-50/60 backdrop-blur-sm rounded-[16px]">
                   <div className="w-14 h-14 bg-gradient-to-br from-green-500 to-emerald-600 rounded-[16px] flex items-center justify-center text-white font-bold text-[18px] shadow-md">
@@ -183,7 +185,7 @@ export default function DashboardPage() {
                 </div>
               )}
 
-              {/* Mobile Actions - iOS Style */}
+              {/* Mobile Actions - Estilo iOS */}
               <div className="flex gap-3">
                 <Button
                   variant="outline"
@@ -208,7 +210,7 @@ export default function DashboardPage() {
 
       {/* Main Content */}
       <main className="container p-5 md:p-8">
-        {/* Welcome Banner - iOS Style with Glassmorphism */}
+        {/* Banner de Bienvenida - Estilo iOS with Glassmorphism */}
         <div className="mb-7 animate-in fade-in slide-in-from-top-3 duration-500">
           <div className="relative bg-gradient-to-br from-green-600 via-green-700 to-emerald-800 rounded-[24px] p-7 md:p-8 text-white shadow-[0_8px_32px_rgba(16,185,129,0.25)] overflow-hidden">
             {/* Glassmorphism overlay */}
@@ -240,12 +242,12 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        {/* Dashboard Content */}
+        {/* 4. Enrutamiento Condicional de Dashboards (Según el Rol del Usuario en Sesión) */}
         {user?.rol === "tecnico_control" && <TecnicoDashboard />}
         {user?.rol === "encargado_fiscalizacion" && <EncargadoDashboard />}
       </main>
 
-      {/* Footer - iOS Style */}
+      {/* Footer - Estilo iOS */}
       <footer className="border-t border-green-200/30 bg-white/60 backdrop-blur-xl mt-16">
         <div className="container px-5 md:px-8 py-8">
           <div className="flex flex-col md:flex-row justify-between items-center gap-5">
@@ -279,3 +281,4 @@ export default function DashboardPage() {
     </div>
   );
 }
+

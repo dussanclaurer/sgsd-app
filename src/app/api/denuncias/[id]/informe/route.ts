@@ -63,12 +63,12 @@ async function handlePOST(
       );
     }
 
-    // ✅ SEGURIDAD: Sanitizar campos de texto corto
+    // SEGURIDAD: Sanitizar campos de texto corto
     const destinatarioNombreSanitized = sanitizeText(destinatario_nombre || '');
     const destinatarioCargoSanitized = sanitizeText(destinatario_cargo || '');
     const referenciaSanitized = sanitizeText(referencia || '');
 
-    // ✅ SEGURIDAD: Validar y sanitizar campos de texto largo
+    // SEGURIDAD: Validar y sanitizar campos de texto largo
     const antecedentesCheck = sanitizeAndValidateLongText(antecedentes, 'Antecedentes');
     if (!antecedentesCheck.valid) return NextResponse.json({ error: antecedentesCheck.error }, { status: 400 });
 
@@ -130,6 +130,6 @@ async function handlePOST(
   }
 }
 
-// ✅ SEGURIDAD: Middleware centralizado
+// SEGURIDAD: Middleware centralizado
 export const GET = withAuth(handleGET);
 export const POST = withAuth(handlePOST);

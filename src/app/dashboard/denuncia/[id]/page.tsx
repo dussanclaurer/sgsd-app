@@ -83,10 +83,14 @@ interface InformeFinal {
 
 export default function DenunciaDetailPage() {
   const { user, isLoading: isAuthLoading } = useAuth();
+  
+  // 1. Estado Local: Datos principales (Denuncia, Evidencias, Informes)
   const [denuncia, setDenuncia] = useState<DenunciaDetalle | null>(null);
   const [evidencias, setEvidencias] = useState<Evidencia[]>([]);
   const [informe, setInforme] = useState<InformeFinal | null>(null);
   const [cronograma, setCronograma] = useState<Cronograma | null>(null);
+  
+  // 2. Estado Local: Control de UI y Formularios
   const router = useRouter();
   const params = useParams();
   const id = params.id as string;
@@ -97,6 +101,7 @@ export default function DenunciaDetailPage() {
   const [isRechazoDialogOpen, setIsRechazoDialogOpen] = useState(false);
   const [justificacionAmplacion, setJustificacionAmplacion] = useState('');
 
+  // 3. Efecto de Carga Inicial: Fetch de la denuncia y sus datos relacionados
   useEffect(() => {
     if (!id) return;
     const fetchData = async () => {
@@ -153,6 +158,7 @@ export default function DenunciaDetailPage() {
     fetchData();
   }, [id, router]);
 
+  // 4. Manejador de Acción: Actualizar el estado de la denuncia (Admitir/Rechazar)
   const handleUpdateState = async (newState: 'admitida' | 'rechazada') => {
     try {
       const response = await fetch(`/api/denuncias/${id}/estado`, {
@@ -420,7 +426,7 @@ export default function DenunciaDetailPage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-green-100 via-emerald-50 to-green-50">
-      {/* Header - iOS Style */}
+      {/* 5. Interfaz: Barra Superior (Header) con Código de Denuncia y Estado */}
       <header className="sticky top-0 z-10 border-b bg-white/70 backdrop-blur-2xl supports-[backdrop-filter]:bg-white/60 shadow-[0_1px_3px_rgba(16,185,129,0.08)] border-white/40">
         <div className="container flex h-[72px] items-center justify-between px-5 md:px-8">
           <Button 
@@ -454,7 +460,7 @@ export default function DenunciaDetailPage() {
       <main className="container grid md:grid-cols-3 gap-6 p-5 md:p-8">
         {/* Columna Izquierda: Proces */}
         <div className="md:col-span-2 space-y-6">
-          {/* Card de Información del Caso - iOS Style */}
+          {/* Card de Información del Caso - Estilo iOS */}
           <Card className="border-white/40 bg-white/50 backdrop-blur-2xl shadow-[0_8px_32px_rgba(16,185,129,0.08)] rounded-[24px] overflow-hidden animate-in fade-in slide-in-from-bottom-2 duration-500">
             <CardHeader className="bg-gradient-to-br from-green-50/60 via-emerald-50/40 to-green-50/60 backdrop-blur-xl border-b border-green-200/30 py-6 px-7">
               <CardTitle className="text-green-900 flex items-center gap-2.5 text-[20px] font-bold tracking-tight">
@@ -491,7 +497,7 @@ export default function DenunciaDetailPage() {
             </CardContent>
           </Card>
 
-          {/* Card de Acciones Pendientes - iOS Style Amber */}
+          {/* Card de Acciones Pendientes - Estilo iOS Amber */}
           {denuncia.estado === 'observacion' && userIsTecnico && (
             <Card className="border-white/40 bg-white/50 backdrop-blur-2xl shadow-[0_8px_32px_rgba(251,191,36,0.08)] rounded-[24px] overflow-hidden animate-in fade-in slide-in-from-bottom-2 duration-500">
               <CardHeader className="bg-gradient-to-br from-amber-50/60 via-orange-50/40 to-amber-50/60 backdrop-blur-xl border-b border-amber-200/30 py-6 px-7">
@@ -522,7 +528,7 @@ export default function DenunciaDetailPage() {
             </Card>
           )}
 
-          {/* Sistema de Tabs - iOS Style */}
+          {/* Sistema de Tabs - Estilo iOS */}
           {denuncia.estado === 'admitida' && (
             <Card className="border-white/40 bg-white/50 backdrop-blur-2xl shadow-[0_8px_32px_rgba(59,130,246,0.08)] rounded-[24px] overflow-hidden">
               <CardContent className="p-0">
@@ -546,7 +552,7 @@ export default function DenunciaDetailPage() {
                       </TabsTrigger>
                     </TabsList>
 
-                    {/* Contenido Pestaña 1: Planificación - iOS Style */}
+                    {/* Contenido Pestaña 1: Planificación - Estilo iOS */}
                     <TabsContent value="planificacion" className="p-7 space-y-6">
                       <div className="space-y-2">
                         <CardTitle className="text-blue-900 text-[20px] font-bold tracking-tight">Planificación y Cronograma</CardTitle>
@@ -742,7 +748,7 @@ export default function DenunciaDetailPage() {
                       )}
                     </TabsContent>
 
-                    {/* Contenido Pestaña 2: Evidencias - iOS Style */}
+                    {/* Contenido Pestaña 2: Evidencias - Estilo iOS */}
                     <TabsContent value="evidencias" className="p-7 space-y-6">
                       <div className="space-y-2">
                         <CardTitle className="text-blue-900 text-[20px] font-bold tracking-tight">Gestión de Evidencias</CardTitle>
@@ -911,9 +917,9 @@ export default function DenunciaDetailPage() {
           )}
         </div>
 
-        {/* Columna Derecha: Cards de Información y Acciones - iOS Style */}
+        {/* Columna Derecha: Cards de Información y Acciones - Estilo iOS */}
         <div className="space-y-6">
-          {/* Card de Plazos - iOS Style Purple */}
+          {/* Card de Plazos - Estilo iOS Purple */}
           {!isDenunciaAntigua && isCronogramaApproved && (
             <Card className="border-white/40 bg-white/50 backdrop-blur-2xl shadow-[0_8px_32px_rgba(147,51,234,0.08)] rounded-[24px] overflow-hidden animate-in fade-in slide-in-from-right-2 duration-500">
               <CardHeader className="bg-gradient-to-br from-purple-50/60 via-violet-50/40 to-purple-50/60 backdrop-blur-xl border-b border-purple-200/30 py-6 px-7">
@@ -1017,7 +1023,7 @@ export default function DenunciaDetailPage() {
             </Card>
           )}
 
-          {/* Card Informe de Rechazo - iOS Style Red */}
+          {/* Card Informe de Rechazo - Estilo iOS Red */}
           {denuncia.estado === 'rechazada' && (
             <Card className="border-white/40 bg-white/50 backdrop-blur-2xl shadow-[0_8px_32px_rgba(239,68,68,0.08)] rounded-[24px] overflow-hidden animate-in fade-in slide-in-from-right-2 duration-500">
               <CardHeader className="bg-gradient-to-br from-red-50/60 via-orange-50/40 to-red-50/60 backdrop-blur-xl border-b border-red-200/30 py-6 px-7">
@@ -1063,7 +1069,7 @@ export default function DenunciaDetailPage() {
             </Card>
           )}
 
-          {/* Card Informe Final - iOS Style Emerald */}
+          {/* Card Informe Final - Estilo iOS Emerald */}
           <Card className="border-white/40 bg-white/50 backdrop-blur-2xl shadow-[0_8px_32px_rgba(16,185,129,0.08)] rounded-[24px] overflow-hidden animate-in fade-in slide-in-from-right-2 duration-500">
             <CardHeader className="bg-gradient-to-br from-emerald-50/60 via-teal-50/40 to-emerald-50/60 backdrop-blur-xl border-b border-emerald-200/30 py-6 px-7">
               <CardTitle className="text-emerald-900 flex items-center gap-2.5 text-[20px] font-bold tracking-tight">
@@ -1112,7 +1118,7 @@ export default function DenunciaDetailPage() {
             </CardContent>
           </Card>
 
-          {/* Card Involucrados - iOS Style Slate */}
+          {/* Card Involucrados - Estilo iOS Slate */}
           <Card className="border-white/40 bg-white/50 backdrop-blur-2xl shadow-[0_8px_32px_rgba(100,116,139,0.06)] rounded-[24px] overflow-hidden animate-in fade-in slide-in-from-right-2 duration-500">
             <CardHeader className="bg-gradient-to-br from-slate-50/60 via-gray-50/40 to-slate-50/60 backdrop-blur-xl border-b border-slate-200/30 py-6 px-7">
               <CardTitle className="text-slate-900 flex items-center gap-2.5 text-[20px] font-bold tracking-tight">
@@ -1165,7 +1171,7 @@ export default function DenunciaDetailPage() {
         </div>
       </main>
 
-      {/* Dialog Rechazo - iOS Style */}
+      {/* Dialog Rechazo - Estilo iOS */}
       <Dialog open={isRechazoDialogOpen} onOpenChange={setIsRechazoDialogOpen}>
         <DialogContent className="max-w-2xl border-white/40 bg-white/95 backdrop-blur-2xl rounded-[20px] shadow-[0_8px_32px_rgba(239,68,68,0.15)]">
           <DialogHeader>
@@ -1192,7 +1198,7 @@ export default function DenunciaDetailPage() {
         </DialogContent>
       </Dialog>
 
-      {/* Dialog Ampliación - iOS Style */}
+      {/* Dialog Ampliación - Estilo iOS */}
       <Dialog open={isExtensionDialogOpen} onOpenChange={setIsExtensionDialogOpen}>
         <DialogContent className="sm:max-w-[425px] border-white/40 bg-white/95 backdrop-blur-2xl rounded-[20px] shadow-[0_8px_32px_rgba(147,51,234,0.15)]">
           <DialogHeader>

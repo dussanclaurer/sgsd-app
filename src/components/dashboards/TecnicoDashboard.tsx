@@ -1,4 +1,4 @@
-// components/dashboards/TecnicoDashboard.tsx
+﻿// components/dashboards/TecnicoDashboard.tsx
 
 "use client";
 
@@ -60,7 +60,7 @@ export default function TecnicoDashboard() {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        // ✅ CSRF PROTECTION: httpOnly cookies se envían automáticamente
+        // PROTECCIÓN CSRF: httpOnly cookies se envían automáticamente
         const [statsRes, denunciasRes] = await Promise.all([
           fetch("/api/denuncias/stats", {
             credentials: 'include', // ← Enviar httpOnly cookies
@@ -362,3 +362,4 @@ export default function TecnicoDashboard() {
     </div>
   );
 }
+

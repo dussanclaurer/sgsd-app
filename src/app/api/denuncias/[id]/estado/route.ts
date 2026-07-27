@@ -40,5 +40,5 @@ async function handlePATCH(
   }
 }
 
-// ✅ SEGURIDAD: Middleware centralizado
+// SEGURIDAD: Middleware centralizado
 export const PATCH = withAuth(handlePATCH);

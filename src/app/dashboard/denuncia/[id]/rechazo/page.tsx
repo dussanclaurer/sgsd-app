@@ -38,7 +38,7 @@ export default function RechazoPage() {
 
         setIsSubmitting(true);
         try {
-            // ✅ CSRF PROTECTION: httpOnly cookies se envían automáticamente
+            // PROTECCIÓN CSRF: httpOnly cookies se envían automáticamente
             const response = await fetch(`/api/denuncias/${params.id}/informe-rechazo`, {
                 method: 'POST', // Changed from PATCH to POST
                 headers: {

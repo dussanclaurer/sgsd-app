@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Middleware de Autenticación y Autorización
  * 
  * SEGURIDAD: Este módulo centraliza toda la lógica de autenticación
@@ -19,7 +19,7 @@ export interface JwtPayload {
 
 /**
  * Verifica y decodifica un token JWT
- * ✅ SEGURIDAD: JWT_SECRET validado en lib/init.ts
+ * SEGURIDAD: JWT_SECRET validado en lib/init.ts
  * 
  * @param token - Token JWT a verificar
  * @returns Payload decodificado o null si es inválido
@@ -41,13 +41,13 @@ export function verifyToken(token: string): JwtPayload | null {
  * @returns Token extraído o null si no existe
  */
 export function extractTokenFromRequest(request: NextRequest): string | null {
-  // ✅ CSRF PROTECTION: Prioridad 1 - Leer de httpOnly cookie (nuevo sistema seguro)
+  // PROTECCIÓN CSRF: Prioridad 1 - Leer de httpOnly cookie (nuevo sistema seguro)
   const cookieToken = request.cookies.get('authToken')?.value;
   if (cookieToken) {
     return cookieToken;
   }
 
-  // ⚠️ FALLBACK: Leer de Authorization header (compatibilidad temporal)
+  // ATENCIÓN: FALLBACK: Leer de Authorization header (compatibilidad temporal)
   const authHeader = request.headers.get('Authorization');
   
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
@@ -152,7 +152,7 @@ export function withAuth<TParams = any>(
     request: NextRequest,
     context: { params: TParams }
   ): Promise<NextResponse> => {
-    // 0. CSRF Protection: Para requests mutantes, validar origen
+    // 0. PROTECCIÓN CSRF: Para requests mutantes, validar origen
     const method = request.method;
     if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(method)) {
       if (!validateOrigin(request)) {
@@ -219,7 +219,7 @@ export function withAuthSimple(
   allowedRoles?: string[]
 ) {
   return async (request: NextRequest): Promise<NextResponse> => {
-    // 0. CSRF Protection: Para requests mutantes, validar origen
+    // 0. PROTECCIÓN CSRF: Para requests mutantes, validar origen
     const method = request.method;
     if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(method)) {
       if (!validateOrigin(request)) {
@@ -287,3 +287,4 @@ export function withAuthSimple(
 export function isOwnerOrAdmin(user: JwtPayload, resourceOwnerId: string): boolean {
   return user.userId === resourceOwnerId || user.rol === 'administrador';
 }
+

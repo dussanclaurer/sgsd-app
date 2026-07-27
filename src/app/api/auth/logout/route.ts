@@ -1,11 +1,11 @@
-// app/api/auth/logout/route.ts
+﻿// app/api/auth/logout/route.ts
 import { NextResponse, NextRequest } from "next/server";
 
 /**
  * POST /api/auth/logout
  * Elimina la cookie de autenticación
  * 
- * ✅ CSRF PROTECTION: Cookie httpOnly es eliminada
+ * PROTECCIÓN CSRF: Cookie httpOnly es eliminada
  */
 export async function POST(request: NextRequest) {
   const response = NextResponse.json({ success: true });
@@ -21,3 +21,4 @@ export async function POST(request: NextRequest) {
 
   return response;
 }
+

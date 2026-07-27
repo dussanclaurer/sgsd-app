@@ -1,37 +1,39 @@
-# docker-compose.yml
+# DOCKER COMPOSE - SGSD
+# Levanta 2 servicios: base de datos PostgreSQL + app Next.js
+# Uso: docker-compose up --build -d
 
 services:
+  # --- BASE DE DATOS ---
   db:
     image: postgres:15-alpine
     restart: always
     environment:
       - POSTGRES_USER=postgres
-      - POSTGRES_PASSWORD=12345678
+      - POSTGRES_PASSWORD=12345678     # ⚠️ Cambiar en producción
       - POSTGRES_DB=sgsd
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - postgres_data:/var/lib/postgresql/data  # Persistencia de datos
     ports:
-      - "5434:5432"
+      - "5434:5432"  # Acceso local en puerto 5434
 
+  # --- APLICACIÓN NEXT.JS ---
   app:
     build:
       context: .
-      args:
+      args:  # Variables para compilación (Prisma + Next.js)
         - DATABASE_URL=postgresql://postgres:12345678@db:5432/sgsd?connect_timeout=300
         - JWT_SECRET=4JFWlkbQk+1nmwBNx+Mf0YLO37CYVb76NQTEtMDgzfp7LpodpWHJbypADm1vGV+al5BGKtioX3HVjCAtNsLOJA==
     container_name: sgsd_app
     restart: always
     ports:
-      - "3001:3000"
+      - "3001:3000"  # App accesible en http://localhost:3001
     depends_on:
-      - db
-    environment:
+      - db  # Crea el contenedor db antes que app
+    environment:  # Variables de runtime
       - NODE_ENV=production
       - DATABASE_URL=postgresql://postgres:12345678@db:5432/sgsd?connect_timeout=300
       - JWT_SECRET=4JFWlkbQk+1nmwBNx+Mf0YLO37CYVb76NQTEtMDgzfp7LpodpWHJbypADm1vGV+al5BGKtioX3HVjCAtNsLOJA==
-      # SECURE_COOKIE=false: requerido cuando el acceso es por HTTP (sin SSL/HTTPS)
-      # Cambiar a 'true' cuando se configure un certificado SSL/HTTPS en el servidor
-      - SECURE_COOKIE=false
+      - SECURE_COOKIE=false  # Cambiar a true cuando se configure HTTPS
 
 volumes:
-  postgres_data:
+  postgres_data:  # Volumen persistente para datos de PostgreSQL

@@ -45,5 +45,5 @@ async function handlePUT(
   }
 }
 
-// ✅ SEGURIDAD: Middleware centralizado con restricción de rol
+// SEGURIDAD: Middleware centralizado con restricción de rol
 export const PUT = withAuth(handlePUT, ['administrador']);

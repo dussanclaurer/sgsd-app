@@ -110,7 +110,7 @@ export default function InformeFinalPage() {
     setIsLoading(true);
 
     try {
-      // ✅ CSRF PROTECTION: httpOnly cookies se envían automáticamente
+      // PROTECCIÓN CSRF: httpOnly cookies se envían automáticamente
       const response = await fetch(`/api/denuncias/${id}/informe`, {
         method: "POST",
         headers: {
@@ -146,7 +146,7 @@ export default function InformeFinalPage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-emerald-100 via-teal-50 to-emerald-50">
-      {/* Header - iOS Style */}
+      {/* Header - Estilo iOS */}
       <header className="sticky top-0 z-10 border-b bg-white/70 backdrop-blur-2xl supports-[backdrop-filter]:bg-white/60 shadow-[0_1px_3px_rgba(16,185,129,0.08)] border-white/40">
         <div className="container flex h-[72px] items-center justify-between px-5 md:px-8">
           <Button
@@ -195,7 +195,7 @@ export default function InformeFinalPage() {
             </CardHeader>
 
             <CardContent className="p-8 space-y-8">
-              {/* Alerta Informativa - iOS Style */}
+              {/* Alerta Informativa - Estilo iOS */}
               <div className="bg-blue-50/60 backdrop-blur-sm border border-blue-200/40 rounded-[16px] p-5">
                 <div className="flex items-start gap-3">
                   <AlertTriangle className="h-5 w-5 text-blue-600 mt-0.5 flex-shrink-0" strokeWidth={1.8} />
@@ -216,7 +216,7 @@ export default function InformeFinalPage() {
                 </div>
               </div>
 
-              {/* Sección 1: Encabezado del Informe - iOS Style */}
+              {/* Sección 1: Encabezado del Informe - Estilo iOS */}
               <div className="space-y-6">
                 <div className="flex items-center gap-2.5">
                   <FileText className="h-5 w-5 text-emerald-600" strokeWidth={1.8} />
@@ -280,7 +280,7 @@ export default function InformeFinalPage() {
 
               <Separator className="bg-emerald-300/30" />
 
-              {/* Sección 2: Cuerpo del Informe - iOS Style */}
+              {/* Sección 2: Cuerpo del Informe - Estilo iOS */}
               <div className="space-y-7">
                 {/* 1. Antecedentes - Blue */}
                 <div className="space-y-3">
@@ -406,7 +406,7 @@ export default function InformeFinalPage() {
                 </div>
               </div>
 
-              {/* Botones de Acción - iOS Style */}
+              {/* Botones de Acción - Estilo iOS */}
               <div className="flex flex-col sm:flex-row gap-4 pt-6 border-t border-emerald-300/30">
                 <Button
                   type="button"
@@ -430,7 +430,7 @@ export default function InformeFinalPage() {
                 </Button>
               </div>
 
-              {/* Información Final - iOS Style */}
+              {/* Información Final - Estilo iOS */}
               <div className="text-center">
                 <div className="flex items-center justify-center gap-2.5 text-[13px] text-emerald-700/60">
                   <Scale className="h-4 w-4" strokeWidth={1.8} />
@@ -445,7 +445,7 @@ export default function InformeFinalPage() {
         </form>
       </main>
 
-      {/* AlertDialog - iOS Style */}
+      {/* AlertDialog - Estilo iOS */}
       <AlertDialog open={showConfirmDialog} onOpenChange={setShowConfirmDialog}>
         <AlertDialogContent className="border-white/40 bg-white/95 backdrop-blur-2xl rounded-[20px] shadow-[0_8px_32px_rgba(16,185,129,0.15)]">
           <AlertDialogHeader>

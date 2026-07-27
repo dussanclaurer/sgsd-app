@@ -50,7 +50,7 @@ async function handlePOST(
     const { id: denunciaId } = await params;
     const { descripcion_actividades } = await request.json();
 
-    // ✅ SEGURIDAD: Validar y sanitizar descripción
+    // SEGURIDAD: Validar y sanitizar descripción
     const validationResult = sanitizeAndValidateLongText(
       descripcion_actividades,
       'Descripción de actividades'
@@ -110,7 +110,7 @@ async function handlePATCH(
     const { id: denunciaId } = await params;
     const { descripcion_actividades } = await request.json();
 
-    // ✅ SEGURIDAD: Validar y sanitizar descripción
+    // SEGURIDAD: Validar y sanitizar descripción
     const validationResult = sanitizeAndValidateLongText(
       descripcion_actividades,
       'Descripción de actividades'
@@ -151,7 +151,7 @@ async function handlePATCH(
   }
 }
 
-// ✅ SEGURIDAD: Middleware centralizado
+// SEGURIDAD: Middleware centralizado
 export const GET = withAuth(handleGET);
 export const POST = withAuth(handlePOST);
 export const PATCH = withAuth(handlePATCH);

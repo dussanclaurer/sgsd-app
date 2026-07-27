@@ -59,44 +59,50 @@ export default function EncargadoDashboard() {
   const [cronogramas, setCronogramas] = useState<TareaPendiente[]>([]);
   const [ampliaciones, setAmpliaciones] = useState<TareaPendiente[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+
+  const fetchTareas = async (showMainLoading = true) => {
+    if (showMainLoading) setIsLoading(true);
+    else setIsRefreshing(true);
+    
+    try {
+      // PROTECCIÓN CSRF: httpOnly cookies se envían automáticamente  
+      const [cronoRes, ampRes, denunciasRes] = await Promise.all([
+        fetch("/api/cronogramas/pendientes", {
+          credentials: 'include', // ← Enviar httpOnly cookies
+        }),
+        fetch("/api/cronogramas/ampliaciones-pendientes", {
+          credentials: 'include', // ← Enviar httpOnly cookies
+        }),
+        fetch("/api/denuncias?limit=5", {
+          credentials: 'include', // ← Enviar httpOnly cookies
+        }),
+      ]);
+
+      if (!cronoRes.ok || !ampRes.ok) {
+        throw new Error("Error al cargar las tareas pendientes.");
+      }
+
+      const cronoData = await cronoRes.json();
+      const ampData = await ampRes.json();
+      const denunciasData = await denunciasRes.json();
+
+      setCronogramas(cronoData);
+      setAmpliaciones(ampData);
+      setDenunciasRecientes(denunciasData);
+    } catch (error) {
+      if (error instanceof Error) {
+        console.error(error.message);
+        toast.error(error.message);
+      }
+    } finally {
+      setIsLoading(false);
+      setIsRefreshing(false);
+    }
+  };
 
   useEffect(() => {
-    const fetchTareas = async () => {
-      try {
-        // ✅ CSRF PROTECTION: httpOnly cookies se envían automáticamente  
-        const [cronoRes, ampRes, denunciasRes] = await Promise.all([
-          fetch("/api/cronogramas/pendientes", {
-            credentials: 'include', // ← Enviar httpOnly cookies
-          }),
-          fetch("/api/cronogramas/ampliaciones-pendientes", {
-            credentials: 'include', // ← Enviar httpOnly cookies
-          }),
-          fetch("/api/denuncias?limit=5", {
-            credentials: 'include', // ← Enviar httpOnly cookies
-          }),
-        ]);
-
-        if (!cronoRes.ok || !ampRes.ok) {
-          throw new Error("Error al cargar las tareas pendientes.");
-        }
-
-        const cronoData = await cronoRes.json();
-        const ampData = await ampRes.json();
-        const denunciasData = await denunciasRes.json();
-
-        setCronogramas(cronoData);
-        setAmpliaciones(ampData);
-        setDenunciasRecientes(denunciasData);
-      } catch (error) {
-        if (error instanceof Error) {
-          console.error(error.message);
-          toast.error(error.message);
-        }
-      } finally {
-        setIsLoading(false);
-      }
-    };
-    fetchTareas();
+    fetchTareas(true);
   }, []);
 
   const getStatusVariant = (status: string) => {
@@ -144,7 +150,7 @@ export default function EncargadoDashboard() {
 
   return (
     <div className="space-y-6 pb-8">
-      {/* Header Section - iOS Style */}
+      {/* Header Section - Estilo iOS */}
       <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-5 animate-in fade-in slide-in-from-top-4 duration-500">
         <div className="space-y-2">
           <h2 className="text-[32px] font-bold tracking-tight text-green-900 leading-tight">
@@ -167,15 +173,17 @@ export default function EncargadoDashboard() {
           </Button>
           <Button
             variant="outline"
+            onClick={() => fetchTareas(false)}
+            disabled={isRefreshing}
             className="border-green-300/40 bg-white/60 backdrop-blur-sm text-green-700 hover:bg-green-50/80 hover:border-green-400/60 h-[44px] rounded-[12px] shadow-sm hover:shadow-md transition-all duration-300 text-[14px] font-semibold px-4"
           >
-            <RefreshCw className="mr-2 h-4 w-4" strokeWidth={2} />
-            <span className="tracking-wide">Actualizar</span>
+            <RefreshCw className={`mr-2 h-4 w-4 ${isRefreshing ? "animate-spin" : ""}`} strokeWidth={2} />
+            <span className="tracking-wide">{isRefreshing ? "Actualizando..." : "Actualizar"}</span>
           </Button>
         </div>
       </div>
 
-      {/* Stats Overview - iOS Style with Frosted Glass */}
+      {/* Stats Overview - Estilo iOS with Frosted Glass */}
       <div className="grid gap-4 md:grid-cols-3 animate-in fade-in slide-in-from-bottom-2 duration-500">
         <Card className="bg-amber-50/40 backdrop-blur-xl border-white/50 shadow-[0_4px_16px_rgba(0,0,0,0.06)] transition-all duration-300 hover:shadow-[0_8px_24px_rgba(0,0,0,0.1)] hover:scale-[1.02] hover:-translate-y-0.5 rounded-[20px] overflow-hidden">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3 pt-5 px-5">
@@ -235,7 +243,7 @@ export default function EncargadoDashboard() {
         </Card>
       </div>
 
-      {/* Cronogramas Pendientes - iOS Style */}
+      {/* Cronogramas Pendientes - Estilo iOS */}
       <Card className="border-white/40 bg-white/50 backdrop-blur-2xl shadow-[0_8px_32px_rgba(251,191,36,0.08)] rounded-[24px] overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-700">
         <CardHeader className="bg-gradient-to-br from-amber-50/60 via-orange-50/40 to-amber-50/60 backdrop-blur-xl border-b border-amber-200/30 py-6 px-7">
           <div className="flex items-center justify-between">
@@ -339,7 +347,7 @@ export default function EncargadoDashboard() {
         </CardContent>
       </Card>
 
-      {/* Ampliaciones Pendientes - iOS Style */}
+      {/* Ampliaciones Pendientes - Estilo iOS */}
       <Card className="border-white/40 bg-white/50 backdrop-blur-2xl shadow-[0_8px_32px_rgba(59,130,246,0.08)] rounded-[24px] overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-700">
         <CardHeader className="bg-gradient-to-br from-blue-50/60 via-cyan-50/40 to-blue-50/60 backdrop-blur-xl border-b border-blue-200/30 py-6 px-7">
           <div className="flex items-center justify-between">
@@ -443,7 +451,7 @@ export default function EncargadoDashboard() {
         </CardContent>
       </Card>
 
-      {/* Denuncias Recientes - iOS Style */}
+      {/* Denuncias Recientes - Estilo iOS */}
       <Card className="border-white/40 bg-white/50 backdrop-blur-2xl shadow-[0_8px_32px_rgba(16,185,129,0.08)] rounded-[24px] overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-700">
         <CardHeader className="bg-gradient-to-br from-green-50/60 via-emerald-50/40 to-green-50/60 backdrop-blur-xl border-b border-green-200/30 py-6 px-7">
           <div className="flex items-center justify-between">
@@ -569,3 +577,4 @@ export default function EncargadoDashboard() {
     </div>
   );
 }
+

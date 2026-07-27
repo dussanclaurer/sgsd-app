@@ -42,7 +42,7 @@ async function handleGET(
       );
     }
 
-    // ✅ SEGURIDAD: Verificar permisos
+    // SEGURIDAD: Verificar permisos
     // Solo el fiscalizador asignado, el usuario que subió el archivo, o un admin pueden descargar
     const isOwner = evidencia.subido_por_id === user.userId;
     const isFiscalizador = evidencia.denuncia.fiscalizador_asignado_id === user.userId;
@@ -80,10 +80,10 @@ async function handleGET(
         // Forzar descarga con el nombre original (sanitizado) con soporte UTF-8
         "Content-Disposition": `attachment; filename="${evidencia.nombre_archivo}"; filename*=UTF-8''${encodeURIComponent(evidencia.nombre_archivo || "evidencia")}`,
         
-        // ✅ SEGURIDAD: Prevenir que el navegador ejecute el archivo
+        // SEGURIDAD: Prevenir que el navegador ejecute el archivo
         "X-Content-Type-Options": "nosniff",
         
-        // ✅ SEGURIDAD: Prevenir que el archivo se cargue en iframe
+        // SEGURIDAD: Prevenir que el archivo se cargue en iframe
         "X-Frame-Options": "DENY",
         
         // Tamaño del archivo
@@ -101,5 +101,5 @@ async function handleGET(
   }
 }
 
-// ✅ SEGURIDAD: Middleware centralizado
+// SEGURIDAD: Middleware centralizado
 export const GET = withAuth(handleGET);

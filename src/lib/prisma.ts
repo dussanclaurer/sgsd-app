@@ -1,8 +1,8 @@
-// src/lib/prisma.ts
+﻿// src/lib/prisma.ts
 /**
  * Cliente Prisma centralizado con patrón Singleton
  * 
- * ✅ SEGURIDAD: Previene la creación de múltiples instancias de PrismaClient
+ * SEGURIDAD: Previene la creación de múltiples instancias de PrismaClient
  * que pueden agotar las conexiones disponibles a la base de datos.
  * 
  * En desarrollo, se reutiliza la instancia global para evitar problemas
@@ -27,3 +27,4 @@ if (process.env.NODE_ENV !== 'production') {
 }
 
 export default prisma;
+

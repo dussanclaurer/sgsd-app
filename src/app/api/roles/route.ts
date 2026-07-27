@@ -1,4 +1,4 @@
-import { NextResponse, NextRequest } from "next/server";
+﻿import { NextResponse, NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { withAuth, withAuthSimple, JwtPayload } from "@/lib/auth";
 
@@ -21,5 +21,6 @@ async function handleGET(request: NextRequest, user: JwtPayload) {
   }
 }
 
-// ✅ SEGURIDAD: Middleware centralizado con restricción de rol
+// SEGURIDAD: Middleware centralizado con restricción de rol
 export const GET = withAuthSimple(handleGET, ['administrador']);
+

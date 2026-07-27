@@ -1,4 +1,4 @@
-// src/contexts/AuthContext.tsx
+﻿// src/contexts/AuthContext.tsx
 
 "use client";
 
@@ -31,14 +31,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [isLoading, setIsLoading] = useState(true);
   const router = useRouter();
 
-  // ✅ CSRF PROTECTION: Verificar sesión al montar (cookie httpOnly se envía automáticamente)
+  // PROTECCIÓN CSRF: Verificar sesión al montar (cookie httpOnly se envía automáticamente)
   useEffect(() => {
     checkAuth();
   }, []);
 
   const checkAuth = async () => {
     try {
-      // ✅ CSRF PROTECTION: Cookie httpOnly se envía automáticamente, sin acceso desde JS
+      // PROTECCIÓN CSRF: Cookie httpOnly se envía automáticamente, sin acceso desde JS
       const response = await fetch('/api/auth/me', {
         credentials: 'include', // ← CRÍTICO: enviar httpOnly cookies
       });
@@ -77,7 +77,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       const data = await response.json();
       
-      // ✅ CSRF PROTECTION: NO guardamos token en localStorage (está en httpOnly cookie)
+      // PROTECCIÓN CSRF: NO guardamos token en localStorage (está en httpOnly cookie)
       const userFromResponse = data.user;
       setUser({
         id: userFromResponse.id,
@@ -99,7 +99,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logout = async () => {
     try {
-      // ✅ CSRF PROTECTION: Llamar endpoint para eliminar httpOnly cookie
+      // PROTECCIÓN CSRF: Llamar endpoint para eliminar httpOnly cookie
       await fetch('/api/auth/logout', {
         method: 'POST',
         credentials: 'include', // ← CRÍTICO: enviar cookie para eliminarla

@@ -1,4 +1,4 @@
-import { NextResponse, NextRequest } from "next/server";
+﻿import { NextResponse, NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
@@ -6,13 +6,13 @@ import { checkLoginRateLimit, resetLoginAttempts } from "@/lib/rateLimit";
 
 export async function POST(request: NextRequest) {
   try {
-    // ✅ SEGURIDAD: Obtener IP del cliente
+    // SEGURIDAD: Obtener IP del cliente
     const ip =
       request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
       request.headers.get("x-real-ip") ||
       "unknown";
 
-    // ✅ SEGURIDAD: Verificar rate limit ANTES de procesar credenciales
+    // SEGURIDAD: Verificar rate limit ANTES de procesar credenciales
     const rateLimitResult = checkLoginRateLimit(ip);
 
     if (!rateLimitResult.allowed) {
@@ -72,7 +72,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // ✅ SEGURIDAD: Generar token
+    // SEGURIDAD: Generar token
     const JWT_SECRET = process.env.JWT_SECRET!;
     const token = jwt.sign(
       { userId: user.id, nombre: user.nombre, rol: user.rol.nombre },
@@ -80,7 +80,7 @@ export async function POST(request: NextRequest) {
       { expiresIn: "8h" },
     );
 
-    // ✅ CSRF PROTECTION: Establecer JWT en httpOnly cookie
+    // PROTECCIÓN CSRF: Establecer JWT en httpOnly cookie
     const response = NextResponse.json({
       user: {
         id: user.id,
@@ -102,7 +102,7 @@ export async function POST(request: NextRequest) {
       path: "/",
     });
 
-    // ✅ SEGURIDAD: Resetear contador de intentos tras login exitoso
+    // SEGURIDAD: Resetear contador de intentos tras login exitoso
     resetLoginAttempts(ip);
 
     return response;
@@ -114,3 +114,4 @@ export async function POST(request: NextRequest) {
     );
   }
 }
+

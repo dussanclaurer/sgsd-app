@@ -18,7 +18,7 @@ async function handlePATCH(
   try {
     const { motivo_rechazo } = await request.json();
     
-    // ✅ SEGURIDAD: Validar y sanitizar motivo_rechazo
+    // SEGURIDAD: Validar y sanitizar motivo_rechazo
     const motivoCheck = sanitizeAndValidateLongText(motivo_rechazo, 'Motivo de rechazo');
     
     if (!motivoCheck.valid) {
@@ -47,5 +47,5 @@ async function handlePATCH(
   }
 }
 
-// ✅ SEGURIDAD: Middleware centralizado
+// SEGURIDAD: Middleware centralizado
 export const PATCH = withAuth(handlePATCH);

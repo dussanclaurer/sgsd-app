@@ -83,5 +83,5 @@ async function handlePATCH(
   }
 }
 
-// ✅ SEGURIDAD: Middleware centralizado con restricción de rol
+// SEGURIDAD: Middleware centralizado con restricción de rol
 export const PATCH = withAuth(handlePATCH, ['encargado_fiscalizacion']);

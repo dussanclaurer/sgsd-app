@@ -86,11 +86,11 @@ async function handlePOST(
       );
     }
 
-    // ✅ SEGURIDAD: Convertir a buffer para validación
+    // SEGURIDAD: Convertir a buffer para validación
     const bytes = await file.arrayBuffer();
     const buffer = Buffer.from(bytes);
 
-    // ✅ SEGURIDAD: Validar archivo (magic bytes, tipo, tamaño)
+    // SEGURIDAD: Validar archivo (magic bytes, tipo, tamaño)
     const validation = await validateUploadedFile(buffer, file.name, file.size);
     
     if (!validation.valid) {
@@ -100,15 +100,15 @@ async function handlePOST(
       );
     }
 
-    // ✅ SEGURIDAD: Usar directorio PRIVADO (no public/)
+    // SEGURIDAD: Usar directorio PRIVADO (no public/)
     const uploadDir = path.join(process.cwd(), UPLOAD_DIR);
     await fs.mkdir(uploadDir, { recursive: true });
     
-    // ✅ SEGURIDAD: Usar nombre generado de forma segura
+    // SEGURIDAD: Usar nombre generado de forma segura
     const filePath = path.join(uploadDir, validation.safeFileName!);
     await fs.writeFile(filePath, buffer);
 
-    // ✅ SEGURIDAD: Sanitizar nombre original para mostrar
+    // SEGURIDAD: Sanitizar nombre original para mostrar
     const sanitizedOriginalName = sanitizeFileName(file.name);
 
     // Guardar en BD con información validada
@@ -135,6 +135,6 @@ async function handlePOST(
   }
 }
 
-// ✅ SEGURIDAD: Middleware centralizado
+// SEGURIDAD: Middleware centralizado
 export const GET = withAuth(handleGET);
 export const POST = withAuth(handlePOST);

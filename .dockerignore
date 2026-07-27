@@ -1,6 +1,7 @@
-.env
-.next
-node_modules
-.git
-Dockerfile
+# DOCKERIGNORE - Archivos excluidos del build de Docker
+.env              # Secretos, no deben ir en la imagen
+.next             # Se regenera en el build
+node_modules      # Se reinstalan en el contenedor
+.git              # Historial innecesario en producción
+Dockerfile        # No necesario dentro de la imagen
 docker-compose.yml

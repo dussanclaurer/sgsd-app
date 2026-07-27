@@ -393,5 +393,5 @@ async function handleGET(
   }
 }
 
-// ✅ SEGURIDAD: Middleware centralizado
+// SEGURIDAD: Middleware centralizado
 export const GET = withAuth(handleGET);

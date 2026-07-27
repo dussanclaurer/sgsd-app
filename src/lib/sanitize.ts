@@ -1,8 +1,8 @@
-// src/lib/sanitize.ts
+﻿// src/lib/sanitize.ts
 /**
  * Librería de Sanitización de Entrada
  * 
- * ✅ SEGURIDAD: Previene ataques XSS (Cross-Site Scripting) sanitizando
+ * SEGURIDAD: Previene ataques XSS (Cross-Site Scripting) sanitizando
  * todas las entradas de usuario antes de almacenarlas en la base de datos.
  * 
  * IMPORTANTE: Esta sanitización es una capa adicional de seguridad.
@@ -141,3 +141,4 @@ export function sanitizeAndValidateLongText(
     sanitized,
   };
 }
+

@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Validación de Variables de Entorno Obligatorias
  * 
  * Este módulo asegura que todas las variables de entorno críticas
@@ -115,7 +115,7 @@ function validateDatabaseURL(url: string): void {
   // Advertencia si no usa SSL (solo advertencia, no error)
   if (!url.includes('sslmode=require') && !url.includes('ssl=true')) {
     console.warn(
-      `⚠️  ADVERTENCIA: DATABASE_URL no especifica SSL. ` +
+      `ATENCIÓN:  ADVERTENCIA: DATABASE_URL no especifica SSL. ` +
       `Considera agregar '?sslmode=require' para mayor seguridad.`
     );
   }
@@ -131,3 +131,4 @@ export function getEnvConfig(): EnvConfig {
     DATABASE_URL: process.env.DATABASE_URL!,
   };
 }
+

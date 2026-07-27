@@ -53,7 +53,7 @@ export default function VerInformeFinalPage() {
     if (!id) return;
     const fetchInforme = async () => {
       try {
-        // ✅ CSRF PROTECTION: httpOnly cookies se envían automáticamente
+        // PROTECCIÓN CSRF: httpOnly cookies se envían automáticamente
         const response = await fetch(`/api/denuncias/${id}/informe`, {
           credentials: 'include',
         });
@@ -80,7 +80,7 @@ export default function VerInformeFinalPage() {
     toast.info("Generando PDF...");
 
     try {
-      // ✅ CSRF PROTECTION: httpOnly cookies se envían automáticamente
+      // PROTECCIÓN CSRF: httpOnly cookies se envían automáticamente
       const response = await fetch(`/api/denuncias/${id}/informe/export`, {
         credentials: 'include',
       });
@@ -160,7 +160,7 @@ export default function VerInformeFinalPage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-emerald-100 via-teal-50 to-emerald-50 print:bg-white">
-      {/* Header - iOS Style */}
+      {/* Header - Estilo iOS */}
       <header className="sticky top-0 z-10 border-b bg-white/70 backdrop-blur-2xl supports-[backdrop-filter]:bg-white/60 shadow-[0_1px_3px_rgba(16,185,129,0.08)] border-white/40 print:hidden">
         <div className="container flex h-[72px] items-center justify-between px-5 md:px-8">
           <Button
@@ -362,7 +362,7 @@ export default function VerInformeFinalPage() {
               </div>
             </section>
 
-            {/* Información de Cierre - iOS Style */}
+            {/* Información de Cierre - Estilo iOS */}
             <div className="border-t border-emerald-300/30 pt-6 mt-8 print:border-t print:border-gray-300">
               <div className="flex flex-col sm:flex-row justify-between items-center text-[13px] text-emerald-700/60 print:text-gray-600">
                 <div className="flex items-center gap-2.5">

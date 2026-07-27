@@ -1,4 +1,4 @@
-// app/api/auth/me/route.ts
+﻿// app/api/auth/me/route.ts
 import { NextRequest, NextResponse } from "next/server";
 import { withAuthSimple, JwtPayload } from "@/lib/auth";
 
@@ -6,7 +6,7 @@ import { withAuthSimple, JwtPayload } from "@/lib/auth";
  * GET /api/auth/me
  * Retorna información del usuario autenticado actual
  * 
- * ✅ CSRF PROTECTION: Usa httpOnly cookie automáticamente
+ * PROTECCIÓN CSRF: Usa httpOnly cookie automáticamente
  * Usado por el frontend para verificar sesión al cargar
  */
 async function handleGET(request: NextRequest, user: JwtPayload) {
@@ -20,3 +20,4 @@ async function handleGET(request: NextRequest, user: JwtPayload) {
 }
 
 export const GET = withAuthSimple(handleGET);
+

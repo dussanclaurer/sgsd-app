@@ -1,4 +1,4 @@
-// app/api/denuncias/stats/route.ts
+﻿// app/api/denuncias/stats/route.ts
 
 import { NextResponse, NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
@@ -116,5 +116,6 @@ async function handleGET(request: NextRequest, user: JwtPayload) {
   }
 }
 
-// ✅ SEGURIDAD: Middleware centralizado
+// SEGURIDAD: Middleware centralizado
 export const GET = withAuthSimple(handleGET);
+
