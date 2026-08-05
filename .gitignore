@@ -44,3 +44,10 @@ next-env.d.ts
 
 # ✅ SEGURIDAD: No commitear archivos subidos por usuarios
 /private/
+
+# Graphify: local analysis corpus and generated documentation
+/.graphify-corpus/
+/.graphify-out/
+/.venv-graphify/
+.graphify_*.json
+.graphify_*.txt

@@ -86,11 +86,21 @@ export default function VerInformeFinalPage() {
       });
       if (!response.ok) throw new Error("No se pudo generar el PDF.");
 
+      // Extraer nombre del archivo desde Content-Disposition (incluye codigo_denuncia)
+      let filename = `Informe-Final-${id}.pdf`;
+      const contentDisposition = response.headers.get("Content-Disposition");
+      if (contentDisposition) {
+        const filenameMatch = contentDisposition.match(/filename\*?=(?:UTF-8'')?["']?([^"';\n]+)/i);
+        if (filenameMatch?.[1]) {
+          filename = decodeURIComponent(filenameMatch[1]);
+        }
+      }
+
       const blob = await response.blob();
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `Informe-Final-${id}.pdf`;
+      a.download = filename;
       document.body.appendChild(a);
       a.click();
       a.remove();

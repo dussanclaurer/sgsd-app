@@ -5,6 +5,16 @@ import reactHooksPlugin from "eslint-plugin-react-hooks";
 
 /** @type {import('eslint').Linter.FlatConfig[]} */
 const eslintConfig = [
+  // Do not lint generated/build artifacts or the isolated Graphify environment.
+  {
+    ignores: [
+      ".next/**",
+      "node_modules/**",
+      ".venv-graphify/**",
+      ".graphify-corpus/**",
+    ],
+  },
+
   {
     files: ["src/**/*.{ts,tsx}"],
     plugins: {

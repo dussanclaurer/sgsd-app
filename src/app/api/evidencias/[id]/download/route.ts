@@ -69,9 +69,15 @@ async function handleGET(
       );
     }
 
-    // Retornar archivo con headers de seguridad
-    // Convertir Buffer a Uint8Array para compatibilidad con NextResponse
-    return new NextResponse(new Uint8Array(fileBuffer), {
+    // Retornar archivo como stream para evitar corrupción de binarios en Next.js
+    const stream = new ReadableStream({
+      start(controller) {
+        controller.enqueue(fileBuffer);
+        controller.close();
+      },
+    });
+
+    return new NextResponse(stream, {
       status: 200,
       headers: {
         // Tipo de contenido validado
@@ -88,6 +94,9 @@ async function handleGET(
         
         // Tamaño del archivo
         "Content-Length": fileBuffer.length.toString(),
+
+        // No cachear archivos de evidencia (son sensibles)
+        "Cache-Control": "no-store",
       },
     });
   } catch (error) {

@@ -6,7 +6,8 @@
     "dev": "next dev --turbopack",
     "build": "next build --turbopack",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "graphify:prepare": "python scripts/prepare_graphify.py"
   },
   "prisma": {
     "seed": "npx tsx prisma/seed.ts"

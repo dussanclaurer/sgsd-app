@@ -100,6 +100,54 @@ export default function DenunciaDetailPage() {
   const [isExtensionDialogOpen, setIsExtensionDialogOpen] = useState(false);
   const [isRechazoDialogOpen, setIsRechazoDialogOpen] = useState(false);
   const [justificacionAmplacion, setJustificacionAmplacion] = useState('');
+  const [downloadingEvidenciaId, setDownloadingEvidenciaId] = useState<string | null>(null);
+
+  // Función para descargar evidencias de forma segura (con cookies httpOnly)
+  const handleDownloadEvidencia = async (ev: Evidencia) => {
+    setDownloadingEvidenciaId(ev.id);
+    try {
+      const response = await fetch(ev.url_archivo, {
+        credentials: 'include',
+      });
+
+      if (!response.ok) {
+        throw new Error('No se pudo descargar el archivo.');
+      }
+
+      // Extraer nombre del archivo desde Content-Disposition o usar el nombre original
+      let filename = ev.nombre_archivo;
+      const contentDisposition = response.headers.get('Content-Disposition');
+      if (contentDisposition) {
+        const filenameMatch = contentDisposition.match(/filename\*?=(?:UTF-8'')?["']?([^"';\n]+)/i);
+        if (filenameMatch?.[1]) {
+          filename = decodeURIComponent(filenameMatch[1]);
+        }
+      }
+
+      // Usar arrayBuffer para obtener los bytes crudos sin interpretación del navegador
+      const contentType = response.headers.get('Content-Type') || 'application/octet-stream';
+      const arrayBuffer = await response.arrayBuffer();
+      const blob = new Blob([arrayBuffer], { type: contentType });
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.URL.revokeObjectURL(url);
+
+      toast.success('Archivo descargado correctamente.');
+    } catch (error) {
+      if (error instanceof Error) {
+        toast.error(error.message);
+      } else {
+        toast.error('Error al descargar el archivo.');
+      }
+    } finally {
+      setDownloadingEvidenciaId(null);
+    }
+  };
 
   // 3. Efecto de Carga Inicial: Fetch de la denuncia y sus datos relacionados
   useEffect(() => {
@@ -795,21 +843,28 @@ export default function DenunciaDetailPage() {
                                     <div className="flex items-center gap-3">
                                       <FileText className="h-5 w-5 text-blue-600" strokeWidth={1.8} />
                                       <div>
-                                        <a
-                                          href={ev.url_archivo}
-                                          target="_blank"
-                                          rel="noopener noreferrer"
-                                          className="text-blue-700 hover:text-blue-900 hover:underline font-semibold text-[14px]"
+                                        <button
+                                          type="button"
+                                          onClick={() => handleDownloadEvidencia(ev)}
+                                          className="text-blue-700 hover:text-blue-900 hover:underline font-semibold text-[14px] text-left"
                                         >
                                           {ev.nombre_archivo}
-                                        </a>
+                                        </button>
                                         <p className="text-[13px] text-blue-600/70 mt-1">{ev.descripcion}</p>
                                       </div>
                                     </div>
-                                    <Button variant="outline" size="sm" asChild className="border-blue-300/40 bg-white/60 backdrop-blur-sm hover:bg-blue-50/80 rounded-[10px] h-[36px]">
-                                      <a href={ev.url_archivo} download target="_blank" rel="noopener noreferrer">
+                                    <Button
+                                      variant="outline"
+                                      size="sm"
+                                      className="border-blue-300/40 bg-white/60 backdrop-blur-sm hover:bg-blue-50/80 rounded-[10px] h-[36px]"
+                                      onClick={() => handleDownloadEvidencia(ev)}
+                                      disabled={downloadingEvidenciaId === ev.id}
+                                    >
+                                      {downloadingEvidenciaId === ev.id ? (
+                                        <div className="h-4 w-4 border-2 border-blue-300 border-t-blue-600 rounded-full animate-spin" />
+                                      ) : (
                                         <Download className="h-4 w-4" strokeWidth={2} />
-                                      </a>
+                                      )}
                                     </Button>
                                   </div>
                                   <p className="text-[12px] text-blue-500/60 mt-3">
@@ -883,16 +938,28 @@ export default function DenunciaDetailPage() {
                               <div className="flex items-center gap-3">
                                 <FileText className="h-5 w-5 text-blue-600" strokeWidth={1.8} />
                                 <div>
-                                  <a href={ev.url_archivo} target="_blank" rel="noopener noreferrer" className="text-blue-700 hover:text-blue-900 hover:underline font-semibold text-[14px]">
+                                  <button
+                                    type="button"
+                                    onClick={() => handleDownloadEvidencia(ev)}
+                                    className="text-blue-700 hover:text-blue-900 hover:underline font-semibold text-[14px] text-left"
+                                  >
                                     {ev.nombre_archivo}
-                                  </a>
+                                  </button>
                                   <p className="text-[13px] text-blue-600/70 mt-1">{ev.descripcion}</p>
                                 </div>
                               </div>
-                              <Button variant="outline" size="sm" asChild className="border-blue-300/40 bg-white/60 backdrop-blur-sm hover:bg-blue-50/80 rounded-[10px] h-[36px]">
-                                <a href={ev.url_archivo} download target="_blank" rel="noopener noreferrer">
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                className="border-blue-300/40 bg-white/60 backdrop-blur-sm hover:bg-blue-50/80 rounded-[10px] h-[36px]"
+                                onClick={() => handleDownloadEvidencia(ev)}
+                                disabled={downloadingEvidenciaId === ev.id}
+                              >
+                                {downloadingEvidenciaId === ev.id ? (
+                                  <div className="h-4 w-4 border-2 border-blue-300 border-t-blue-600 rounded-full animate-spin" />
+                                ) : (
                                   <Download className="h-4 w-4" strokeWidth={2} />
-                                </a>
+                                )}
                               </Button>
                             </div>
                             <p className="text-[12px] text-blue-500/60 mt-3">
