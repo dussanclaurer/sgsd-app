@@ -5,3 +5,11 @@ node_modules      # Se reinstalan en el contenedor
 .git              # Historial innecesario en producción
 Dockerfile        # No necesario dentro de la imagen
 docker-compose.yml
+
+# GRAPHIFY - Herramientas de análisis, no necesarias en producción
+.graphify-corpus
+.venv-graphify
+.codex/skills/graphify
+docs/GRAPHIFY.md
+scripts/prepare_graphify.py
+tools/graphify
