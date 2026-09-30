@@ -1,15 +1,37 @@
 # DOCKERIGNORE - Archivos excluidos del build de Docker
-.env              # Secretos, no deben ir en la imagen
-.next             # Se regenera en el build
-node_modules      # Se reinstalan en el contenedor
-.git              # Historial innecesario en producción
-Dockerfile        # No necesario dentro de la imagen
-docker-compose.yml
 
-# GRAPHIFY - Herramientas de análisis, no necesarias en producción
+# Dependencias locales (se instalan dentro del contenedor)
+node_modules
+npm-debug.log*
+
+# Compilacion y cache local de Next.js / TypeScript
+.next
+out
+build
+*.tsbuildinfo
+
+# Control de versiones
+.git
+.gitignore
+
+# Variables de entorno locales
+.env
+.env*.local
+.env.production
+.env.development
+
+# Dockerfiles y compose (docker-entrypoint.sh SI se necesita)
+Dockerfile
+docker-compose*.yml
+
+# Archivos subidos y temporales
+private
+public/uploads
+
+# Herramientas de analisis y desarrollo (Graphify, Codex, etc.)
 .graphify-corpus
 .venv-graphify
-.codex/skills/graphify
-docs/GRAPHIFY.md
-scripts/prepare_graphify.py
-tools/graphify
+.codex
+docs
+scripts
+tools
