@@ -4,19 +4,8 @@ import { NextResponse, NextRequest } from "next/server";
 import { Prisma, EstadoCronograma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { withAuth, JwtPayload } from "@/lib/auth";
+import { addBusinessDays, DIAS_HABILES_EJECUCION } from "@/lib/plazos";
 
-function addBusinessDays(startDate: Date, days: number): Date {
-  const currentDate = new Date(startDate);
-  let addedDays = 0;
-  while (addedDays < days) {
-    currentDate.setDate(currentDate.getDate() + 1);
-    const dayOfWeek = currentDate.getDay();
-    if (dayOfWeek !== 0 && dayOfWeek !== 6) {
-      addedDays++;
-    }
-  }
-  return currentDate;
-}
 
 /**
  * PATCH /api/denuncias/[id]/cronograma/estado
@@ -39,6 +28,23 @@ async function handlePATCH(
       return NextResponse.json({ error: "Estado no válido." }, { status: 400 });
     }
 
+    // Solo se puede decidir sobre un cronograma que está pendiente de aprobación
+    const cronogramaActual = await prisma.cronograma.findUnique({
+      where: { denuncia_id: denunciaId },
+    });
+    if (!cronogramaActual) {
+      return NextResponse.json(
+        { error: "Cronograma no encontrado." },
+        { status: 404 }
+      );
+    }
+    if (cronogramaActual.estado !== EstadoCronograma.PENDIENTE) {
+      return NextResponse.json(
+        { error: "Solo se puede aprobar o rechazar un cronograma pendiente." },
+        { status: 409 }
+      );
+    }
+
     const dataToUpdate: {
       estado: EstadoCronograma;
       fecha_aprobacion?: Date;
@@ -50,7 +56,7 @@ async function handlePATCH(
     if (estado === EstadoCronograma.APROBADO) {
       const fechaAprobacion = new Date();
       dataToUpdate.fecha_aprobacion = fechaAprobacion;
-      dataToUpdate.fecha_limite_inicial = addBusinessDays(fechaAprobacion, 10);
+      dataToUpdate.fecha_limite_inicial = addBusinessDays(fechaAprobacion, DIAS_HABILES_EJECUCION);
     }
 
     const cronogramaActualizado = await prisma.cronograma.update({

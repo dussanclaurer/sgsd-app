@@ -43,12 +43,14 @@ async function handleGET(
     }
 
     // SEGURIDAD: Verificar permisos
-    // Solo el fiscalizador asignado, el usuario que subió el archivo, o un admin pueden descargar
+    // Pueden descargar: el usuario que subió el archivo, el fiscalizador asignado,
+    // el Encargado de Fiscalización (revisión/supervisión) o un administrador
     const isOwner = evidencia.subido_por_id === user.userId;
     const isFiscalizador = evidencia.denuncia.fiscalizador_asignado_id === user.userId;
+    const isEncargado = user.rol === "encargado_fiscalizacion";
     const isAdmin = user.rol === "administrador";
 
-    if (!isOwner && !isFiscalizador && !isAdmin) {
+    if (!isOwner && !isFiscalizador && !isEncargado && !isAdmin) {
       return NextResponse.json(
         { error: "No tiene permisos para descargar esta evidencia" },
         { status: 403 }

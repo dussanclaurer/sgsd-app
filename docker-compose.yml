@@ -34,6 +34,9 @@ services:
       - DATABASE_URL=postgresql://postgres:12345678@db:5432/sgsd?connect_timeout=300
       - JWT_SECRET=4JFWlkbQk+1nmwBNx+Mf0YLO37CYVb76NQTEtMDgzfp7LpodpWHJbypADm1vGV+al5BGKtioX3HVjCAtNsLOJA==
       - SECURE_COOKIE=false  # Cambiar a true cuando se configure HTTPS
+    volumes:
+      - uploads_data:/app/private/uploads  # Persistencia de las evidencias subidas
 
 volumes:
   postgres_data:  # Volumen persistente para datos de PostgreSQL
+  uploads_data:   # Volumen persistente para archivos de evidencia

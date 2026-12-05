@@ -1,4 +1,4 @@
-﻿// src/lib/sanitize.ts
+// src/lib/sanitize.ts
 /**
  * Librería de Sanitización de Entrada
  * 
@@ -34,6 +34,11 @@ export function sanitizeHTML(input: string): string {
     ALLOWED_TAGS: [], // No permitir ningún tag HTML
     ALLOWED_ATTR: [], // No permitir ningún atributo
     KEEP_CONTENT: true, // Mantener el contenido de texto
+    // Conservar también el texto de <script>/<style> como texto plano:
+    // "<script>alert(1)</script>" -> "alert(1)" (la etiqueta se elimina, el texto queda)
+    FORBID_CONTENTS: [],
+    // Evita que un <script> al inicio del texto se mueva al <head> y se pierda todo el contenido
+    FORCE_BODY: true,
   });
 }
 
@@ -135,7 +140,17 @@ export function sanitizeAndValidateLongText(
   }
   
   const sanitized = sanitizeHTML(input);
-  
+
+  // Validar también DESPUÉS de sanitizar: si al quitar las etiquetas HTML no queda
+  // texto suficiente, se rechaza en lugar de guardar un campo vacío
+  if (sanitized.trim().length < 10) {
+    return {
+      valid: false,
+      sanitized: '',
+      error: `${fieldName} debe contener al menos 10 caracteres de texto (no se admiten etiquetas HTML)`,
+    };
+  }
+
   return {
     valid: true,
     sanitized,

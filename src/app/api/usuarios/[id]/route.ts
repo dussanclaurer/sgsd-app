@@ -2,7 +2,6 @@
 
 import { NextResponse, NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
-import bcrypt from "bcryptjs";
 import { withAuth, JwtPayload } from "@/lib/auth";
 
 /**
@@ -20,6 +19,14 @@ async function handlePUT(
     const body = await request.json();
     const { activo } = body;
 
+    // Un administrador no puede desactivar su propia cuenta (evita quedar sin acceso)
+    if (userId === user.userId && activo === false) {
+      return NextResponse.json(
+        { error: "No puede desactivar su propia cuenta." },
+        { status: 400 }
+      );
+    }
+
     if (typeof activo !== "boolean") {
       return NextResponse.json(
         { error: "El campo 'activo' debe ser un booleano." },
@@ -32,7 +39,8 @@ async function handlePUT(
       data: { activo },
     });
 
-    const { ...userWithoutPassword } = updatedUser;
+    // SEGURIDAD: Nunca devolver el hash de la contraseña al cliente
+    const { password_hash: _password_hash, ...userWithoutPassword } = updatedUser;
     return NextResponse.json(userWithoutPassword);
   } catch (error) {
     if (error instanceof Error) {

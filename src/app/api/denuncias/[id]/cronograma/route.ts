@@ -66,7 +66,13 @@ async function handlePOST(
     const denuncia = await prisma.denuncia.findUnique({
       where: { id: denunciaId },
     });
-    if (denuncia?.estado !== "admitida") {
+    if (!denuncia) {
+      return NextResponse.json(
+        { error: "Denuncia no encontrada." },
+        { status: 404 }
+      );
+    }
+    if (denuncia.estado !== "admitida") {
       return NextResponse.json(
         { error: "Solo se pueden crear cronogramas para denuncias admitidas." },
         { status: 403 }
@@ -153,5 +159,5 @@ async function handlePATCH(
 
 // SEGURIDAD: Middleware centralizado
 export const GET = withAuth(handleGET);
-export const POST = withAuth(handlePOST);
-export const PATCH = withAuth(handlePATCH);
+export const POST = withAuth(handlePOST, ['tecnico_control']);
+export const PATCH = withAuth(handlePATCH, ['tecnico_control']);

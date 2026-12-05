@@ -30,6 +30,29 @@ async function handlePATCH(
 
     const { id } = await params;
 
+    const denuncia = await prisma.denuncia.findUnique({
+      where: { id },
+      select: { estado: true, motivo_rechazo: true },
+    });
+    if (!denuncia) {
+      return NextResponse.json(
+        { error: "Denuncia no encontrada." },
+        { status: 404 }
+      );
+    }
+    if (denuncia.estado !== "rechazada") {
+      return NextResponse.json(
+        { error: "Solo se puede registrar el motivo de rechazo de una denuncia rechazada." },
+        { status: 409 }
+      );
+    }
+    if (denuncia.motivo_rechazo) {
+      return NextResponse.json(
+        { error: "El informe de rechazo ya fue registrado y no puede modificarse." },
+        { status: 409 }
+      );
+    }
+
     const updatedDenuncia = await prisma.denuncia.update({
       where: { id },
       data: { 
@@ -48,4 +71,4 @@ async function handlePATCH(
 }
 
 // SEGURIDAD: Middleware centralizado
-export const PATCH = withAuth(handlePATCH);
+export const PATCH = withAuth(handlePATCH, ['tecnico_control']);

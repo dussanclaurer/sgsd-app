@@ -1,6 +1,7 @@
 // app/api/denuncias/route.ts
 
 import { NextResponse, NextRequest } from "next/server";
+import { Prisma, TipoFalta } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { withAuthSimple, JwtPayload } from "@/lib/auth";
 import {
@@ -11,11 +12,30 @@ import {
 } from "@/lib/sanitize";
 
 /**
+ * Genera el siguiente código de denuncia del año en curso: DEN-AAAA-NNN.
+ * Toma el mayor correlativo existente del año (no el conteo de filas),
+ * de modo que no se repiten códigos y se admiten correlativos de más de 3 dígitos.
+ */
+async function generarCodigoDenuncia(): Promise<string> {
+  const year = new Date().getFullYear();
+  const prefijo = `DEN-${year}-`;
+  const existentes = await prisma.denuncia.findMany({
+    where: { codigo_denuncia: { startsWith: prefijo } },
+    select: { codigo_denuncia: true },
+  });
+  const maximo = existentes.reduce((max, { codigo_denuncia }) => {
+    const n = parseInt(codigo_denuncia.slice(prefijo.length), 10);
+    return Number.isNaN(n) ? max : Math.max(max, n);
+  }, 0);
+  return `${prefijo}${(maximo + 1).toString().padStart(3, "0")}`;
+}
+
+/**
  * POST /api/denuncias
  * -----------------------------------------------------
  * Crea una nueva denuncia en el sistema.
  * -----------------------------------------------------
- * Requiere: autenticación (middleware)
+ * Requiere: rol tecnico_control
  */
 async function handlePOST(request: NextRequest, user: JwtPayload) {
   try {
@@ -35,6 +55,13 @@ async function handlePOST(request: NextRequest, user: JwtPayload) {
     if (!denunciantes || !denunciados || !falta) {
       return NextResponse.json(
         { error: "Faltan campos requeridos del acta." },
+        { status: 400 },
+      );
+    }
+
+    if (!Object.values(TipoFalta).includes(falta)) {
+      return NextResponse.json(
+        { error: "El tipo de falta debe ser leve, grave o gravísima." },
         { status: 400 },
       );
     }
@@ -74,32 +101,51 @@ async function handlePOST(request: NextRequest, user: JwtPayload) {
     const denunciantesSanitizados = sanitizeJSON(denunciantes);
     const denunciadosSanitizados = sanitizeJSON(denunciados);
 
-    // 6. Generación del Código Único de Denuncia (Ej: DEN-2024-001)
-    const year = new Date().getFullYear();
-    const count = await prisma.denuncia.count({
-      where: { fecha_creacion: { gte: new Date(`${year}-01-01`) } },
-    });
-    const codigo_denuncia = `DEN-${year}-${(count + 1)
-      .toString()
-      .padStart(3, "0")}`;
+    // 6. Construcción del Payload (Prisma ORM)
+    const fechaPersonalizada = fecha_creacion_personalizada
+      ? new Date(fecha_creacion_personalizada)
+      : undefined;
+    if (fechaPersonalizada && Number.isNaN(fechaPersonalizada.getTime())) {
+      return NextResponse.json(
+        { error: "La fecha original de la denuncia no es válida." },
+        { status: 400 },
+      );
+    }
 
-    // 7. Construcción del Payload y Guardado en Base de Datos (Prisma ORM)
     const dataToCreate = {
-      codigo_denuncia,
       ciudad: ciudadSanitizada,
       denunciantes: denunciantesSanitizados,
       denunciados: denunciadosSanitizados,
       relato_hechos: relatoResult.sanitized,
       falta, // Enum de Prisma, no sanitizar
       fiscalizador_asignado_id: fiscalizadorId,
-      fecha_creacion_personalizada: fecha_creacion_personalizada
-        ? new Date(fecha_creacion_personalizada)
-        : undefined,
+      fecha_creacion_personalizada: fechaPersonalizada,
     };
 
-    const nuevaDenuncia = await prisma.denuncia.create({
-      data: dataToCreate,
-    });
+    // 7. Generación del Código Único (DEN-AAAA-NNN) y guardado.
+    //    El correlativo se reinicia cada año. Si dos registros simultáneos
+    //    obtienen el mismo número, la restricción UNIQUE lo detecta y se reintenta.
+    let nuevaDenuncia = null;
+    for (let intento = 0; intento < 5 && !nuevaDenuncia; intento++) {
+      const codigo_denuncia = await generarCodigoDenuncia();
+      try {
+        nuevaDenuncia = await prisma.denuncia.create({
+          data: { ...dataToCreate, codigo_denuncia },
+        });
+      } catch (error) {
+        const esCodigoDuplicado =
+          error instanceof Prisma.PrismaClientKnownRequestError &&
+          error.code === "P2002";
+        if (!esCodigoDuplicado) throw error;
+      }
+    }
+
+    if (!nuevaDenuncia) {
+      return NextResponse.json(
+        { error: "No se pudo generar un código único. Intente nuevamente." },
+        { status: 409 },
+      );
+    }
 
     return NextResponse.json(nuevaDenuncia, { status: 201 });
   } catch (error) {
@@ -144,5 +190,5 @@ async function handleGET(request: NextRequest, user: JwtPayload) {
 // -----------------------------------------------------
 // Enlace de Controladores con el Middleware de Seguridad
 // -----------------------------------------------------
-export const POST = withAuthSimple(handlePOST);
+export const POST = withAuthSimple(handlePOST, ['tecnico_control']);
 export const GET = withAuthSimple(handleGET);

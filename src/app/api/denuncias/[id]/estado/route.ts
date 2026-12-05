@@ -8,7 +8,7 @@ import { withAuth, JwtPayload } from "@/lib/auth";
 /**
  * PATCH /api/denuncias/[id]/estado
  * Actualiza el estado de una denuncia
- * Requiere: autenticación
+ * Requiere: rol tecnico_control
  */
 async function handlePATCH(
   request: NextRequest,
@@ -19,8 +19,26 @@ async function handlePATCH(
     const { id: denunciaId } = await params;
     const { estado } = await request.json();
 
-    if (!Object.values(EstadoDenuncia).includes(estado)) {
+    // Desde "observacion" solo se puede admitir o rechazar la denuncia
+    if (estado !== EstadoDenuncia.admitida && estado !== EstadoDenuncia.rechazada) {
       return NextResponse.json({ error: "Estado no válido" }, { status: 400 });
+    }
+
+    const denuncia = await prisma.denuncia.findUnique({
+      where: { id: denunciaId },
+      select: { estado: true },
+    });
+    if (!denuncia) {
+      return NextResponse.json(
+        { error: "Denuncia no encontrada" },
+        { status: 404 }
+      );
+    }
+    if (denuncia.estado !== EstadoDenuncia.observacion) {
+      return NextResponse.json(
+        { error: "Solo se puede admitir o rechazar una denuncia en observación." },
+        { status: 409 }
+      );
     }
 
     const updatedDenuncia = await prisma.denuncia.update({
@@ -41,4 +59,4 @@ async function handlePATCH(
 }
 
 // SEGURIDAD: Middleware centralizado
-export const PATCH = withAuth(handlePATCH);
+export const PATCH = withAuth(handlePATCH, ['tecnico_control']);

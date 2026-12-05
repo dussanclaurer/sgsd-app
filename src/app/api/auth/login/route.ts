@@ -1,10 +1,16 @@
-﻿import { NextResponse, NextRequest } from "next/server";
+import { NextResponse, NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { checkLoginRateLimit, resetLoginAttempts } from "@/lib/rateLimit";
+import { validateOrigin, invalidOriginResponse } from "@/lib/auth";
 
 export async function POST(request: NextRequest) {
+  // PROTECCIÓN CSRF: validar el origen de la solicitud
+  if (!validateOrigin(request)) {
+    return invalidOriginResponse();
+  }
+
   try {
     // SEGURIDAD: Obtener IP del cliente
     const ip =
@@ -38,6 +44,13 @@ export async function POST(request: NextRequest) {
 
     const body = await request.json();
     const { nombre_usuario, password } = body;
+
+    if (typeof nombre_usuario !== "string" || typeof password !== "string") {
+      return NextResponse.json(
+        { error: "Credenciales inválidas" },
+        { status: 401 },
+      );
+    }
 
     const user = await prisma.user.findUnique({
       where: { nombre_usuario },
@@ -109,7 +122,7 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     console.error("❌ Error en login:", error);
     return NextResponse.json(
-      { error: "Error en el servidor", details: String(error) },
+      { error: "Error en el servidor" },
       { status: 500 },
     );
   }

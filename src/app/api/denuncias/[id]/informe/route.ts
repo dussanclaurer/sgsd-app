@@ -86,8 +86,25 @@ async function handlePOST(
 
     const denuncia = await prisma.denuncia.findUnique({
       where: { id: denunciaId },
+      include: { cronograma: { select: { estado: true } } },
     });
-    if (denuncia?.estado !== "admitida" && denuncia?.estado !== "rechazada") {
+    if (!denuncia) {
+      return NextResponse.json(
+        { error: "Denuncia no encontrada." },
+        { status: 404 }
+      );
+    }
+    if (
+      denuncia.estado === "admitida" &&
+      !denuncia.fecha_creacion_personalizada &&
+      denuncia.cronograma?.estado !== "APROBADO"
+    ) {
+      return NextResponse.json(
+        { error: "El informe final se habilita cuando el cronograma está aprobado." },
+        { status: 403 }
+      );
+    }
+    if (denuncia.estado !== "admitida" && denuncia.estado !== "rechazada") {
       return NextResponse.json(
         {
           error:
@@ -132,4 +149,4 @@ async function handlePOST(
 
 // SEGURIDAD: Middleware centralizado
 export const GET = withAuth(handleGET);
-export const POST = withAuth(handlePOST);
+export const POST = withAuth(handlePOST, ['tecnico_control']);

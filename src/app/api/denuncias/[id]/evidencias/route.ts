@@ -12,6 +12,7 @@ import {
   UPLOAD_DIR,
 } from "@/lib/fileValidation";
 import { withAuth, JwtPayload } from "@/lib/auth";
+import { sanitizeText } from "@/lib/sanitize";
 
 export const config = {
   api: {
@@ -67,17 +68,33 @@ async function handlePOST(
 
     const denuncia = await prisma.denuncia.findUnique({
       where: { id: denunciaId },
+      include: { cronograma: { select: { estado: true } } },
     });
-    if (denuncia?.estado !== "admitida") {
+    if (!denuncia) {
+      return NextResponse.json(
+        { error: "Denuncia no encontrada." },
+        { status: 404 }
+      );
+    }
+    if (denuncia.estado !== "admitida") {
       return NextResponse.json(
         { error: "Solo se pueden añadir evidencias a denuncias admitidas." },
+        { status: 403 }
+      );
+    }
+    // Flujo procesal: la gestión de evidencias se habilita cuando el cronograma
+    // está APROBADO (las denuncias antiguas no requieren cronograma)
+    const esDenunciaAntigua = !!denuncia.fecha_creacion_personalizada;
+    if (!esDenunciaAntigua && denuncia.cronograma?.estado !== "APROBADO") {
+      return NextResponse.json(
+        { error: "La gestión de evidencias se habilita cuando el cronograma está aprobado." },
         { status: 403 }
       );
     }
 
     const data = await request.formData();
     const file: File | null = data.get("file") as File | null;
-    const description: string = data.get("description") as string;
+    const description = sanitizeText((data.get("description") as string) || "");
 
     if (!file) {
       return NextResponse.json(
@@ -137,4 +154,4 @@ async function handlePOST(
 
 // SEGURIDAD: Middleware centralizado
 export const GET = withAuth(handleGET);
-export const POST = withAuth(handlePOST);
+export const POST = withAuth(handlePOST, ['tecnico_control']);

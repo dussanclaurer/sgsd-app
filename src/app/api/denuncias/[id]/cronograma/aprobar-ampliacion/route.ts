@@ -4,19 +4,8 @@ import { NextResponse, NextRequest } from "next/server";
 import { Prisma, EstadoAmpliacion } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { withAuth, JwtPayload } from "@/lib/auth";
+import { addBusinessDays, DIAS_HABILES_AMPLIACION } from "@/lib/plazos";
 
-function addBusinessDays(startDate: Date, days: number): Date {
-  const currentDate = new Date(startDate);
-  let addedDays = 0;
-  while (addedDays < days) {
-    currentDate.setDate(currentDate.getDate() + 1);
-    const dayOfWeek = currentDate.getDay();
-    if (dayOfWeek !== 0 && dayOfWeek !== 6) {
-      addedDays++;
-    }
-  }
-  return currentDate;
-}
 
 /**
  * PATCH /api/denuncias/[id]/cronograma/aprobar-ampliacion
@@ -62,7 +51,7 @@ async function handlePATCH(
     if (estado === EstadoAmpliacion.APROBADA) {
       dataToUpdate.fecha_limite_final = addBusinessDays(
         new Date(cronograma.fecha_limite_inicial!),
-        5
+        DIAS_HABILES_AMPLIACION
       );
     }
 

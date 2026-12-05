@@ -1,10 +1,11 @@
-﻿// app/api/usuarios/route.ts
+// app/api/usuarios/route.ts
 
 import { NextResponse, NextRequest } from "next/server";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import bcrypt from "bcryptjs";
-import { withAuth, withAuthSimple, JwtPayload } from "@/lib/auth";
+import { withAuthSimple, JwtPayload } from "@/lib/auth";
+import { sanitizeText } from "@/lib/sanitize";
 
 /**
  * Genera un nombre de usuario único basado en el nombre completo
@@ -14,7 +15,13 @@ const generateUniqueUsername = async (fullName: string): Promise<string> => {
     throw new Error("El nombre completo es requerido para generar un usuario.");
   }
 
-  const parts = fullName.toLowerCase().split(' ').filter(p => p.length > 0);
+  // Normalizar: minúsculas, sin tildes ni caracteres especiales (Pérez -> perez, Núñez -> nunez)
+  const normalized = fullName
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z\s]/g, '');
+  const parts = normalized.split(/\s+/).filter(p => p.length > 0);
   if (parts.length === 0) {
     throw new Error("El nombre completo no es válido.");
   }
@@ -46,8 +53,9 @@ async function handleGET(request: NextRequest, user: JwtPayload) {
       orderBy: { nombre: "asc" },
     });
 
+    // SEGURIDAD: Nunca devolver el hash de la contraseña al cliente
     const usersWithoutPasswords = users.map((user) => {
-      const { ...userWithoutPassword } = user;
+      const { password_hash: _password_hash, ...userWithoutPassword } = user;
       return userWithoutPassword;
     });
 
@@ -78,13 +86,28 @@ async function handlePOST(request: NextRequest, user: JwtPayload) {
       );
     }
 
-    const nombre_usuario = await generateUniqueUsername(nombre);
+    if (typeof password !== "string" || password.length < 6) {
+      return NextResponse.json(
+        { error: "La contraseña temporal debe tener al menos 6 caracteres." },
+        { status: 400 }
+      );
+    }
+
+    const nombreSanitizado = sanitizeText(String(nombre));
+    if (nombreSanitizado.length < 3) {
+      return NextResponse.json(
+        { error: "El nombre completo no es válido." },
+        { status: 400 }
+      );
+    }
+
+    const nombre_usuario = await generateUniqueUsername(String(nombre));
     const salt = await bcrypt.genSalt(10);
     const password_hash = await bcrypt.hash(password, salt);
 
     const newUser = await prisma.user.create({
       data: {
-        nombre,
+        nombre: nombreSanitizado,
         nombre_usuario,
         password_hash,
         rol_id: Number(rol_id),

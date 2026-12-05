@@ -4,6 +4,7 @@ import { NextResponse, NextRequest } from "next/server";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { withAuth, JwtPayload } from "@/lib/auth";
+import { sanitizeAndValidateLongText } from "@/lib/sanitize";
 
 /**
  * POST /api/denuncias/[id]/cronograma/solicitar-ampliacion
@@ -19,9 +20,14 @@ async function handlePOST(
     const { id: denunciaId } = await params;
     const { justificacion } = await request.json();
 
-    if (!justificacion) {
+    // SEGURIDAD: La justificación es obligatoria y se sanitiza (anti-XSS)
+    const justificacionCheck = sanitizeAndValidateLongText(
+      justificacion,
+      "La justificación de la ampliación"
+    );
+    if (!justificacionCheck.valid) {
       return NextResponse.json(
-        { error: "La justificación es requerida." },
+        { error: justificacionCheck.error },
         { status: 400 }
       );
     }
@@ -45,7 +51,7 @@ async function handlePOST(
       data: {
         ampliacion_solicitada: true,
         estado_ampliacion: "SOLICITADA",
-        justificacion_ampliacion: justificacion,
+        justificacion_ampliacion: justificacionCheck.sanitized,
       },
     });
     return NextResponse.json(cronogramaActualizado);

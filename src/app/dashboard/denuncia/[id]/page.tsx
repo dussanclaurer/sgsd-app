@@ -13,6 +13,7 @@ import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Separator } from '@/components/ui/separator';
+import { DIAS_ALERTA_VENCIMIENTO } from "@/lib/plazos";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -219,7 +220,8 @@ export default function DenunciaDetailPage() {
       });
 
       if (!response.ok) {
-        throw new Error('No se pudo actualizar el estado.');
+        const errData = await response.json().catch(() => null);
+        throw new Error(errData?.error || 'No se pudo actualizar el estado.');
       }
 
       const updatedDenuncia = await response.json();
@@ -534,12 +536,20 @@ export default function DenunciaDetailPage() {
                   </Badge>
                 </div>
                 <div className="space-y-2.5">
-                  <h3 className="font-bold text-green-900 text-[15px] tracking-tight">Fecha de Creación</h3>
+                  <h3 className="font-bold text-green-900 text-[15px] tracking-tight">
+                    {isDenunciaAntigua ? 'Fecha Original de la Denuncia' : 'Fecha de Creación'}
+                  </h3>
                   <p className="text-[14px] text-green-700/80 font-medium">
                     {new Date(
                       denuncia.fecha_creacion_personalizada || denuncia.fecha_creacion
                     ).toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' })}
                   </p>
+                  {isDenunciaAntigua && (
+                    <p className="text-[12px] text-green-600/70">
+                      Ingresada al sistema el{' '}
+                      {new Date(denuncia.fecha_creacion).toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' })}
+                    </p>
+                  )}
                 </div>
               </div>
             </CardContent>
@@ -805,6 +815,7 @@ export default function DenunciaDetailPage() {
                         </CardDescription>
                       </div>
 
+                      {userIsTecnico && (
                       <form onSubmit={handleEvidenceSubmit} className="space-y-5 p-5 border border-blue-200/40 rounded-[18px] bg-blue-50/40 backdrop-blur-sm">
                         <div className="space-y-4">
                           <div className="flex items-center gap-2.5">
@@ -829,6 +840,7 @@ export default function DenunciaDetailPage() {
                           </Button>
                         </div>
                       </form>
+                      )}
 
                       <Separator className="bg-blue-300/30" />
 
@@ -900,6 +912,7 @@ export default function DenunciaDetailPage() {
                   </CardDescription>
                 </div>
 
+                {userIsTecnico && (
                 <form onSubmit={handleEvidenceSubmit} className="space-y-5 p-5 border border-blue-200/40 rounded-[18px] bg-blue-50/40 backdrop-blur-sm">
                   <div className="space-y-4">
                     <div className="flex items-center gap-2.5">
@@ -924,6 +937,7 @@ export default function DenunciaDetailPage() {
                     </Button>
                   </div>
                 </form>
+                )}
 
                 <Separator className="bg-blue-300/30" />
 
@@ -1010,6 +1024,37 @@ export default function DenunciaDetailPage() {
                       Plazo Ampliado
                     </Badge>
                   )}
+                  {(() => {
+                    // Alerta de vencimiento: compara la fecha actual con la fecha límite vigente
+                    const vigente = cronograma.fecha_limite_final ?? cronograma.fecha_limite_inicial;
+                    if (!vigente || informe) return null;
+                    const hoy = new Date();
+                    hoy.setHours(0, 0, 0, 0);
+                    const limite = new Date(vigente);
+                    limite.setHours(0, 0, 0, 0);
+                    const diasRestantes = Math.round((limite.getTime() - hoy.getTime()) / 86400000);
+                    if (diasRestantes < 0) {
+                      return (
+                        <div className="mt-3 flex items-center justify-center gap-1.5 rounded-[10px] bg-red-100/80 border border-red-300/50 px-3 py-2 text-[13px] font-semibold text-red-800">
+                          <AlertTriangle className="h-4 w-4" strokeWidth={2} />
+                          Plazo vencido hace {Math.abs(diasRestantes)} día(s)
+                        </div>
+                      );
+                    }
+                    if (diasRestantes <= DIAS_ALERTA_VENCIMIENTO) {
+                      return (
+                        <div className="mt-3 flex items-center justify-center gap-1.5 rounded-[10px] bg-amber-100/80 border border-amber-300/50 px-3 py-2 text-[13px] font-semibold text-amber-800">
+                          <Clock className="h-4 w-4" strokeWidth={2} />
+                          {diasRestantes === 0 ? 'El plazo vence hoy' : `El plazo vence en ${diasRestantes} día(s)`}
+                        </div>
+                      );
+                    }
+                    return (
+                      <p className="mt-3 text-[12px] text-green-700/80 font-medium">
+                        Quedan {diasRestantes} días para el vencimiento
+                      </p>
+                    );
+                  })()}
                 </div>
 
                 <Separator className="bg-purple-300/30" />
@@ -1124,12 +1169,14 @@ export default function DenunciaDetailPage() {
                         La denuncia fue rechazada. Es necesario redactar el informe de justificación.
                       </p>
                     </div>
-                    <Button className="w-full bg-gradient-to-b from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 h-[48px] rounded-[12px] shadow-sm hover:shadow-md transition-all duration-300 text-[15px] font-semibold" asChild>
-                      <Link href={`/dashboard/denuncia/${denuncia.id}/rechazo`}>
-                        <FileText className="mr-2 h-4 w-4" strokeWidth={2} />
-                        Redactar Informe de Rechazo
-                      </Link>
-                    </Button>
+                    {userIsTecnico && (
+                      <Button className="w-full bg-gradient-to-b from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 h-[48px] rounded-[12px] shadow-sm hover:shadow-md transition-all duration-300 text-[15px] font-semibold" asChild>
+                        <Link href={`/dashboard/denuncia/${denuncia.id}/rechazo`}>
+                          <FileText className="mr-2 h-4 w-4" strokeWidth={2} />
+                          Redactar Informe de Rechazo
+                        </Link>
+                      </Button>
+                    )}
                   </div>
                 )}
               </CardContent>
@@ -1152,9 +1199,10 @@ export default function DenunciaDetailPage() {
               <Button
                 className="w-full bg-gradient-to-b from-emerald-600 to-emerald-700 hover:from-emerald-700 hover:to-emerald-800 h-[48px] rounded-[12px] shadow-sm hover:shadow-md transition-all duration-300 text-[15px] font-semibold"
                 disabled={
-                  denuncia.estado !== 'rechazada' &&
+                  (!informe && !userIsTecnico) ||
+                  (denuncia.estado !== 'rechazada' &&
                   !(denuncia.estado === 'admitida' && isCronogramaApproved) &&
-                  !(denuncia.estado === 'admitida' && isDenunciaAntigua)
+                  !(denuncia.estado === 'admitida' && isDenunciaAntigua))
                 }
                 onClick={() => {
                   router.push(

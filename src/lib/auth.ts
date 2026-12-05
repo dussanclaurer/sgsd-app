@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Middleware de Autenticación y Autorización
  * 
  * SEGURIDAD: Este módulo centraliza toda la lógica de autenticación
@@ -7,6 +7,7 @@
 
 import jwt from 'jsonwebtoken';
 import { NextRequest, NextResponse } from 'next/server';
+import { prisma } from '@/lib/prisma';
 
 /**
  * Interface del payload del JWT
@@ -76,43 +77,45 @@ export function hasRequiredRole(
 }
 
 /**
- * Valida que el request provenga del mismo origen
- * Previene CSRF verificando Origin/Referer headers
- * 
+ * Valida que el request provenga del mismo origen (protección CSRF).
+ * Compara Origin o, en su defecto, Referer con Host.
+ * Si no llega ninguna de las dos cabeceras, la solicitud se RECHAZA,
+ * porque no hay información suficiente para validar su origen (RNF002).
+ *
  * @param request - Request de Next.js
  * @returns true si el origen es válido
  */
-function validateOrigin(request: NextRequest): boolean {
+export function validateOrigin(request: NextRequest): boolean {
   const origin = request.headers.get('origin');
   const referer = request.headers.get('referer');
-  const host = request.headers.get('host');
+  const host = request.headers.get('x-forwarded-host') ?? request.headers.get('host');
 
   if (!host) {
     return false;
   }
 
-  // Para requests del mismo origen, verificar
-  if (origin) {
-    try {
-      const originHost = new URL(origin).host;
-      if (originHost !== host) {
-        return false;
-      }
-    } catch {
-      return false;
-    }
-  } else if (referer) {
-    try {
-      const refererHost = new URL(referer).host;
-      if (refererHost !== host) {
-        return false;
-      }
-    } catch {
-      return false;
-    }
+  const source = origin ?? referer;
+
+  // SEGURIDAD: Sin Origin ni Referer no es posible validar el origen -> rechazar
+  if (!source) {
+    return false;
   }
 
-  return true;
+  try {
+    return new URL(source).host === host;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Respuesta estándar para solicitudes con origen inválido
+ */
+export function invalidOriginResponse(): NextResponse {
+  return NextResponse.json(
+    { error: 'Acceso denegado: Origen de request inválido' },
+    { status: 403 }
+  );
 }
 
 /**
@@ -125,21 +128,86 @@ export type AuthenticatedHandler<TParams = any> = (
 ) => Promise<NextResponse>;
 
 /**
+ * Pipeline común de seguridad para todas las rutas protegidas:
+ * 0. CSRF (validación de origen en métodos mutantes)
+ * 1. Extracción del token (cookie httpOnly)
+ * 2. Verificación del JWT
+ * 3. Verificación de que el usuario siga ACTIVO en la base de datos
+ *    (una cuenta desactivada pierde el acceso inmediatamente, aunque su
+ *    token aún no haya expirado) y de que su rol no haya cambiado
+ * 4. Autorización por rol (RBAC)
+ */
+async function authenticateRequest(
+  request: NextRequest,
+  allowedRoles?: string[]
+): Promise<{ user: JwtPayload } | { response: NextResponse }> {
+  // 0. PROTECCIÓN CSRF: Para requests mutantes, validar origen
+  if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(request.method)) {
+    if (!validateOrigin(request)) {
+      return { response: invalidOriginResponse() };
+    }
+  }
+
+  // 1. Extraer token
+  const token = extractTokenFromRequest(request);
+  if (!token) {
+    return {
+      response: NextResponse.json(
+        { error: 'No autorizado: Token no proporcionado' },
+        { status: 401 }
+      ),
+    };
+  }
+
+  // 2. Verificar token
+  const user = verifyToken(token);
+  if (!user) {
+    return {
+      response: NextResponse.json(
+        { error: 'No autorizado: Token inválido o expirado' },
+        { status: 401 }
+      ),
+    };
+  }
+
+  // 3. Verificar que la cuenta siga activa y con el mismo rol
+  const dbUser = await prisma.user.findUnique({
+    where: { id: user.userId },
+    select: { activo: true, rol: { select: { nombre: true } } },
+  });
+  if (!dbUser || !dbUser.activo) {
+    return {
+      response: NextResponse.json(
+        { error: 'No autorizado: La cuenta está desactivada' },
+        { status: 401 }
+      ),
+    };
+  }
+  const currentUser: JwtPayload = { ...user, rol: dbUser.rol.nombre };
+
+  // 4. Verificar roles si es necesario
+  if (allowedRoles && !hasRequiredRole(currentUser.rol, allowedRoles)) {
+    return {
+      response: NextResponse.json(
+        { error: 'No tiene permiso para acceder a este recurso' },
+        { status: 403 }
+      ),
+    };
+  }
+
+  return { user: currentUser };
+}
+
+/**
  * Higher-Order Function que envuelve un handler con autenticación
- * 
+ *
  * Uso:
  * ```typescript
- * async function handleGET(request, context, user) {
- *   // user ya está autenticado y validado
- *   return NextResponse.json({ mensaje: `Hola ${user.nombre}` });
- * }
- * 
  * export const GET = withAuth(handleGET);
- * 
  * // Con restricción de roles:
  * export const POST = withAuth(handlePOST, ['administrador']);
  * ```
- * 
+ *
  * @param handler - Función que maneja la petición
  * @param allowedRoles - (Opcional) Array de roles permitidos
  * @returns Handler envuelto con autenticación
@@ -152,52 +220,10 @@ export function withAuth<TParams = any>(
     request: NextRequest,
     context: { params: TParams }
   ): Promise<NextResponse> => {
-    // 0. PROTECCIÓN CSRF: Para requests mutantes, validar origen
-    const method = request.method;
-    if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(method)) {
-      if (!validateOrigin(request)) {
-        return NextResponse.json(
-          { error: 'Acceso denegado: Origen de request inválido' },
-          { status: 403 }
-        );
-      }
-    }
-
-    // 1. Extraer token
-    const token = extractTokenFromRequest(request);
-    
-    if (!token) {
-      return NextResponse.json(
-        { error: 'No autorizado: Token no proporcionado' },
-        { status: 401 }
-      );
-    }
-
-    // 2. Verificar token
-    const user = verifyToken(token);
-    
-    if (!user) {
-      return NextResponse.json(
-        { error: 'No autorizado: Token inválido o expirado' },
-        { status: 401 }
-      );
-    }
-
-    // 3. Verificar roles si es necesario
-    if (allowedRoles && !hasRequiredRole(user.rol, allowedRoles)) {
-      return NextResponse.json(
-        { 
-          error: 'Acceso denegado: No tiene los permisos necesarios',
-          requiredRoles: allowedRoles,
-          userRole: user.rol,
-        },
-        { status: 403 }
-      );
-    }
-
-    // 4. Ejecutar handler con usuario autenticado
     try {
-      return await handler(request, context, user);
+      const auth = await authenticateRequest(request, allowedRoles);
+      if ('response' in auth) return auth.response;
+      return await handler(request, context, auth.user);
     } catch (error) {
       if (error instanceof Error) {
         console.error('Error en handler autenticado:', error.message);
@@ -219,52 +245,10 @@ export function withAuthSimple(
   allowedRoles?: string[]
 ) {
   return async (request: NextRequest): Promise<NextResponse> => {
-    // 0. PROTECCIÓN CSRF: Para requests mutantes, validar origen
-    const method = request.method;
-    if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(method)) {
-      if (!validateOrigin(request)) {
-        return NextResponse.json(
-          { error: 'Acceso denegado: Origen de request inválido' },
-          { status: 403 }
-        );
-      }
-    }
-
-    // 1. Extraer token
-    const token = extractTokenFromRequest(request);
-    
-    if (!token) {
-      return NextResponse.json(
-        { error: 'No autorizado: Token no proporcionado' },
-        { status: 401 }
-      );
-    }
-
-    // 2. Verificar token
-    const user = verifyToken(token);
-    
-    if (!user) {
-      return NextResponse.json(
-        { error: 'No autorizado: Token inválido o expirado' },
-        { status: 401 }
-      );
-    }
-
-    // 3. Verificar roles si es necesario
-    if (allowedRoles && !hasRequiredRole(user.rol, allowedRoles)) {
-      return NextResponse.json(
-        { 
-          error: 'Acceso denegado: No tiene los permisos necesarios',
-          requiredRoles: allowedRoles,
-          userRole: user.rol,
-        },
-        { status: 403 }
-      );
-    }
-
-    // 4. Ejecutar handler
     try {
-      return await handler(request, user);
+      const auth = await authenticateRequest(request, allowedRoles);
+      if ('response' in auth) return auth.response;
+      return await handler(request, auth.user);
     } catch (error) {
       if (error instanceof Error) {
         console.error('Error en handler autenticado:', error.message);
