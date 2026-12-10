@@ -137,21 +137,23 @@ export default function TecnicoDashboard() {
 
   const getCardColors = (index: number) => {
     const colors = [
-      { bg: "bg-blue-50", border: "border-blue-200", text: "text-blue-700" },
-      { bg: "bg-amber-50", border: "border-amber-200", text: "text-amber-700" },
-      { bg: "bg-green-50", border: "border-green-200", text: "text-green-700" },
+      { bg: "bg-blue-50", border: "border-blue-200", text: "text-blue-700", sub: "text-blue-600/70" },
+      { bg: "bg-amber-50", border: "border-amber-200", text: "text-amber-700", sub: "text-amber-600/70" },
+      { bg: "bg-green-50", border: "border-green-200", text: "text-green-700", sub: "text-green-600/70" },
       {
         bg: "bg-emerald-50",
         border: "border-emerald-200",
         text: "text-emerald-700",
+        sub: "text-emerald-600/70",
       },
-      { bg: "bg-red-50", border: "border-red-200", text: "text-red-700" },
+      { bg: "bg-red-50", border: "border-red-200", text: "text-red-700", sub: "text-red-600/70" },
     ];
     return (
       colors[index] || {
         bg: "bg-gray-50",
         border: "border-gray-200",
         text: "text-gray-700",
+        sub: "text-gray-600/70",
       }
     );
   };
@@ -224,7 +226,7 @@ export default function TecnicoDashboard() {
                 <div className={`text-[36px] font-bold ${colors.text} tracking-tight leading-none`}>
                   {stat.value}
                 </div>
-                <p className="text-[12px] text-green-600/60 mt-2.5 font-medium tracking-wide">
+                <p className={`text-[12px] ${colors.sub} mt-2.5 font-medium tracking-wide`}>
                   {index === 0
                     ? "Total registradas"
                     : index === 1
