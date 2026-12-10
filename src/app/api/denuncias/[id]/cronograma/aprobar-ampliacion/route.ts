@@ -60,6 +60,7 @@ async function handlePATCH(
       const actualizado = await tx.cronograma.update({
         where: { denuncia_id: denunciaId },
         data: dataToUpdate,
+        include: { actividades: { orderBy: { orden: "asc" } } },
       });
       const aprobada = estado === EstadoAmpliacion.APROBADA;
       await registrarBitacora(tx, {

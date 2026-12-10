@@ -55,6 +55,7 @@ async function handlePOST(
           estado_ampliacion: "SOLICITADA",
           justificacion_ampliacion: justificacionCheck.sanitized,
         },
+        include: { actividades: { orderBy: { orden: "asc" } } },
       });
       await registrarBitacora(tx, {
         denunciaId,

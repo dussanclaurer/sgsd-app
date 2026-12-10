@@ -22,6 +22,9 @@ import { decodeEntities } from "@/lib/htmlEntities";
 import HistorialDenuncia from "@/components/denuncia/HistorialDenuncia";
 import DocumentosDenuncia from "@/components/denuncia/DocumentosDenuncia";
 import AlertaVencimiento from "@/components/denuncia/AlertaVencimiento";
+import EditorActividades from "@/components/cronograma/EditorActividades";
+import ActividadesCronograma from "@/components/cronograma/ActividadesCronograma";
+import { Actividad } from "@/components/cronograma/tipos";
 
 import {
   Clock,
@@ -81,7 +84,17 @@ interface Cronograma {
   estado_ampliacion: 'SOLICITADA' | 'APROBADA' | 'RECHAZADA' | null;
   justificacion_ampliacion: string | null;
   fecha_limite_final: string | null;
+  actividades?: Actividad[];
 }
+
+/** Lee la lista de actividades que el editor deja en el campo oculto del formulario. */
+const leerActividades = (formData: FormData) => {
+  try {
+    return JSON.parse((formData.get('actividades_json') as string) || '[]');
+  } catch {
+    return [];
+  }
+};
 
 interface InformeFinal {
   id: string;
@@ -347,6 +360,11 @@ export default function DenunciaDetailPage() {
     }
   };
 
+  const recargarCronograma = async () => {
+    const res = await fetch(`/api/denuncias/${id}/cronograma`, { credentials: 'include' });
+    if (res.ok) setCronograma(await res.json());
+  };
+
   const handleCreateCronograma = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
@@ -359,7 +377,7 @@ export default function DenunciaDetailPage() {
           'Content-Type': 'application/json',
         },
         credentials: 'include',
-        body: JSON.stringify({ descripcion_actividades: descripcion }),
+        body: JSON.stringify({ descripcion_actividades: descripcion, actividades: leerActividades(formData) }),
       });
       if (!response.ok) {
         const errData = await response.json();
@@ -413,7 +431,7 @@ export default function DenunciaDetailPage() {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
-        body: JSON.stringify({ descripcion_actividades: descripcion }),
+        body: JSON.stringify({ descripcion_actividades: descripcion, actividades: leerActividades(formData) }),
       });
       if (!response.ok) {
         const errData = await response.json();
@@ -715,10 +733,11 @@ export default function DenunciaDetailPage() {
 
                             <Textarea
                               name="descripcion_actividades"
-                              placeholder="Detalla las actividades a realizar, plazos y responsables..."
+                              placeholder="Objetivo y alcance de la fiscalización, responsables..."
                               required
                               className="min-h-[120px] bg-white/70 backdrop-blur-sm border-blue-300/30 text-blue-900 text-[15px] placeholder:text-blue-400/60 p-4 rounded-[14px] focus:ring-0 focus:border-blue-500/60 focus:bg-white/90 transition-all duration-300 border shadow-sm focus:shadow-md hover:border-blue-400/50 resize-vertical"
                             />
+                            <EditorActividades />
                             <Button type="submit" className="bg-gradient-to-b from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 h-[48px] rounded-[12px] shadow-sm hover:shadow-md transition-all duration-300 text-[15px] font-semibold">
                               <FileText className="mr-2 h-4 w-4" strokeWidth={2} />
                               Enviar Cronograma para Aprobación
@@ -760,6 +779,13 @@ export default function DenunciaDetailPage() {
                                 </p>
                               </div>
 
+                              <ActividadesCronograma
+                                denunciaId={denuncia.id}
+                                actividades={cronograma.actividades ?? []}
+                                fechaLimite={null}
+                                editable={false}
+                                onCambio={recargarCronograma}
+                              />
                               {userIsEncargado && (
                                 <div className="flex gap-4 pt-2">
                                   <Button
@@ -807,18 +833,13 @@ export default function DenunciaDetailPage() {
                                 </p>
                               </div>
 
-                              <div className="bg-green-50/60 backdrop-blur-sm p-5 rounded-[14px] border border-green-200/40">
-                                <div className="flex items-start gap-3">
-                                  <CheckCircle className="h-5 w-5 text-green-600 mt-0.5 flex-shrink-0" strokeWidth={1.8} />
-                                  <div>
-                                    <h4 className="font-bold text-green-900 text-[15px]">Próximos pasos</h4>
-                                    <p className="text-[13px] text-green-700 mt-1.5 leading-relaxed">
-                                      El cronograma ha sido aprobado. Procede con la ejecución de las actividades según lo planificado.
-                                    </p>
-                                  </div>
-                                </div>
-                              </div>
-
+                              <ActividadesCronograma
+                                denunciaId={denuncia.id}
+                                actividades={cronograma.actividades ?? []}
+                                fechaLimite={cronograma.fecha_limite_final ?? cronograma.fecha_limite_inicial}
+                                editable={userIsTecnico && !informe}
+                                onCambio={recargarCronograma}
+                              />
                               {cronograma.fecha_aprobacion && (
                                 <p className="text-[13px] text-green-700/70 font-medium">
                                   Aprobado el: {new Date(cronograma.fecha_aprobacion).toLocaleDateString('es-ES', {
@@ -861,6 +882,7 @@ export default function DenunciaDetailPage() {
                                     required
                                     className="min-h-[120px] bg-white/70 backdrop-blur-sm border-amber-300/30 text-amber-900 text-[15px] placeholder:text-amber-400/60 p-4 rounded-[14px] focus:ring-0 focus:border-amber-500/60 focus:bg-white/90 transition-all duration-300 border shadow-sm focus:shadow-md hover:border-amber-400/50 resize-vertical"
                                   />
+                                  <EditorActividades iniciales={cronograma.actividades} />
                                   <Button type="submit" className="bg-gradient-to-b from-amber-600 to-amber-700 hover:from-amber-700 hover:to-amber-800 h-[48px] rounded-[12px] shadow-sm hover:shadow-md transition-all duration-300 text-[15px] font-semibold">
                                     <RefreshCw className="mr-2 h-4 w-4" strokeWidth={2} />
                                     Reenviar Cronograma

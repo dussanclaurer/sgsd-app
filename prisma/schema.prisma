@@ -35,6 +35,7 @@ model User {
   denuncias     Denuncia[]
   informesCreados  InformeFinal[]
   accionesBitacora BitacoraDenuncia[]
+  actividadesCreadas ActividadCronograma[]
 }
 
 enum TipoFalta {
@@ -109,6 +110,34 @@ model Cronograma {
 
   denuncia     Denuncia @relation(fields: [denuncia_id], references: [id])
   denuncia_id  String   @unique
+  actividades  ActividadCronograma[]
+}
+
+enum EstadoActividad {
+  PENDIENTE
+  EN_CURSO
+  COMPLETADA
+}
+
+// Actividades del cronograma de trabajo. Se definen al elaborarlo y, una vez aprobado,
+// el técnico puede agregar más (quedan registradas en la bitácora) y marcar su avance.
+model ActividadCronograma {
+  id                          String          @id @default(uuid())
+  descripcion                 String          @db.Text
+  fecha_inicio                DateTime
+  fecha_fin                   DateTime
+  estado                      EstadoActividad @default(PENDIENTE)
+  orden                       Int
+  fecha_completada            DateTime?
+  agregada_tras_aprobacion    Boolean         @default(false)
+  fecha_creacion              DateTime        @default(now())
+
+  cronograma    Cronograma @relation(fields: [cronograma_id], references: [id], onDelete: Cascade)
+  cronograma_id String
+  creado_por    User       @relation(fields: [creado_por_id], references: [id])
+  creado_por_id String
+
+  @@index([cronograma_id, orden])
 }
 
 // Modelo para las Evidencias
@@ -165,6 +194,8 @@ enum AccionBitacora {
   EVIDENCIA_DESCARGADA
   INFORME_FINAL_REGISTRADO
   INFORME_FINAL_EXPORTADO
+  ACTIVIDAD_AGREGADA
+  ACTIVIDAD_ACTUALIZADA
 }
 
 // Bitácora de acciones por denuncia (solo se agregan registros: no se editan ni se eliminan)
