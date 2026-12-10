@@ -4,6 +4,7 @@ import { NextResponse, NextRequest } from "next/server";
 import { Prisma, EstadoAmpliacion } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { withAuth, JwtPayload } from "@/lib/auth";
+import { registrarBitacora } from "@/lib/bitacora";
 import { addBusinessDays, DIAS_HABILES_AMPLIACION } from "@/lib/plazos";
 
 
@@ -55,9 +56,24 @@ async function handlePATCH(
       );
     }
 
-    const cronogramaActualizado = await prisma.cronograma.update({
-      where: { denuncia_id: denunciaId },
-      data: dataToUpdate,
+    const cronogramaActualizado = await prisma.$transaction(async (tx) => {
+      const actualizado = await tx.cronograma.update({
+        where: { denuncia_id: denunciaId },
+        data: dataToUpdate,
+      });
+      const aprobada = estado === EstadoAmpliacion.APROBADA;
+      await registrarBitacora(tx, {
+        denunciaId,
+        usuarioId: user.userId,
+        accion: aprobada ? "AMPLIACION_APROBADA" : "AMPLIACION_RECHAZADA",
+        descripcion: aprobada
+          ? "Ampliación de plazo aprobada (5 días hábiles adicionales)."
+          : "Ampliación de plazo rechazada.",
+        detalle: aprobada
+          ? { fecha_limite_final: dataToUpdate.fecha_limite_final?.toISOString() ?? null }
+          : undefined,
+      });
+      return actualizado;
     });
 
     return NextResponse.json(cronogramaActualizado);

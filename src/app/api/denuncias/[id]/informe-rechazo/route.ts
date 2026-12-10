@@ -3,6 +3,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { withAuth, JwtPayload } from "@/lib/auth";
+import { registrarBitacora } from "@/lib/bitacora";
 import { sanitizeAndValidateLongText } from "@/lib/sanitize";
 
 /**
@@ -53,11 +54,20 @@ async function handlePATCH(
       );
     }
 
-    const updatedDenuncia = await prisma.denuncia.update({
-      where: { id },
-      data: { 
-        motivo_rechazo: motivoCheck.sanitized 
-      },
+    const updatedDenuncia = await prisma.$transaction(async (tx) => {
+      const actualizada = await tx.denuncia.update({
+        where: { id },
+        data: {
+          motivo_rechazo: motivoCheck.sanitized,
+        },
+      });
+      await registrarBitacora(tx, {
+        denunciaId: id,
+        usuarioId: user.userId,
+        accion: "INFORME_RECHAZO_REGISTRADO",
+        descripcion: "Informe de rechazo registrado.",
+      });
+      return actualizada;
     });
 
     return NextResponse.json(updatedDenuncia);

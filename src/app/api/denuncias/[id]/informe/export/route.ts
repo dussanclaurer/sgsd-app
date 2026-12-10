@@ -8,6 +8,7 @@ import { withAuth, JwtPayload } from "@/lib/auth";
 import fs from "fs";
 import path from "path";
 import { decodeEntities } from "@/lib/htmlEntities";
+import { registrarBitacora } from "@/lib/bitacora";
 
 const getFullRoleName = (roleName: string) => {
   switch (roleName.toLowerCase()) {
@@ -375,6 +376,14 @@ async function handleGET(
 
     const pdfBytes = await generator.getPdfBytes();
     const filename = `Informe-Final-${informe.denuncia.codigo_denuncia}.pdf`;
+
+    // Trazabilidad: queda registrado quién exportó el informe
+    await registrarBitacora(prisma, {
+      denunciaId,
+      usuarioId: user.userId,
+      accion: "INFORME_FINAL_EXPORTADO",
+      descripcion: "Informe final exportado a PDF.",
+    });
 
     return new NextResponse(Buffer.from(pdfBytes), {
       status: 200,

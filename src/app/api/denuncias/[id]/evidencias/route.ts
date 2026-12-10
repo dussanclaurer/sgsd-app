@@ -13,6 +13,7 @@ import {
 } from "@/lib/fileValidation";
 import { withAuth, JwtPayload } from "@/lib/auth";
 import { sanitizeText } from "@/lib/sanitize";
+import { registrarBitacora } from "@/lib/bitacora";
 
 export const config = {
   api: {
@@ -129,15 +130,25 @@ async function handlePOST(
     const sanitizedOriginalName = sanitizeFileName(file.name);
 
     // Guardar en BD con información validada
-    const nuevaEvidencia = await prisma.evidencia.create({
-      data: {
-        denuncia_id: denunciaId,
-        url_archivo: validation.safeFileName!, // Solo el nombre, no ruta completa
-        nombre_archivo: sanitizedOriginalName, // Nombre sanitizado para mostrar
-        tipo_archivo: validation.mimeType!, // Tipo VALIDADO, no el que envió el cliente
-        descripcion: description || null,
-        subido_por_id: user.userId,
-      },
+    const nuevaEvidencia = await prisma.$transaction(async (tx) => {
+      const creada = await tx.evidencia.create({
+        data: {
+          denuncia_id: denunciaId,
+          url_archivo: validation.safeFileName!, // Solo el nombre, no ruta completa
+          nombre_archivo: sanitizedOriginalName, // Nombre sanitizado para mostrar
+          tipo_archivo: validation.mimeType!, // Tipo VALIDADO, no el que envió el cliente
+          descripcion: description || null,
+          subido_por_id: user.userId,
+        },
+      });
+      await registrarBitacora(tx, {
+        denunciaId,
+        usuarioId: user.userId,
+        accion: "EVIDENCIA_SUBIDA",
+        descripcion: `Evidencia subida: ${sanitizedOriginalName}.`,
+        detalle: { evidencia_id: creada.id },
+      });
+      return creada;
     });
 
     return NextResponse.json(nuevaEvidencia, { status: 201 });

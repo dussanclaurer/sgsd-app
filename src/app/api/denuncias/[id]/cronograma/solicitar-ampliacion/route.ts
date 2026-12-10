@@ -4,6 +4,7 @@ import { NextResponse, NextRequest } from "next/server";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { withAuth, JwtPayload } from "@/lib/auth";
+import { registrarBitacora } from "@/lib/bitacora";
 import { sanitizeAndValidateLongText } from "@/lib/sanitize";
 
 /**
@@ -46,13 +47,22 @@ async function handlePOST(
         { status: 409 }
       );
     }
-    const cronogramaActualizado = await prisma.cronograma.update({
-      where: { denuncia_id: denunciaId },
-      data: {
-        ampliacion_solicitada: true,
-        estado_ampliacion: "SOLICITADA",
-        justificacion_ampliacion: justificacionCheck.sanitized,
-      },
+    const cronogramaActualizado = await prisma.$transaction(async (tx) => {
+      const actualizado = await tx.cronograma.update({
+        where: { denuncia_id: denunciaId },
+        data: {
+          ampliacion_solicitada: true,
+          estado_ampliacion: "SOLICITADA",
+          justificacion_ampliacion: justificacionCheck.sanitized,
+        },
+      });
+      await registrarBitacora(tx, {
+        denunciaId,
+        usuarioId: user.userId,
+        accion: "AMPLIACION_SOLICITADA",
+        descripcion: "Ampliación de plazo solicitada.",
+      });
+      return actualizado;
     });
     return NextResponse.json(cronogramaActualizado);
   } catch {

@@ -4,6 +4,7 @@ import { NextResponse, NextRequest } from "next/server";
 import { Prisma, TipoFalta } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { withAuthSimple, JwtPayload } from "@/lib/auth";
+import { registrarBitacora } from "@/lib/bitacora";
 import {
   sanitizeText,
   sanitizeJSON,
@@ -129,8 +130,19 @@ async function handlePOST(request: NextRequest, user: JwtPayload) {
     for (let intento = 0; intento < 5 && !nuevaDenuncia; intento++) {
       const codigo_denuncia = await generarCodigoDenuncia();
       try {
-        nuevaDenuncia = await prisma.denuncia.create({
-          data: { ...dataToCreate, codigo_denuncia },
+        nuevaDenuncia = await prisma.$transaction(async (tx) => {
+          const creada = await tx.denuncia.create({
+            data: { ...dataToCreate, codigo_denuncia },
+          });
+          await registrarBitacora(tx, {
+            denunciaId: creada.id,
+            usuarioId: user.userId,
+            accion: "DENUNCIA_REGISTRADA",
+            descripcion: fechaPersonalizada
+              ? `Denuncia ${codigo_denuncia} registrada como denuncia antigua.`
+              : `Denuncia ${codigo_denuncia} registrada.`,
+          });
+          return creada;
         });
       } catch (error) {
         const esCodigoDuplicado =

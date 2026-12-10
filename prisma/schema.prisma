@@ -34,6 +34,7 @@ model User {
   rol_id  Int
   denuncias     Denuncia[]
   informesCreados  InformeFinal[]
+  accionesBitacora BitacoraDenuncia[]
 }
 
 enum TipoFalta {
@@ -80,6 +81,7 @@ model Denuncia {
   informeFinal InformeFinal? 
   cronograma   Cronograma?
   fecha_creacion_personalizada DateTime?
+  bitacora     BitacoraDenuncia[]
 }
 
 // Modelo para los Cronogramas
@@ -134,4 +136,40 @@ model InformeFinal {
 
   creado_por    User     @relation(fields: [creado_por_id], references: [id])
   creado_por_id String
+}
+
+// Acciones que quedan registradas en la bitácora de cada denuncia
+enum AccionBitacora {
+  DENUNCIA_REGISTRADA
+  DENUNCIA_ADMITIDA
+  DENUNCIA_RECHAZADA
+  INFORME_RECHAZO_REGISTRADO
+  CRONOGRAMA_CREADO
+  CRONOGRAMA_CORREGIDO
+  CRONOGRAMA_APROBADO
+  CRONOGRAMA_RECHAZADO
+  AMPLIACION_SOLICITADA
+  AMPLIACION_APROBADA
+  AMPLIACION_RECHAZADA
+  EVIDENCIA_SUBIDA
+  EVIDENCIA_DESCARGADA
+  INFORME_FINAL_REGISTRADO
+  INFORME_FINAL_EXPORTADO
+}
+
+// Bitácora de acciones por denuncia (solo se agregan registros: no se editan ni se eliminan)
+model BitacoraDenuncia {
+  id          String         @id @default(uuid())
+  fecha       DateTime       @default(now())
+  accion      AccionBitacora
+  descripcion String         @db.Text // Texto legible de la acción
+  detalle     Json?          // Datos de apoyo (p. ej. valores anteriores y nuevos)
+
+  denuncia    Denuncia @relation(fields: [denuncia_id], references: [id], onDelete: Cascade)
+  denuncia_id String
+
+  usuario     User     @relation(fields: [usuario_id], references: [id])
+  usuario_id  String
+
+  @@index([denuncia_id, fecha])
 }

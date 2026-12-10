@@ -7,6 +7,7 @@ import fs from "fs/promises";
 import jwt from "jsonwebtoken";
 import { UPLOAD_DIR } from "@/lib/fileValidation";
 import { withAuth, JwtPayload } from "@/lib/auth";
+import { registrarBitacora } from "@/lib/bitacora";
 
 /**
  * GET /api/evidencias/[id]/download
@@ -70,6 +71,15 @@ async function handleGET(
         { status: 404 }
       );
     }
+
+    // Trazabilidad: queda registrado quién descargó la evidencia
+    await registrarBitacora(prisma, {
+      denunciaId: evidencia.denuncia.id,
+      usuarioId: user.userId,
+      accion: "EVIDENCIA_DESCARGADA",
+      descripcion: `Evidencia descargada: ${evidencia.nombre_archivo || "archivo"}.`,
+      detalle: { evidencia_id: evidencia.id },
+    });
 
     // Retornar archivo como stream para evitar corrupción de binarios en Next.js
     const stream = new ReadableStream({

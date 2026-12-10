@@ -19,6 +19,7 @@ import { toast } from "sonner";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { decodeEntities } from "@/lib/htmlEntities";
+import HistorialDenuncia from "@/components/denuncia/HistorialDenuncia";
 
 import {
   Clock,
@@ -1059,6 +1060,9 @@ export default function DenunciaDetailPage() {
               </CardContent>
             </Card>
           )}
+
+          {/* Historial de acciones (bitácora) */}
+          <HistorialDenuncia denunciaId={denuncia.id} />
         </div>
 
         {/* Columna Derecha: Cards de Información y Acciones - Estilo iOS */}

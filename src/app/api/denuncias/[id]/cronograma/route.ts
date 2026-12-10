@@ -4,6 +4,7 @@ import { NextResponse, NextRequest } from "next/server";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { withAuth, JwtPayload } from "@/lib/auth";
+import { registrarBitacora } from "@/lib/bitacora";
 import { sanitizeAndValidateLongText } from "@/lib/sanitize";
 
 /**
@@ -78,11 +79,20 @@ async function handlePOST(
         { status: 403 }
       );
     }
-    const nuevoCronograma = await prisma.cronograma.create({
-      data: {
-        denuncia_id: denunciaId,
-        descripcion_actividades: validationResult.sanitized,
-      },
+    const nuevoCronograma = await prisma.$transaction(async (tx) => {
+      const creado = await tx.cronograma.create({
+        data: {
+          denuncia_id: denunciaId,
+          descripcion_actividades: validationResult.sanitized,
+        },
+      });
+      await registrarBitacora(tx, {
+        denunciaId,
+        usuarioId: user.userId,
+        accion: "CRONOGRAMA_CREADO",
+        descripcion: "Cronograma de trabajo enviado para aprobación.",
+      });
+      return creado;
     });
     return NextResponse.json(nuevoCronograma, { status: 201 });
   } catch (error) {
@@ -138,12 +148,21 @@ async function handlePATCH(
         { status: 403 }
       );
     }
-    const cronogramaActualizado = await prisma.cronograma.update({
-      where: { denuncia_id: denunciaId },
-      data: {
-        descripcion_actividades: validationResult.sanitized,
-        estado: "PENDIENTE",
-      },
+    const cronogramaActualizado = await prisma.$transaction(async (tx) => {
+      const actualizado = await tx.cronograma.update({
+        where: { denuncia_id: denunciaId },
+        data: {
+          descripcion_actividades: validationResult.sanitized,
+          estado: "PENDIENTE",
+        },
+      });
+      await registrarBitacora(tx, {
+        denunciaId,
+        usuarioId: user.userId,
+        accion: "CRONOGRAMA_CORREGIDO",
+        descripcion: "Cronograma corregido y reenviado para aprobación.",
+      });
+      return actualizado;
     });
     return NextResponse.json(cronogramaActualizado);
   } catch (error) {
