@@ -13,6 +13,7 @@ import {
 } from "@/lib/fileValidation";
 import { withAuth, JwtPayload } from "@/lib/auth";
 import { sanitizeText } from "@/lib/sanitize";
+import { registrarBitacora } from "@/lib/bitacora";
 
 export const config = {
   api: {
@@ -76,16 +77,20 @@ async function handlePOST(
         { status: 404 }
       );
     }
-    if (denuncia.estado !== "admitida") {
+    // Etapa de la evidencia según el estado de la denuncia:
+    // - en observación: documentos presentados con la denuncia (REGISTRO)
+    // - admitida: evidencias de la fiscalización (FISCALIZACION), con el cronograma aprobado
+    if (denuncia.estado === "rechazada") {
       return NextResponse.json(
-        { error: "Solo se pueden añadir evidencias a denuncias admitidas." },
+        { error: "No se pueden añadir evidencias a una denuncia rechazada." },
         { status: 403 }
       );
     }
-    // Flujo procesal: la gestión de evidencias se habilita cuando el cronograma
-    // está APROBADO (las denuncias antiguas no requieren cronograma)
+    const etapa = denuncia.estado === "observacion" ? "REGISTRO" : "FISCALIZACION";
+    // Flujo procesal: la gestión de evidencias de fiscalización se habilita cuando el
+    // cronograma está APROBADO (las denuncias antiguas no requieren cronograma)
     const esDenunciaAntigua = !!denuncia.fecha_creacion_personalizada;
-    if (!esDenunciaAntigua && denuncia.cronograma?.estado !== "APROBADO") {
+    if (etapa === "FISCALIZACION" && !esDenunciaAntigua && denuncia.cronograma?.estado !== "APROBADO") {
       return NextResponse.json(
         { error: "La gestión de evidencias se habilita cuando el cronograma está aprobado." },
         { status: 403 }
@@ -129,15 +134,29 @@ async function handlePOST(
     const sanitizedOriginalName = sanitizeFileName(file.name);
 
     // Guardar en BD con información validada
-    const nuevaEvidencia = await prisma.evidencia.create({
-      data: {
-        denuncia_id: denunciaId,
-        url_archivo: validation.safeFileName!, // Solo el nombre, no ruta completa
-        nombre_archivo: sanitizedOriginalName, // Nombre sanitizado para mostrar
-        tipo_archivo: validation.mimeType!, // Tipo VALIDADO, no el que envió el cliente
-        descripcion: description || null,
-        subido_por_id: user.userId,
-      },
+    const nuevaEvidencia = await prisma.$transaction(async (tx) => {
+      const creada = await tx.evidencia.create({
+        data: {
+          denuncia_id: denunciaId,
+          url_archivo: validation.safeFileName!, // Solo el nombre, no ruta completa
+          nombre_archivo: sanitizedOriginalName, // Nombre sanitizado para mostrar
+          tipo_archivo: validation.mimeType!, // Tipo VALIDADO, no el que envió el cliente
+          descripcion: description || null,
+          subido_por_id: user.userId,
+          etapa,
+        },
+      });
+      await registrarBitacora(tx, {
+        denunciaId,
+        usuarioId: user.userId,
+        accion: "EVIDENCIA_SUBIDA",
+        descripcion:
+          etapa === "REGISTRO"
+            ? `Documento de la denuncia subido: ${sanitizedOriginalName}.`
+            : `Evidencia subida: ${sanitizedOriginalName}.`,
+        detalle: { evidencia_id: creada.id },
+      });
+      return creada;
     });
 
     return NextResponse.json(nuevaEvidencia, { status: 201 });

@@ -4,6 +4,7 @@ import { NextResponse, NextRequest } from "next/server";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { withAuth, JwtPayload } from "@/lib/auth";
+import { registrarBitacora } from "@/lib/bitacora";
 import { sanitizeText, sanitizeAndValidateLongText } from "@/lib/sanitize";
 
 /**
@@ -114,7 +115,8 @@ async function handlePOST(
       );
     }
 
-    const nuevoInforme = await prisma.informeFinal.create({
+    const nuevoInforme = await prisma.$transaction(async (tx) => {
+      const creado = await tx.informeFinal.create({
       data: {
         denuncia_id: denunciaId,
         creado_por_id: user.userId,
@@ -127,6 +129,14 @@ async function handlePOST(
         conclusiones: conclusionesCheck.sanitized,
         recomendaciones: recomendacionesCheck.sanitized,
       },
+      });
+      await registrarBitacora(tx, {
+        denunciaId,
+        usuarioId: user.userId,
+        accion: "INFORME_FINAL_REGISTRADO",
+        descripcion: "Informe final registrado.",
+      });
+      return creado;
     });
 
     return NextResponse.json(nuevoInforme, { status: 201 });

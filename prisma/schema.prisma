@@ -34,6 +34,8 @@ model User {
   rol_id  Int
   denuncias     Denuncia[]
   informesCreados  InformeFinal[]
+  accionesBitacora BitacoraDenuncia[]
+  actividadesCreadas ActividadCronograma[]
 }
 
 enum TipoFalta {
@@ -52,6 +54,13 @@ enum EstadoCronograma {
   PENDIENTE
   APROBADO
   RECHAZADO
+}
+
+// REGISTRO: documentos presentados junto con la denuncia.
+// FISCALIZACION: documentos recolectados durante la ejecución del cronograma.
+enum EtapaEvidencia {
+  REGISTRO
+  FISCALIZACION
 }
 
 enum EstadoAmpliacion {
@@ -80,6 +89,9 @@ model Denuncia {
   informeFinal InformeFinal? 
   cronograma   Cronograma?
   fecha_creacion_personalizada DateTime?
+  fecha_limite_admision DateTime? // Calculado al registrar: fecha de registro + 2 días hábiles (no aplica a denuncias antiguas)
+  bitacora     BitacoraDenuncia[]
+  funcionariosDenunciados DenunciaFuncionario[]
 }
 
 // Modelo para los Cronogramas
@@ -98,6 +110,34 @@ model Cronograma {
 
   denuncia     Denuncia @relation(fields: [denuncia_id], references: [id])
   denuncia_id  String   @unique
+  actividades  ActividadCronograma[]
+}
+
+enum EstadoActividad {
+  PENDIENTE
+  EN_CURSO
+  COMPLETADA
+}
+
+// Actividades del cronograma de trabajo. Se definen al elaborarlo y, una vez aprobado,
+// el técnico puede agregar más (quedan registradas en la bitácora) y marcar su avance.
+model ActividadCronograma {
+  id                          String          @id @default(uuid())
+  descripcion                 String          @db.Text
+  fecha_inicio                DateTime
+  fecha_fin                   DateTime
+  estado                      EstadoActividad @default(PENDIENTE)
+  orden                       Int
+  fecha_completada            DateTime?
+  agregada_tras_aprobacion    Boolean         @default(false)
+  fecha_creacion              DateTime        @default(now())
+
+  cronograma    Cronograma @relation(fields: [cronograma_id], references: [id], onDelete: Cascade)
+  cronograma_id String
+  creado_por    User       @relation(fields: [creado_por_id], references: [id])
+  creado_por_id String
+
+  @@index([cronograma_id, orden])
 }
 
 // Modelo para las Evidencias
@@ -108,6 +148,7 @@ model Evidencia {
   tipo_archivo    String?
   descripcion     String?  @db.Text
   fecha_subida    DateTime @default(now())
+  etapa           EtapaEvidencia @default(FISCALIZACION)
 
   denuncia    Denuncia @relation(fields: [denuncia_id], references: [id], onDelete: Cascade)
   denuncia_id String
@@ -134,4 +175,83 @@ model InformeFinal {
 
   creado_por    User     @relation(fields: [creado_por_id], references: [id])
   creado_por_id String
+}
+
+// Acciones que quedan registradas en la bitácora de cada denuncia
+enum AccionBitacora {
+  DENUNCIA_REGISTRADA
+  DENUNCIA_ADMITIDA
+  DENUNCIA_RECHAZADA
+  INFORME_RECHAZO_REGISTRADO
+  CRONOGRAMA_CREADO
+  CRONOGRAMA_CORREGIDO
+  CRONOGRAMA_APROBADO
+  CRONOGRAMA_RECHAZADO
+  AMPLIACION_SOLICITADA
+  AMPLIACION_APROBADA
+  AMPLIACION_RECHAZADA
+  EVIDENCIA_SUBIDA
+  EVIDENCIA_DESCARGADA
+  INFORME_FINAL_REGISTRADO
+  INFORME_FINAL_EXPORTADO
+  ACTIVIDAD_AGREGADA
+  ACTIVIDAD_ACTUALIZADA
+}
+
+// Bitácora de acciones por denuncia (solo se agregan registros: no se editan ni se eliminan)
+model BitacoraDenuncia {
+  id          String         @id @default(uuid())
+  fecha       DateTime       @default(now())
+  accion      AccionBitacora
+  descripcion String         @db.Text // Texto legible de la acción
+  detalle     Json?          // Datos de apoyo (p. ej. valores anteriores y nuevos)
+
+  denuncia    Denuncia @relation(fields: [denuncia_id], references: [id], onDelete: Cascade)
+  denuncia_id String
+
+  usuario     User     @relation(fields: [usuario_id], references: [id])
+  usuario_id  String
+
+  @@index([denuncia_id, fecha])
+}
+
+
+// Catálogo de funcionarios (servidores judiciales y administrativos) que pueden ser denunciados.
+// Se carga importando la lista de la Unidad y también se puede completar a mano.
+model Funcionario {
+  id                  String    @id @default(uuid())
+  nombre              String
+  ci                  String?   @unique // Opcional para los agregados a mano; clave para la importación
+  cargo               String
+  dependencia         String    // Juzgado, tribunal o unidad donde trabaja
+  activo              Boolean   @default(true)
+  busqueda            String    @db.Text // nombre, cargo, dependencia y CI normalizados (sin acentos, minúsculas)
+  fecha_creacion      DateTime  @default(now())
+  fecha_actualizacion DateTime  @updatedAt
+
+  denuncias DenunciaFuncionario[]
+}
+
+// Funcionarios denunciados en cada denuncia (muchos a muchos).
+// Guarda el cargo y la dependencia que tenía el funcionario al momento de la denuncia.
+model DenunciaFuncionario {
+  denuncia       Denuncia    @relation(fields: [denuncia_id], references: [id], onDelete: Cascade)
+  denuncia_id    String
+  funcionario    Funcionario @relation(fields: [funcionario_id], references: [id])
+  funcionario_id String
+  cargo          String
+  dependencia    String
+
+  @@id([denuncia_id, funcionario_id])
+  @@index([funcionario_id])
+}
+
+// Denunciantes ya registrados: permite completar el nombre y el contacto a partir del CI.
+model Denunciante {
+  id                  String   @id @default(uuid())
+  ci                  String   @unique
+  nombre              String
+  contacto            String?
+  fecha_creacion      DateTime @default(now())
+  fecha_actualizacion DateTime @updatedAt
 }

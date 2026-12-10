@@ -4,6 +4,10 @@ import { NextResponse, NextRequest } from "next/server";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { withAuth, JwtPayload } from "@/lib/auth";
+import { registrarBitacora } from "@/lib/bitacora";
+import { validarListaActividades } from "@/lib/actividades";
+
+const incluirActividades = { actividades: { orderBy: { orden: "asc" as const } } };
 import { sanitizeAndValidateLongText } from "@/lib/sanitize";
 
 /**
@@ -20,6 +24,7 @@ async function handleGET(
     const { id } = await params;
     const cronograma = await prisma.cronograma.findUnique({
       where: { denuncia_id: id },
+      include: incluirActividades,
     });
     if (!cronograma) {
       return NextResponse.json(
@@ -48,7 +53,7 @@ async function handlePOST(
 ) {
   try {
     const { id: denunciaId } = await params;
-    const { descripcion_actividades } = await request.json();
+    const { descripcion_actividades, actividades } = await request.json();
 
     // SEGURIDAD: Validar y sanitizar descripción
     const validationResult = sanitizeAndValidateLongText(
@@ -61,6 +66,12 @@ async function handlePOST(
         { error: validationResult.error },
         { status: 400 }
       );
+    }
+
+    // Actividades del cronograma (al menos una, con fechas de inicio y fin)
+    const actividadesCheck = validarListaActividades(actividades);
+    if (!actividadesCheck.ok) {
+      return NextResponse.json({ error: actividadesCheck.error }, { status: 400 });
     }
 
     const denuncia = await prisma.denuncia.findUnique({
@@ -78,11 +89,24 @@ async function handlePOST(
         { status: 403 }
       );
     }
-    const nuevoCronograma = await prisma.cronograma.create({
-      data: {
-        denuncia_id: denunciaId,
-        descripcion_actividades: validationResult.sanitized,
-      },
+    const nuevoCronograma = await prisma.$transaction(async (tx) => {
+      const creado = await tx.cronograma.create({
+        data: {
+          denuncia_id: denunciaId,
+          descripcion_actividades: validationResult.sanitized,
+          actividades: {
+            create: actividadesCheck.datos.map((a, i) => ({ ...a, orden: i + 1, creado_por_id: user.userId })),
+          },
+        },
+        include: incluirActividades,
+      });
+      await registrarBitacora(tx, {
+        denunciaId,
+        usuarioId: user.userId,
+        accion: "CRONOGRAMA_CREADO",
+        descripcion: `Cronograma de trabajo enviado para aprobación (${actividadesCheck.datos.length} actividades).`,
+      });
+      return creado;
     });
     return NextResponse.json(nuevoCronograma, { status: 201 });
   } catch (error) {
@@ -114,7 +138,7 @@ async function handlePATCH(
 ) {
   try {
     const { id: denunciaId } = await params;
-    const { descripcion_actividades } = await request.json();
+    const { descripcion_actividades, actividades } = await request.json();
 
     // SEGURIDAD: Validar y sanitizar descripción
     const validationResult = sanitizeAndValidateLongText(
@@ -129,6 +153,11 @@ async function handlePATCH(
       );
     }
 
+    const actividadesCheck = validarListaActividades(actividades);
+    if (!actividadesCheck.ok) {
+      return NextResponse.json({ error: actividadesCheck.error }, { status: 400 });
+    }
+
     const cronogramaExistente = await prisma.cronograma.findUnique({
       where: { denuncia_id: denunciaId },
     });
@@ -138,12 +167,27 @@ async function handlePATCH(
         { status: 403 }
       );
     }
-    const cronogramaActualizado = await prisma.cronograma.update({
-      where: { denuncia_id: denunciaId },
-      data: {
-        descripcion_actividades: validationResult.sanitized,
-        estado: "PENDIENTE",
-      },
+    const cronogramaActualizado = await prisma.$transaction(async (tx) => {
+      // La corrección reemplaza la lista de actividades observada
+      await tx.actividadCronograma.deleteMany({ where: { cronograma_id: cronogramaExistente.id } });
+      const actualizado = await tx.cronograma.update({
+        where: { denuncia_id: denunciaId },
+        data: {
+          descripcion_actividades: validationResult.sanitized,
+          estado: "PENDIENTE",
+          actividades: {
+            create: actividadesCheck.datos.map((a, i) => ({ ...a, orden: i + 1, creado_por_id: user.userId })),
+          },
+        },
+        include: incluirActividades,
+      });
+      await registrarBitacora(tx, {
+        denunciaId,
+        usuarioId: user.userId,
+        accion: "CRONOGRAMA_CORREGIDO",
+        descripcion: "Cronograma corregido y reenviado para aprobación.",
+      });
+      return actualizado;
     });
     return NextResponse.json(cronogramaActualizado);
   } catch (error) {

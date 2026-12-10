@@ -4,6 +4,7 @@ import { NextResponse, NextRequest } from "next/server";
 import { EstadoDenuncia } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { withAuth, JwtPayload } from "@/lib/auth";
+import { registrarBitacora } from "@/lib/bitacora";
 
 /**
  * PATCH /api/denuncias/[id]/estado
@@ -41,9 +42,20 @@ async function handlePATCH(
       );
     }
 
-    const updatedDenuncia = await prisma.denuncia.update({
-      where: { id: denunciaId },
-      data: { estado },
+    const updatedDenuncia = await prisma.$transaction(async (tx) => {
+      const actualizada = await tx.denuncia.update({
+        where: { id: denunciaId },
+        data: { estado },
+      });
+      const admitida = estado === EstadoDenuncia.admitida;
+      await registrarBitacora(tx, {
+        denunciaId,
+        usuarioId: user.userId,
+        accion: admitida ? "DENUNCIA_ADMITIDA" : "DENUNCIA_RECHAZADA",
+        descripcion: admitida ? "Denuncia admitida." : "Denuncia rechazada.",
+        detalle: { estado_anterior: denuncia.estado, estado_nuevo: estado },
+      });
+      return actualizada;
     });
 
     return NextResponse.json(updatedDenuncia);

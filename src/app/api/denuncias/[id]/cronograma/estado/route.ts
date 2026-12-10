@@ -4,6 +4,7 @@ import { NextResponse, NextRequest } from "next/server";
 import { Prisma, EstadoCronograma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { withAuth, JwtPayload } from "@/lib/auth";
+import { registrarBitacora } from "@/lib/bitacora";
 import { addBusinessDays, DIAS_HABILES_EJECUCION } from "@/lib/plazos";
 
 
@@ -59,9 +60,25 @@ async function handlePATCH(
       dataToUpdate.fecha_limite_inicial = addBusinessDays(fechaAprobacion, DIAS_HABILES_EJECUCION);
     }
 
-    const cronogramaActualizado = await prisma.cronograma.update({
-      where: { denuncia_id: denunciaId },
-      data: dataToUpdate,
+    const cronogramaActualizado = await prisma.$transaction(async (tx) => {
+      const actualizado = await tx.cronograma.update({
+        where: { denuncia_id: denunciaId },
+        data: dataToUpdate,
+        include: { actividades: { orderBy: { orden: "asc" } } },
+      });
+      const aprobado = estado === EstadoCronograma.APROBADO;
+      await registrarBitacora(tx, {
+        denunciaId,
+        usuarioId: user.userId,
+        accion: aprobado ? "CRONOGRAMA_APROBADO" : "CRONOGRAMA_RECHAZADO",
+        descripcion: aprobado
+          ? "Cronograma aprobado. Se calculó la fecha límite de ejecución."
+          : "Cronograma rechazado.",
+        detalle: aprobado
+          ? { fecha_limite_inicial: dataToUpdate.fecha_limite_inicial?.toISOString() ?? null }
+          : undefined,
+      });
+      return actualizado;
     });
 
     return NextResponse.json(cronogramaActualizado);

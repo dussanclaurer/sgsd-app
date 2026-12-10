@@ -16,6 +16,7 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
+import { decodeEntities } from "@/lib/htmlEntities";
 import {
   ArrowLeft,
   FileDown,
@@ -272,7 +273,7 @@ export default function VerInformeFinalPage() {
               <div className="pl-13">
                 <div className="p-5 border border-blue-200/40 rounded-[16px] bg-blue-50/40 backdrop-blur-sm print:bg-white print:border print:border-gray-200">
                   <p className="whitespace-pre-wrap text-justify text-blue-900/80 print:text-gray-700 leading-relaxed break-all text-[14px]">
-                    {informe.antecedentes}
+                    {decodeEntities(informe.antecedentes)}
                   </p>
                 </div>
               </div>
@@ -295,7 +296,7 @@ export default function VerInformeFinalPage() {
               <div className="pl-13">
                 <div className="p-5 border border-purple-200/40 rounded-[16px] bg-purple-50/40 backdrop-blur-sm print:bg-white print:border print:border-gray-200">
                   <p className="whitespace-pre-wrap text-justify text-purple-900/80 print:text-gray-700 leading-relaxed break-all text-[14px]">
-                    {informe.marco_normativo ||
+                    {decodeEntities(informe.marco_normativo) ||
                       "No se especificó marco normativo."}
                   </p>
                 </div>
@@ -319,7 +320,7 @@ export default function VerInformeFinalPage() {
               <div className="pl-13">
                 <div className="p-5 border border-amber-200/40 rounded-[16px] bg-amber-50/40 backdrop-blur-sm print:bg-white print:border print:border-gray-200">
                   <p className="whitespace-pre-wrap text-justify text-amber-900/80 print:text-gray-700 leading-relaxed break-all text-[14px]">
-                    {informe.analisis_desarrollo ||
+                    {decodeEntities(informe.analisis_desarrollo) ||
                       "No se especificó análisis y desarrollo."}
                   </p>
                 </div>
@@ -343,7 +344,7 @@ export default function VerInformeFinalPage() {
               <div className="pl-13">
                 <div className="p-5 border border-green-200/40 rounded-[16px] bg-green-50/40 backdrop-blur-sm print:bg-white print:border print:border-gray-200">
                   <p className="whitespace-pre-wrap text-justify text-green-900/80 print:text-gray-700 leading-relaxed break-all text-[14px]">
-                    {informe.conclusiones}
+                    {decodeEntities(informe.conclusiones)}
                   </p>
                 </div>
               </div>
@@ -366,7 +367,7 @@ export default function VerInformeFinalPage() {
               <div className="pl-13">
                 <div className="p-5 border border-emerald-200/40 rounded-[16px] bg-emerald-50/40 backdrop-blur-sm print:bg-white print:border print:border-gray-200">
                   <p className="whitespace-pre-wrap text-justify text-emerald-900/80 print:text-gray-700 leading-relaxed break-all text-[14px]">
-                    {informe.recomendaciones}
+                    {decodeEntities(informe.recomendaciones)}
                   </p>
                 </div>
               </div>

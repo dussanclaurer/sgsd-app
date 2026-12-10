@@ -3,10 +3,16 @@
 "use client";
 
 import { useAuth } from "@/contexts/AuthContext";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { LogOut, Shield, Menu, Bell, Search, Settings, Users, Database } from 'lucide-react';
+import { LogOut, Shield, Menu, Bell, Search, Settings, Users, Database, Building2 } from 'lucide-react';
+
+const SECCIONES = [
+  { href: "/admin/usuarios", etiqueta: "Usuarios", Icono: Users },
+  { href: "/admin/funcionarios", etiqueta: "Funcionarios", Icono: Building2 },
+];
 
 export default function AdminLayout({
   children,
@@ -15,6 +21,7 @@ export default function AdminLayout({
 }) {
   const { user, isLoading, logout } = useAuth();
   const router = useRouter();
+  const pathname = usePathname();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   useEffect(() => {
@@ -196,6 +203,27 @@ export default function AdminLayout({
             </div>
           </div>
         </div>
+
+        {/* Navegación entre secciones del panel */}
+        <nav className="flex gap-2 mb-6" aria-label="Secciones de administración">
+          {SECCIONES.map(({ href, etiqueta, Icono }) => {
+            const activa = pathname?.startsWith(href);
+            return (
+              <Link
+                key={href}
+                href={href}
+                className={`flex items-center gap-2 h-[44px] px-4 rounded-[12px] text-[14px] font-semibold border transition-all ${
+                  activa
+                    ? "bg-purple-700 text-white border-purple-700 shadow-sm"
+                    : "bg-white/60 text-purple-700 border-purple-300/40 hover:bg-purple-50"
+                }`}
+              >
+                <Icono className="h-4 w-4" strokeWidth={2} />
+                {etiqueta}
+              </Link>
+            );
+          })}
+        </nav>
 
         {/* Main Content */}
         <main>
