@@ -2,12 +2,14 @@
 /**
  * Cálculo de plazos del Protocolo para el Trabajo en Materia de Control y Fiscalización.
  *
+ * - Admisión o rechazo: 2 días hábiles desde el registro de la denuncia.
  * - Ejecución del trabajo: 10 días hábiles desde la aprobación del cronograma.
  * - Ampliación excepcional: 5 días hábiles adicionales sobre la fecha límite inicial.
  *
  * Se consideran hábiles los días de lunes a viernes (no se excluyen feriados).
  */
 
+export const DIAS_HABILES_ADMISION = 2; // admitir o rechazar la denuncia desde su registro
 export const DIAS_HABILES_EJECUCION = 10;
 export const DIAS_HABILES_AMPLIACION = 5;
 

@@ -7,6 +7,14 @@ import { withAuthSimple, JwtPayload } from "@/lib/auth";
 import { registrarBitacora } from "@/lib/bitacora";
 import { sanitizeText, sanitizeAndValidateLongText } from "@/lib/sanitize";
 import { validarDenunciante, DatosDenunciante } from "@/lib/funcionarios";
+import { addBusinessDays, DIAS_HABILES_ADMISION } from "@/lib/plazos";
+import {
+  prepararArchivo,
+  guardarArchivos,
+  eliminarArchivos,
+  ArchivoPreparado,
+  MAX_ARCHIVOS_REGISTRO,
+} from "@/lib/evidencias";
 
 const MAX_PERSONAS = 10;
 
@@ -37,10 +45,28 @@ async function generarCodigoDenuncia(): Promise<string> {
  * Requiere: rol tecnico_control
  */
 async function handlePOST(request: NextRequest, user: JwtPayload) {
+  // Archivos escritos en disco: se eliminan si la denuncia no llega a guardarse
+  let archivosGuardados: ArchivoPreparado[] = [];
   try {
-    // 1. Recepción y Extracción de Datos
+    // 1. Recepción y Extracción de Datos.
+    //    JSON, o multipart/form-data cuando se adjuntan los documentos presentados con la denuncia:
+    //    campo "datos" (JSON), archivos "archivos" y sus descripciones en "descripciones" (JSON).
     const fiscalizadorId = user.userId;
-    const body = await request.json();
+    let body: Record<string, unknown>;
+    let archivosRecibidos: File[] = [];
+    let descripciones: unknown[] = [];
+    if ((request.headers.get("content-type") || "").includes("multipart/form-data")) {
+      const form = await request.formData();
+      try {
+        body = JSON.parse(String(form.get("datos") ?? "{}"));
+        descripciones = JSON.parse(String(form.get("descripciones") ?? "[]"));
+      } catch {
+        return NextResponse.json({ error: "Datos del formulario no válidos." }, { status: 400 });
+      }
+      archivosRecibidos = form.getAll("archivos").filter((a): a is File => a instanceof File && a.size > 0);
+    } else {
+      body = await request.json();
+    }
     const {
       ciudad,
       denunciantes,
@@ -48,7 +74,7 @@ async function handlePOST(request: NextRequest, user: JwtPayload) {
       relato_hechos,
       falta,
       fecha_creacion_personalizada,
-    } = body;
+    } = body as Record<string, any>;
 
     // 2. Validación Inicial: Campos Obligatorios
     if (!denunciantes || !denunciados_ids || !falta) {
@@ -124,6 +150,26 @@ async function handlePOST(request: NextRequest, user: JwtPayload) {
       );
     }
 
+    // 6.1 Documentos presentados con la denuncia: se validan todos antes de guardar nada
+    if (archivosRecibidos.length > MAX_ARCHIVOS_REGISTRO) {
+      return NextResponse.json(
+        { error: `Puede adjuntar como máximo ${MAX_ARCHIVOS_REGISTRO} documentos al registrar.` },
+        { status: 400 },
+      );
+    }
+    const archivos: ArchivoPreparado[] = [];
+    for (const [i, archivo] of archivosRecibidos.entries()) {
+      const d = descripciones[i];
+      const preparado = await prepararArchivo(archivo, typeof d === "string" ? d : null);
+      if (!preparado.ok) return NextResponse.json({ error: preparado.error }, { status: 400 });
+      archivos.push(preparado.archivo);
+    }
+
+    // 6.2 Plazo de admisión del Protocolo: 2 días hábiles desde el registro (no aplica a denuncias antiguas)
+    const fechaLimiteAdmision = fechaPersonalizada
+      ? null
+      : addBusinessDays(new Date(), DIAS_HABILES_ADMISION);
+
     const dataToCreate = {
       ciudad: ciudadSanitizada,
       // Copia de los datos tal como constan en la denuncia (se muestran en el expediente)
@@ -142,7 +188,11 @@ async function handlePOST(request: NextRequest, user: JwtPayload) {
       falta, // Enum de Prisma, no sanitizar
       fiscalizador_asignado_id: fiscalizadorId,
       fecha_creacion_personalizada: fechaPersonalizada,
+      fecha_limite_admision: fechaLimiteAdmision,
     };
+
+    await guardarArchivos(archivos);
+    archivosGuardados = archivos;
 
     // 7. Generación del Código Único (DEN-AAAA-NNN) y guardado.
     //    El correlativo se reinicia cada año. Si dos registros simultáneos
@@ -164,6 +214,16 @@ async function handlePOST(request: NextRequest, user: JwtPayload) {
                   dependencia: f.dependencia,
                 })),
               },
+              evidencias: {
+                create: archivos.map((a) => ({
+                  url_archivo: a.nombreSeguro,
+                  nombre_archivo: a.nombreOriginal,
+                  tipo_archivo: a.mimeType,
+                  descripcion: a.descripcion,
+                  etapa: "REGISTRO" as const,
+                  subido_por_id: user.userId,
+                })),
+              },
             },
           });
           // Denunciantes: se guardan para completar el formulario la próxima vez a partir del CI
@@ -182,6 +242,16 @@ async function handlePOST(request: NextRequest, user: JwtPayload) {
               ? `Denuncia ${codigo_denuncia} registrada como denuncia antigua.`
               : `Denuncia ${codigo_denuncia} registrada.`,
           });
+          if (archivos.length > 0) {
+            await registrarBitacora(tx, {
+              denunciaId: creada.id,
+              usuarioId: user.userId,
+              accion: "EVIDENCIA_SUBIDA",
+              descripcion: `Documentos presentados con la denuncia: ${archivos
+                .map((a) => a.nombreOriginal)
+                .join(", ")}.`,
+            });
+          }
           return creada;
         });
       } catch (error) {
@@ -193,6 +263,7 @@ async function handlePOST(request: NextRequest, user: JwtPayload) {
     }
 
     if (!nuevaDenuncia) {
+      await eliminarArchivos(archivosGuardados);
       return NextResponse.json(
         { error: "No se pudo generar un código único. Intente nuevamente." },
         { status: 409 },
@@ -201,6 +272,7 @@ async function handlePOST(request: NextRequest, user: JwtPayload) {
 
     return NextResponse.json(nuevaDenuncia, { status: 201 });
   } catch (error) {
+    await eliminarArchivos(archivosGuardados);
     console.error("Error al crear denuncia:", error);
     return NextResponse.json(
       { error: "Error interno del servidor." },

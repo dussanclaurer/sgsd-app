@@ -20,6 +20,8 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { decodeEntities } from "@/lib/htmlEntities";
 import HistorialDenuncia from "@/components/denuncia/HistorialDenuncia";
+import DocumentosDenuncia from "@/components/denuncia/DocumentosDenuncia";
+import AlertaVencimiento from "@/components/denuncia/AlertaVencimiento";
 
 import {
   Clock,
@@ -49,6 +51,7 @@ interface DenunciaDetalle {
   relato_hechos: string;
   fecha_creacion: string;
   fecha_creacion_personalizada: string | null;
+  fecha_limite_admision: string | null;
   motivo_rechazo: string | null;
   denunciantes: { nombre: string; ci?: string; contacto?: string }[];
   denunciados: { nombre: string; cargo?: string; dependencia?: string }[];
@@ -60,7 +63,12 @@ interface Evidencia {
   nombre_archivo: string;
   descripcion: string;
   fecha_subida: string;
+  etapa?: 'REGISTRO' | 'FISCALIZACION';
 }
+
+// Las evidencias de la fiscalización se muestran en su pestaña; los documentos presentados
+// con la denuncia (etapa REGISTRO) tienen su propia tarjeta.
+const deFiscalizacion = (lista: Evidencia[]) => lista.filter((ev) => ev.etapa !== 'REGISTRO');
 
 interface Cronograma {
   id: string;
@@ -186,7 +194,7 @@ export default function DenunciaDetailPage() {
           });
           if (!evidenciasRes.ok) throw new Error('No se pudieron cargar las evidencias.');
           const evidenciasData = await evidenciasRes.json();
-          setEvidencias(evidenciasData);
+          setEvidencias(deFiscalizacion(evidenciasData));
 
           const informeRes = await fetch(`/api/denuncias/${id}/informe`, {
             credentials: 'include',
@@ -260,7 +268,7 @@ export default function DenunciaDetailPage() {
             fetch(`/api/denuncias/${id}/evidencias`, { credentials: 'include' }),
             fetch(`/api/denuncias/${id}/informe`, { credentials: 'include' }),
           ]);
-          if (evidenciasRes.ok) actualizarSiCambio(setEvidencias, await evidenciasRes.json());
+          if (evidenciasRes.ok) actualizarSiCambio(setEvidencias, deFiscalizacion(await evidenciasRes.json()));
           if (informeRes.status === 200) actualizarSiCambio(setInforme, await informeRes.json());
         }
       }
@@ -618,6 +626,12 @@ export default function DenunciaDetailPage() {
               </div>
             </CardContent>
           </Card>
+
+          {/* Documentos presentados con la denuncia (etapa de registro) */}
+          <DocumentosDenuncia
+            denunciaId={denuncia.id}
+            puedeSubir={denuncia.estado === 'observacion' && userIsTecnico}
+          />
 
           {/* Card de Acciones Pendientes - Estilo iOS Amber */}
           {denuncia.estado === 'observacion' && userIsTecnico && (
@@ -1067,6 +1081,30 @@ export default function DenunciaDetailPage() {
 
         {/* Columna Derecha: Cards de Información y Acciones - Estilo iOS */}
         <div className="space-y-6">
+          {/* Plazo de admisión: 2 días hábiles desde el registro para admitir o rechazar */}
+          {denuncia.estado === 'observacion' && denuncia.fecha_limite_admision && (
+            <Card className="border-white/40 bg-white/50 backdrop-blur-2xl shadow-[0_8px_32px_rgba(251,191,36,0.08)] rounded-[24px] overflow-hidden animate-in fade-in slide-in-from-right-2 duration-500">
+              <CardHeader className="bg-gradient-to-br from-amber-50/60 via-orange-50/40 to-amber-50/60 backdrop-blur-xl border-b border-amber-200/30 py-6 px-7">
+                <CardTitle className="text-amber-900 flex items-center gap-2.5 text-[20px] font-bold tracking-tight">
+                  <Clock className="h-5 w-5" strokeWidth={1.8} />
+                  <span>Plazo de Admisión</span>
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="p-7 text-center">
+                <h4 className="font-bold text-amber-800 mb-3 text-[15px]">Admitir o rechazar hasta</h4>
+                <p className="text-[20px] font-bold text-amber-700">
+                  {new Date(denuncia.fecha_limite_admision).toLocaleDateString('es-ES', {
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric',
+                  })}
+                </p>
+                <AlertaVencimiento fechaLimite={denuncia.fecha_limite_admision} />
+                <p className="mt-3 text-[12px] text-amber-700/70">2 días hábiles desde el registro (Protocolo).</p>
+              </CardContent>
+            </Card>
+          )}
+
           {/* Card de Plazos - Estilo iOS Purple */}
           {!isDenunciaAntigua && isCronogramaApproved && (
             <Card className="border-white/40 bg-white/50 backdrop-blur-2xl shadow-[0_8px_32px_rgba(147,51,234,0.08)] rounded-[24px] overflow-hidden animate-in fade-in slide-in-from-right-2 duration-500">

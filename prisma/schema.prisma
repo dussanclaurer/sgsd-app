@@ -55,6 +55,13 @@ enum EstadoCronograma {
   RECHAZADO
 }
 
+// REGISTRO: documentos presentados junto con la denuncia.
+// FISCALIZACION: documentos recolectados durante la ejecución del cronograma.
+enum EtapaEvidencia {
+  REGISTRO
+  FISCALIZACION
+}
+
 enum EstadoAmpliacion {
   SOLICITADA
   APROBADA
@@ -81,6 +88,7 @@ model Denuncia {
   informeFinal InformeFinal? 
   cronograma   Cronograma?
   fecha_creacion_personalizada DateTime?
+  fecha_limite_admision DateTime? // Calculado al registrar: fecha de registro + 2 días hábiles (no aplica a denuncias antiguas)
   bitacora     BitacoraDenuncia[]
   funcionariosDenunciados DenunciaFuncionario[]
 }
@@ -111,6 +119,7 @@ model Evidencia {
   tipo_archivo    String?
   descripcion     String?  @db.Text
   fecha_subida    DateTime @default(now())
+  etapa           EtapaEvidencia @default(FISCALIZACION)
 
   denuncia    Denuncia @relation(fields: [denuncia_id], references: [id], onDelete: Cascade)
   denuncia_id String

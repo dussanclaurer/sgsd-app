@@ -22,8 +22,13 @@ import {
     FileText,
     Scale,
     MapPin,
-    Calendar
+    Calendar,
+    Paperclip,
+    X
 } from 'lucide-react';
+
+const MAX_DOCUMENTOS = 10;
+const MAX_TAMANO = 10 * 1024 * 1024; // 10 MB, igual que en el servidor
 
 export default function RegistrarDenunciaPage() {
     const router = useRouter();
@@ -35,6 +40,23 @@ export default function RegistrarDenunciaPage() {
     const [denunciados, setDenunciados] = useState<FuncionarioOpcion[]>([]);
     // Denunciante: se completa a partir del CI si ya fue registrado antes
     const [denunciante, setDenunciante] = useState({ ci: '', nombre: '', contacto: '' });
+    // Documentos presentados con la denuncia (se adjuntan al registrar)
+    const [documentos, setDocumentos] = useState<{ archivo: File; descripcion: string }[]>([]);
+
+    const agregarDocumentos = (lista: FileList | null) => {
+        if (!lista) return;
+        const nuevos = Array.from(lista);
+        const muyGrandes = nuevos.filter((f) => f.size > MAX_TAMANO);
+        if (muyGrandes.length > 0) {
+            toast.error(`Superan los 10 MB: ${muyGrandes.map((f) => f.name).join(', ')}`);
+        }
+        const validos = nuevos.filter((f) => f.size <= MAX_TAMANO);
+        if (documentos.length + validos.length > MAX_DOCUMENTOS) {
+            toast.error(`Puede adjuntar como máximo ${MAX_DOCUMENTOS} documentos.`);
+            return;
+        }
+        setDocumentos([...documentos, ...validos.map((archivo) => ({ archivo, descripcion: '' }))]);
+    };
 
     const buscarDenunciante = async () => {
         if (!/^\d{6,10}$/.test(denunciante.ci)) return;
@@ -81,13 +103,17 @@ export default function RegistrarDenunciaPage() {
         try {
             // 5. Envío de Petición al Servidor (API Endpoint /api/denuncias)
             // SEGURIDAD: httpOnly cookies (sesión) se envían automáticamente
+            // Los datos y los documentos adjuntos viajan juntos: si un archivo no es válido,
+            // la denuncia no se registra a medias.
+            const envio = new FormData();
+            envio.append('datos', JSON.stringify(nuevaDenuncia));
+            documentos.forEach((d) => envio.append('archivos', d.archivo));
+            envio.append('descripciones', JSON.stringify(documentos.map((d) => d.descripcion)));
+
             const response = await fetch('/api/denuncias', {
                 method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
                 credentials: 'include',
-                body: JSON.stringify(nuevaDenuncia),
+                body: envio,
             });
 
             if (!response.ok) {
@@ -298,6 +324,54 @@ export default function RegistrarDenunciaPage() {
                                         </Select>
                                     </div>
                                 </div>
+                            </div>
+
+                            <Separator className="bg-purple-300/30" />
+
+                            {/* 12. Documentos presentados con la denuncia */}
+                            <div className="space-y-4 p-5 rounded-[18px] border border-sky-200/40 bg-sky-50/30 backdrop-blur-sm">
+                                <div className="flex items-center gap-2.5 text-sky-900">
+                                    <Paperclip className="h-5 w-5" strokeWidth={1.8} />
+                                    <h3 className="font-bold text-[17px] tracking-tight">Documentos Presentados (opcional)</h3>
+                                </div>
+                                <p className="text-[13px] text-sky-700/70 px-1">
+                                    Denuncia escrita, copia del CI, pruebas del denunciante, etc. PDF, imágenes o Word; hasta {MAX_DOCUMENTOS} archivos de 10 MB.
+                                </p>
+                                {documentos.length > 0 && (
+                                    <ul className="space-y-2">
+                                        {documentos.map((d, i) => (
+                                            <li key={`${d.archivo.name}-${i}`} className="flex flex-col md:flex-row md:items-center gap-2 p-3 rounded-[12px] bg-white/80 border border-sky-200/60">
+                                                <span className="text-[14px] font-semibold text-sky-900 break-all md:w-1/3">{d.archivo.name}</span>
+                                                <Input
+                                                    value={d.descripcion}
+                                                    maxLength={300}
+                                                    onChange={(e) => setDocumentos(documentos.map((x, j) => (j === i ? { ...x, descripcion: e.target.value } : x)))}
+                                                    placeholder="Descripción (p. ej. Copia del CI)"
+                                                    className="flex-1 bg-white/70 border-sky-300/40 h-[42px] rounded-[10px]"
+                                                />
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setDocumentos(documentos.filter((_, j) => j !== i))}
+                                                    className="self-end md:self-auto text-sky-600 hover:text-red-600 p-1"
+                                                    aria-label={`Quitar ${d.archivo.name}`}
+                                                >
+                                                    <X className="h-4 w-4" />
+                                                </button>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                )}
+                                <Input
+                                    type="file"
+                                    multiple
+                                    accept=".pdf,.jpg,.jpeg,.png,.gif,.webp,.doc,.docx"
+                                    onChange={(e) => {
+                                        agregarDocumentos(e.target.files);
+                                        e.target.value = '';
+                                    }}
+                                    aria-label="Adjuntar documentos presentados con la denuncia"
+                                    className="bg-white/70 backdrop-blur-sm border-sky-300/30 h-[48px] px-4 rounded-[12px]"
+                                />
                             </div>
 
                             {/* Botón Submit - Estilo iOS Premium */}
