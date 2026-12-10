@@ -5,12 +5,10 @@ import { Prisma, TipoFalta } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { withAuthSimple, JwtPayload } from "@/lib/auth";
 import { registrarBitacora } from "@/lib/bitacora";
-import {
-  sanitizeText,
-  sanitizeJSON,
-  validatePersonaArray,
-  sanitizeAndValidateLongText,
-} from "@/lib/sanitize";
+import { sanitizeText, sanitizeAndValidateLongText } from "@/lib/sanitize";
+import { validarDenunciante, DatosDenunciante } from "@/lib/funcionarios";
+
+const MAX_PERSONAS = 10;
 
 /**
  * Genera el siguiente código de denuncia del año en curso: DEN-AAAA-NNN.
@@ -46,14 +44,14 @@ async function handlePOST(request: NextRequest, user: JwtPayload) {
     const {
       ciudad,
       denunciantes,
-      denunciados,
+      denunciados_ids,
       relato_hechos,
       falta,
       fecha_creacion_personalizada,
     } = body;
 
     // 2. Validación Inicial: Campos Obligatorios
-    if (!denunciantes || !denunciados || !falta) {
+    if (!denunciantes || !denunciados_ids || !falta) {
       return NextResponse.json(
         { error: "Faltan campos requeridos del acta." },
         { status: 400 },
@@ -67,23 +65,38 @@ async function handlePOST(request: NextRequest, user: JwtPayload) {
       );
     }
 
-    // 3. Validación Profunda: Estructura de nombres (3 a 200 caracteres)
-    if (!validatePersonaArray(denunciantes)) {
+    // 3. Denunciantes: nombre, CI (6 a 10 dígitos) y contacto opcional, ya sanitizados
+    if (!Array.isArray(denunciantes) || denunciantes.length === 0 || denunciantes.length > MAX_PERSONAS) {
       return NextResponse.json(
-        {
-          error:
-            "Los denunciantes deben tener nombres válidos (entre 3 y 200 caracteres).",
-        },
+        { error: `Debe registrar entre 1 y ${MAX_PERSONAS} denunciantes.` },
         { status: 400 },
       );
     }
+    const denunciantesValidados: DatosDenunciante[] = [];
+    for (const d of denunciantes) {
+      const v = validarDenunciante(d);
+      if (!v.ok) return NextResponse.json({ error: v.error }, { status: 400 });
+      denunciantesValidados.push(v.datos);
+    }
 
-    if (!validatePersonaArray(denunciados)) {
+    // 3.1 Denunciados: se seleccionan del catálogo de funcionarios (no se transcriben).
+    //     El nombre, el cargo y la dependencia se toman de la base de datos, no del navegador.
+    const idsUnicos = Array.isArray(denunciados_ids)
+      ? [...new Set(denunciados_ids.filter((x: unknown) => typeof x === "string"))]
+      : [];
+    if (idsUnicos.length === 0 || idsUnicos.length > MAX_PERSONAS) {
       return NextResponse.json(
-        {
-          error:
-            "Los denunciados deben tener nombres válidos (entre 3 y 200 caracteres).",
-        },
+        { error: `Debe seleccionar entre 1 y ${MAX_PERSONAS} funcionarios denunciados.` },
+        { status: 400 },
+      );
+    }
+    const funcionarios = await prisma.funcionario.findMany({
+      where: { id: { in: idsUnicos as string[] }, activo: true },
+      select: { id: true, nombre: true, cargo: true, dependencia: true },
+    });
+    if (funcionarios.length !== idsUnicos.length) {
+      return NextResponse.json(
+        { error: "Uno o más funcionarios seleccionados no existen o están inactivos." },
         { status: 400 },
       );
     }
@@ -99,8 +112,6 @@ async function handlePOST(request: NextRequest, user: JwtPayload) {
 
     // 5. Sanitización adicional para campos JSON y de texto corto
     const ciudadSanitizada = sanitizeText(ciudad || "");
-    const denunciantesSanitizados = sanitizeJSON(denunciantes);
-    const denunciadosSanitizados = sanitizeJSON(denunciados);
 
     // 6. Construcción del Payload (Prisma ORM)
     const fechaPersonalizada = fecha_creacion_personalizada
@@ -115,8 +126,18 @@ async function handlePOST(request: NextRequest, user: JwtPayload) {
 
     const dataToCreate = {
       ciudad: ciudadSanitizada,
-      denunciantes: denunciantesSanitizados,
-      denunciados: denunciadosSanitizados,
+      // Copia de los datos tal como constan en la denuncia (se muestran en el expediente)
+      denunciantes: denunciantesValidados.map((d) => ({
+        nombre: d.nombre,
+        ci: d.ci,
+        ...(d.contacto ? { contacto: d.contacto } : {}),
+      })),
+      denunciados: funcionarios.map((f) => ({
+        nombre: f.nombre,
+        cargo: f.cargo,
+        dependencia: f.dependencia,
+        funcionario_id: f.id,
+      })),
       relato_hechos: relatoResult.sanitized,
       falta, // Enum de Prisma, no sanitizar
       fiscalizador_asignado_id: fiscalizadorId,
@@ -132,8 +153,27 @@ async function handlePOST(request: NextRequest, user: JwtPayload) {
       try {
         nuevaDenuncia = await prisma.$transaction(async (tx) => {
           const creada = await tx.denuncia.create({
-            data: { ...dataToCreate, codigo_denuncia },
+            data: {
+              ...dataToCreate,
+              codigo_denuncia,
+              // Vínculo con el catálogo, con el cargo que tenía el funcionario al momento de la denuncia
+              funcionariosDenunciados: {
+                create: funcionarios.map((f) => ({
+                  funcionario_id: f.id,
+                  cargo: f.cargo,
+                  dependencia: f.dependencia,
+                })),
+              },
+            },
           });
+          // Denunciantes: se guardan para completar el formulario la próxima vez a partir del CI
+          for (const d of denunciantesValidados) {
+            await tx.denunciante.upsert({
+              where: { ci: d.ci },
+              create: d,
+              update: { nombre: d.nombre, ...(d.contacto ? { contacto: d.contacto } : {}) },
+            });
+          }
           await registrarBitacora(tx, {
             denunciaId: creada.id,
             usuarioId: user.userId,

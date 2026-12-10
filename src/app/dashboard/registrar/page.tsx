@@ -14,6 +14,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Separator } from '@/components/ui/separator';
 import { FormEvent, useState } from 'react';
 import { toast } from "sonner";
+import SelectorFuncionarios, { FuncionarioOpcion } from "@/components/denuncia/SelectorFuncionarios";
 import {
     ArrowLeft,
     User,
@@ -30,10 +31,35 @@ export default function RegistrarDenunciaPage() {
     const [isLoading, setIsLoading] = useState(false);
     const [isAntigua, setIsAntigua] = useState(false);
     const [fechaPersonalizada, setFechaPersonalizada] = useState<Date | undefined>();
+    // Denunciados: seleccionados del catálogo de funcionarios
+    const [denunciados, setDenunciados] = useState<FuncionarioOpcion[]>([]);
+    // Denunciante: se completa a partir del CI si ya fue registrado antes
+    const [denunciante, setDenunciante] = useState({ ci: '', nombre: '', contacto: '' });
+
+    const buscarDenunciante = async () => {
+        if (!/^\d{6,10}$/.test(denunciante.ci)) return;
+        try {
+            const res = await fetch(`/api/denunciantes/${denunciante.ci}`, { credentials: 'include' });
+            if (!res.ok) return;
+            const datos = await res.json();
+            setDenunciante((actual) => ({
+                ...actual,
+                nombre: actual.nombre || datos.nombre,
+                contacto: actual.contacto || datos.contacto || '',
+            }));
+            toast.info('Denunciante ya registrado: se completaron sus datos.');
+        } catch {
+            // Si falla la consulta, el técnico completa los datos a mano
+        }
+    };
 
     // 2. Manejador de Envío del Formulario
     const handleCreateDenuncia = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
+        if (denunciados.length === 0) {
+            toast.error('Seleccione al menos un funcionario denunciado.');
+            return;
+        }
         setIsLoading(true);
 
         // 3. Extracción de Datos usando FormData
@@ -42,8 +68,8 @@ export default function RegistrarDenunciaPage() {
         // 4. Construcción del Payload para la API
         const nuevaDenuncia: any = {
             ciudad: formData.get('ciudad'),
-            denunciantes: [{ nombre: formData.get('denunciante_nombre'), ci: formData.get('denunciante_ci') }],
-            denunciados: [{ nombre: formData.get('denunciado_nombre'), cargo: formData.get('denunciado_cargo') }],
+            denunciantes: [{ nombre: denunciante.nombre, ci: denunciante.ci, contacto: denunciante.contacto }],
+            denunciados_ids: denunciados.map((f) => f.id),
             falta: formData.get('falta'),
             relato_hechos: isAntigua ? 'Documento adjunto en expediente.' : formData.get('relato_hechos'),
         };
@@ -156,6 +182,7 @@ export default function RegistrarDenunciaPage() {
                                         <label className="text-[13px] font-semibold text-green-800 tracking-wide uppercase opacity-70 pl-1">Ciudad de Recepción</label>
                                         <Input
                                             name="ciudad"
+                                            defaultValue="Trinidad"
                                             placeholder="Ej: Trinidad"
                                             required
                                             className="bg-white/70 backdrop-blur-sm border-green-300/30 text-green-900 text-[15px] placeholder:text-green-400/60 h-[48px] px-4 rounded-[12px] focus:ring-0 focus:border-green-500/60 focus:bg-white/90 transition-all duration-300 border shadow-sm focus:shadow-md hover:border-green-400/50"
@@ -178,17 +205,6 @@ export default function RegistrarDenunciaPage() {
                                 </div>
                                 <div className="grid md:grid-cols-2 gap-4">
                                     <div className="space-y-2.5">
-                                        <label className="text-[13px] font-semibold text-amber-800 tracking-wide uppercase opacity-70 pl-1">Nombre(s) Completo(s)</label>
-                                        <Input
-                                            name="denunciante_nombre"
-                                            required
-                                            pattern="^[A-Za-zÁÉÍÓÚáéíóúÑñ\s]{3,60}$"
-                                            title="Solo letras, acentos y espacios (mín. 3, máx. 60 caracteres)"
-                                            placeholder="Ej: Juan Carlos"
-                                            className="bg-white/70 backdrop-blur-sm border-amber-300/30 text-amber-900 text-[15px] placeholder:text-amber-400/60 h-[48px] px-4 rounded-[12px] focus:ring-0 focus:border-amber-500/60 focus:bg-white/90 transition-all duration-300 border shadow-sm focus:shadow-md hover:border-amber-400/50"
-                                        />
-                                    </div>
-                                    <div className="space-y-2.5">
                                         <label className="text-[13px] font-semibold text-amber-800 tracking-wide uppercase opacity-70 pl-1">Cédula de Identidad</label>
                                         <Input
                                             name="denunciante_ci"
@@ -198,6 +214,34 @@ export default function RegistrarDenunciaPage() {
                                             pattern="\d{6,10}"
                                             title="Ingrese entre 6 y 10 dígitos numéricos"
                                             placeholder="Ej: 12345678"
+                                            value={denunciante.ci}
+                                            onChange={(e) => setDenunciante({ ...denunciante, ci: e.target.value.trim() })}
+                                            onBlur={buscarDenunciante}
+                                            className="bg-white/70 backdrop-blur-sm border-amber-300/30 text-amber-900 text-[15px] placeholder:text-amber-400/60 h-[48px] px-4 rounded-[12px] focus:ring-0 focus:border-amber-500/60 focus:bg-white/90 transition-all duration-300 border shadow-sm focus:shadow-md hover:border-amber-400/50"
+                                        />
+                                        <p className="text-[12px] text-amber-700/60 pl-1">Si ya fue registrado, el nombre y el contacto se completan solos.</p>
+                                    </div>
+                                    <div className="space-y-2.5">
+                                        <label className="text-[13px] font-semibold text-amber-800 tracking-wide uppercase opacity-70 pl-1">Nombre(s) Completo(s)</label>
+                                        <Input
+                                            name="denunciante_nombre"
+                                            required
+                                            pattern="^[A-Za-zÁÉÍÓÚáéíóúÑñÜü\s]{3,100}$"
+                                            title="Solo letras, acentos y espacios (mín. 3, máx. 100 caracteres)"
+                                            placeholder="Ej: Juan Carlos Pérez"
+                                            value={denunciante.nombre}
+                                            onChange={(e) => setDenunciante({ ...denunciante, nombre: e.target.value })}
+                                            className="bg-white/70 backdrop-blur-sm border-amber-300/30 text-amber-900 text-[15px] placeholder:text-amber-400/60 h-[48px] px-4 rounded-[12px] focus:ring-0 focus:border-amber-500/60 focus:bg-white/90 transition-all duration-300 border shadow-sm focus:shadow-md hover:border-amber-400/50"
+                                        />
+                                    </div>
+                                    <div className="space-y-2.5 md:col-span-2">
+                                        <label className="text-[13px] font-semibold text-amber-800 tracking-wide uppercase opacity-70 pl-1">Contacto (teléfono o dirección)</label>
+                                        <Input
+                                            name="denunciante_contacto"
+                                            maxLength={150}
+                                            placeholder="Ej: 71234567"
+                                            value={denunciante.contacto}
+                                            onChange={(e) => setDenunciante({ ...denunciante, contacto: e.target.value })}
                                             className="bg-white/70 backdrop-blur-sm border-amber-300/30 text-amber-900 text-[15px] placeholder:text-amber-400/60 h-[48px] px-4 rounded-[12px] focus:ring-0 focus:border-amber-500/60 focus:bg-white/90 transition-all duration-300 border shadow-sm focus:shadow-md hover:border-amber-400/50"
                                         />
                                     </div>
@@ -206,34 +250,13 @@ export default function RegistrarDenunciaPage() {
 
                             <Separator className="bg-amber-300/30" />
 
-                            {/* 10. Sección de Interfaz: Datos del Denunciado */}
+                            {/* 10. Sección de Interfaz: Funcionario(s) Denunciado(s), seleccionados del catálogo */}
                             <div className="space-y-4 p-5 rounded-[18px] border border-blue-200/40 bg-blue-50/30 backdrop-blur-sm">
                                 <div className="flex items-center gap-2.5 text-blue-900">
                                     <Users className="h-5 w-5" strokeWidth={1.8} />
-                                    <h3 className="font-bold text-[17px] tracking-tight">Datos del Denunciado</h3>
+                                    <h3 className="font-bold text-[17px] tracking-tight">Funcionario(s) Denunciado(s)</h3>
                                 </div>
-                                <div className="grid md:grid-cols-2 gap-4">
-                                    <div className="space-y-2.5">
-                                        <label className="text-[13px] font-semibold text-blue-800 tracking-wide uppercase opacity-70 pl-1">Nombre(s) Completo(s)</label>
-                                        <Input
-                                            name="denunciado_nombre"
-                                            required
-                                            pattern="^[A-Za-zÁÉÍÓÚáéíóúÑñ\s]{3,60}$"
-                                            title="Solo letras, acentos y espacios (mín. 3, máx. 60 caracteres)"
-                                            placeholder="Ej: María López"
-                                            className="bg-white/70 backdrop-blur-sm border-blue-300/30 text-blue-900 text-[15px] placeholder:text-blue-400/60 h-[48px] px-4 rounded-[12px] focus:ring-0 focus:border-blue-500/60 focus:bg-white/90 transition-all duration-300 border shadow-sm focus:shadow-md hover:border-blue-400/50"
-                                        />
-                                    </div>
-                                    <div className="space-y-2.5">
-                                        <label className="text-[13px] font-semibold text-blue-800 tracking-wide uppercase opacity-70 pl-1">Cargo</label>
-                                        <Input
-                                            name="denunciado_cargo"
-                                            placeholder="Ej: Juez, Secretario, etc."
-                                            required
-                                            className="bg-white/70 backdrop-blur-sm border-blue-300/30 text-blue-900 text-[15px] placeholder:text-blue-400/60 h-[48px] px-4 rounded-[12px] focus:ring-0 focus:border-blue-500/60 focus:bg-white/90 transition-all duration-300 border shadow-sm focus:shadow-md hover:border-blue-400/50"
-                                        />
-                                    </div>
-                                </div>
+                                <SelectorFuncionarios seleccionados={denunciados} onChange={setDenunciados} />
                             </div>
 
                             <Separator className="bg-blue-300/30" />

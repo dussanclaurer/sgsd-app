@@ -82,6 +82,7 @@ model Denuncia {
   cronograma   Cronograma?
   fecha_creacion_personalizada DateTime?
   bitacora     BitacoraDenuncia[]
+  funcionariosDenunciados DenunciaFuncionario[]
 }
 
 // Modelo para los Cronogramas
@@ -172,4 +173,45 @@ model BitacoraDenuncia {
   usuario_id  String
 
   @@index([denuncia_id, fecha])
+}
+
+
+// Catálogo de funcionarios (servidores judiciales y administrativos) que pueden ser denunciados.
+// Se carga importando la lista de la Unidad y también se puede completar a mano.
+model Funcionario {
+  id                  String    @id @default(uuid())
+  nombre              String
+  ci                  String?   @unique // Opcional para los agregados a mano; clave para la importación
+  cargo               String
+  dependencia         String    // Juzgado, tribunal o unidad donde trabaja
+  activo              Boolean   @default(true)
+  busqueda            String    @db.Text // nombre, cargo, dependencia y CI normalizados (sin acentos, minúsculas)
+  fecha_creacion      DateTime  @default(now())
+  fecha_actualizacion DateTime  @updatedAt
+
+  denuncias DenunciaFuncionario[]
+}
+
+// Funcionarios denunciados en cada denuncia (muchos a muchos).
+// Guarda el cargo y la dependencia que tenía el funcionario al momento de la denuncia.
+model DenunciaFuncionario {
+  denuncia       Denuncia    @relation(fields: [denuncia_id], references: [id], onDelete: Cascade)
+  denuncia_id    String
+  funcionario    Funcionario @relation(fields: [funcionario_id], references: [id])
+  funcionario_id String
+  cargo          String
+  dependencia    String
+
+  @@id([denuncia_id, funcionario_id])
+  @@index([funcionario_id])
+}
+
+// Denunciantes ya registrados: permite completar el nombre y el contacto a partir del CI.
+model Denunciante {
+  id                  String   @id @default(uuid())
+  ci                  String   @unique
+  nombre              String
+  contacto            String?
+  fecha_creacion      DateTime @default(now())
+  fecha_actualizacion DateTime @updatedAt
 }

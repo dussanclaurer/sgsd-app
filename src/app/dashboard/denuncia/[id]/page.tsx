@@ -50,8 +50,8 @@ interface DenunciaDetalle {
   fecha_creacion: string;
   fecha_creacion_personalizada: string | null;
   motivo_rechazo: string | null;
-  denunciantes: { nombre: string; ci?: string }[];
-  denunciados: { nombre: string; cargo?: string }[];
+  denunciantes: { nombre: string; ci?: string; contacto?: string }[];
+  denunciados: { nombre: string; cargo?: string; dependencia?: string }[];
 }
 
 interface Evidencia {
@@ -1324,6 +1324,9 @@ export default function DenunciaDetailPage() {
                           {persona.ci && (
                             <span className="block text-[12px] text-slate-500">CI: {decodeEntities(persona.ci)}</span>
                           )}
+                          {persona.contacto && (
+                            <span className="block text-[12px] text-slate-500">Contacto: {decodeEntities(persona.contacto)}</span>
+                          )}
                         </div>
                       </div>
                     ))}
@@ -1349,6 +1352,9 @@ export default function DenunciaDetailPage() {
                           <span className="block text-[14px] text-slate-700 font-medium">{decodeEntities(persona.nombre)}</span>
                           {persona.cargo && (
                             <span className="block text-[12px] text-slate-500">Cargo: {decodeEntities(persona.cargo)}</span>
+                          )}
+                          {persona.dependencia && (
+                            <span className="block text-[12px] text-slate-500">Dependencia: {decodeEntities(persona.dependencia)}</span>
                           )}
                         </div>
                       </div>
