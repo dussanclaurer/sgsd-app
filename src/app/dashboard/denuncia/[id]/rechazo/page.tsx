@@ -22,16 +22,14 @@ export default function RechazoPage() {
     const router = useRouter();
     const params = useParams();
     const id = params.id as string;
-    const [isLoading, setIsLoading] = useState(false);
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    // Un solo estado para el texto: el mismo que muestra el cuadro y el que se envía
     const [motivo, setMotivo] = useState('');
 
-    const [isSubmitting, setIsSubmitting] = useState(false); // Changed from isLoading to isSubmitting
-    const [motivoRechazo, setMotivoRechazo] = useState(''); // Changed from motivo to motivoRechazo
-
-    const handleSubmit = async (e: FormEvent<HTMLFormElement>) => { // Renamed function and updated signature
+    const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
         e.preventDefault();
         
-        if (!motivoRechazo.trim()) {
+        if (!motivo.trim()) {
             toast.error("El motivo de rechazo es obligatorio.");
             return;
         }
@@ -40,12 +38,12 @@ export default function RechazoPage() {
         try {
             // PROTECCIÓN CSRF: httpOnly cookies se envían automáticamente
             const response = await fetch(`/api/denuncias/${params.id}/informe-rechazo`, {
-                method: 'POST', // Changed from PATCH to POST
+                method: 'PATCH',
                 headers: {
                     'Content-Type': 'application/json',
                 },
-                credentials: 'include', // New: automatically sends httpOnly cookies
-                body: JSON.stringify({ motivo_rechazo: motivoRechazo }),
+                credentials: 'include',
+                body: JSON.stringify({ motivo_rechazo: motivo }),
             });
 
             if (!response.ok) {

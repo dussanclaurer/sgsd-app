@@ -171,7 +171,7 @@ export default function SelectorFuncionarios({ seleccionados, onChange }: Props)
           aria-label="Buscar funcionario denunciado"
         />
         {abierto && busqueda.trim().length >= 2 && (
-          <div className="absolute z-20 mt-1.5 w-full rounded-[14px] border border-blue-200/60 bg-white/95 backdrop-blur-xl shadow-lg max-h-72 overflow-y-auto">
+          <div className="absolute z-50 mt-1.5 w-full rounded-[14px] border border-blue-200/60 bg-white shadow-xl max-h-72 overflow-y-auto">
             {buscando ? (
               <p className="flex items-center gap-2 p-3 text-[13px] text-blue-600">
                 <Loader2 className="h-4 w-4 animate-spin" /> Buscando...

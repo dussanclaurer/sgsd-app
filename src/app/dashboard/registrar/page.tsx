@@ -12,7 +12,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { DatePicker } from "@/components/ui/DatePicker";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Separator } from '@/components/ui/separator';
-import { FormEvent, useState } from 'react';
+import { FormEvent, useEffect, useRef, useState } from 'react';
 import { toast } from "sonner";
 import SelectorFuncionarios, { FuncionarioOpcion } from "@/components/denuncia/SelectorFuncionarios";
 import {
@@ -56,6 +56,51 @@ export default function RegistrarDenunciaPage() {
             return;
         }
         setDocumentos([...documentos, ...validos.map((archivo) => ({ archivo, descripcion: '' }))]);
+    };
+
+    // Sugerencias de denunciantes ya registrados mientras se escribe el CI o el nombre
+    type DenuncianteSugerido = { ci: string; nombre: string; contacto: string | null };
+    const [sugerencias, setSugerencias] = useState<DenuncianteSugerido[]>([]);
+    const [textoBusqueda, setTextoBusqueda] = useState('');
+    const seccionDenuncianteRef = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        const q = textoBusqueda.trim();
+        if (q.length < 3) {
+            setSugerencias([]);
+            return;
+        }
+        const controlador = new AbortController();
+        const espera = setTimeout(async () => {
+            try {
+                const res = await fetch(`/api/denunciantes?q=${encodeURIComponent(q)}`, {
+                    credentials: 'include',
+                    signal: controlador.signal,
+                });
+                if (res.ok) setSugerencias(await res.json());
+            } catch {
+                // Búsqueda cancelada o sin conexión: no se muestran sugerencias
+            }
+        }, 250);
+        return () => {
+            clearTimeout(espera);
+            controlador.abort();
+        };
+    }, [textoBusqueda]);
+
+    // Cerrar las sugerencias al hacer clic fuera de la sección del denunciante
+    useEffect(() => {
+        const cerrar = (e: MouseEvent) => {
+            if (!seccionDenuncianteRef.current?.contains(e.target as Node)) setSugerencias([]);
+        };
+        document.addEventListener('mousedown', cerrar);
+        return () => document.removeEventListener('mousedown', cerrar);
+    }, []);
+
+    const elegirDenunciante = (d: DenuncianteSugerido) => {
+        setDenunciante({ ci: d.ci, nombre: d.nombre, contacto: d.contacto || '' });
+        setTextoBusqueda('');
+        setSugerencias([]);
     };
 
     const buscarDenunciante = async () => {
@@ -224,7 +269,7 @@ export default function RegistrarDenunciaPage() {
                             <Separator className="bg-green-300/30" />
 
                             {/* 9. Sección de Interfaz: Datos del Denunciante */}
-                            <div className="space-y-4 p-5 rounded-[18px] border border-amber-200/40 bg-amber-50/30 backdrop-blur-sm">
+                            <div ref={seccionDenuncianteRef} className="relative z-40 space-y-4 p-5 rounded-[18px] border border-amber-200/40 bg-amber-50/30 backdrop-blur-sm">
                                 <div className="flex items-center gap-2.5 text-amber-900">
                                     <User className="h-5 w-5" strokeWidth={1.8} />
                                     <h3 className="font-bold text-[17px] tracking-tight">Datos del Denunciante</h3>
@@ -241,11 +286,15 @@ export default function RegistrarDenunciaPage() {
                                             title="Ingrese entre 6 y 10 dígitos numéricos"
                                             placeholder="Ej: 12345678"
                                             value={denunciante.ci}
-                                            onChange={(e) => setDenunciante({ ...denunciante, ci: e.target.value.trim() })}
+                                            autoComplete="off"
+                                            onChange={(e) => {
+                                                setDenunciante({ ...denunciante, ci: e.target.value.trim() });
+                                                setTextoBusqueda(e.target.value.trim());
+                                            }}
                                             onBlur={buscarDenunciante}
                                             className="bg-white/70 backdrop-blur-sm border-amber-300/30 text-amber-900 text-[15px] placeholder:text-amber-400/60 h-[48px] px-4 rounded-[12px] focus:ring-0 focus:border-amber-500/60 focus:bg-white/90 transition-all duration-300 border shadow-sm focus:shadow-md hover:border-amber-400/50"
                                         />
-                                        <p className="text-[12px] text-amber-700/60 pl-1">Si ya fue registrado, el nombre y el contacto se completan solos.</p>
+                                        <p className="text-[12px] text-amber-700/60 pl-1">Escriba el CI o el nombre: si ya fue registrado, aparecerá en la lista para elegirlo.</p>
                                     </div>
                                     <div className="space-y-2.5">
                                         <label className="text-[13px] font-semibold text-amber-800 tracking-wide uppercase opacity-70 pl-1">Nombre(s) Completo(s)</label>
@@ -256,10 +305,34 @@ export default function RegistrarDenunciaPage() {
                                             title="Solo letras, acentos y espacios (mín. 3, máx. 100 caracteres)"
                                             placeholder="Ej: Juan Carlos Pérez"
                                             value={denunciante.nombre}
-                                            onChange={(e) => setDenunciante({ ...denunciante, nombre: e.target.value })}
+                                            autoComplete="off"
+                                            onChange={(e) => {
+                                                setDenunciante({ ...denunciante, nombre: e.target.value });
+                                                setTextoBusqueda(e.target.value);
+                                            }}
                                             className="bg-white/70 backdrop-blur-sm border-amber-300/30 text-amber-900 text-[15px] placeholder:text-amber-400/60 h-[48px] px-4 rounded-[12px] focus:ring-0 focus:border-amber-500/60 focus:bg-white/90 transition-all duration-300 border shadow-sm focus:shadow-md hover:border-amber-400/50"
                                         />
                                     </div>
+                                    {sugerencias.length > 0 && (
+                                        <div className="relative md:col-span-2 -mt-2">
+                                            <ul className="absolute z-50 w-full rounded-[14px] border border-amber-200/70 bg-white shadow-xl max-h-64 overflow-y-auto" role="listbox" aria-label="Denunciantes registrados">
+                                                {sugerencias.map((d) => (
+                                                    <li key={d.ci}>
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => elegirDenunciante(d)}
+                                                            className="w-full text-left px-4 py-3 hover:bg-amber-50 border-b border-amber-100 last:border-b-0"
+                                                        >
+                                                            <span className="block text-[14px] font-semibold text-amber-950">{d.nombre}</span>
+                                                            <span className="block text-[12px] text-amber-700">
+                                                                CI {d.ci}{d.contacto ? ` · ${d.contacto}` : ''}
+                                                            </span>
+                                                        </button>
+                                                    </li>
+                                                ))}
+                                            </ul>
+                                        </div>
+                                    )}
                                     <div className="space-y-2.5 md:col-span-2">
                                         <label className="text-[13px] font-semibold text-amber-800 tracking-wide uppercase opacity-70 pl-1">Contacto (teléfono o dirección)</label>
                                         <Input
@@ -277,7 +350,7 @@ export default function RegistrarDenunciaPage() {
                             <Separator className="bg-amber-300/30" />
 
                             {/* 10. Sección de Interfaz: Funcionario(s) Denunciado(s), seleccionados del catálogo */}
-                            <div className="space-y-4 p-5 rounded-[18px] border border-blue-200/40 bg-blue-50/30 backdrop-blur-sm">
+                            <div className="relative z-30 space-y-4 p-5 rounded-[18px] border border-blue-200/40 bg-blue-50/30 backdrop-blur-sm">
                                 <div className="flex items-center gap-2.5 text-blue-900">
                                     <Users className="h-5 w-5" strokeWidth={1.8} />
                                     <h3 className="font-bold text-[17px] tracking-tight">Funcionario(s) Denunciado(s)</h3>
