@@ -2,7 +2,8 @@
 
 "use client";
 
-import { useState, useEffect, FormEvent } from 'react';
+import { useState, useEffect, useRef, FormEvent, Dispatch, SetStateAction } from 'react';
+import { usePolling } from '@/lib/usePolling';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/contexts/AuthContext';
@@ -17,6 +18,7 @@ import { DIAS_ALERTA_VENCIMIENTO } from "@/lib/plazos";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { decodeEntities } from "@/lib/htmlEntities";
 
 import {
   Clock,
@@ -47,8 +49,8 @@ interface DenunciaDetalle {
   fecha_creacion: string;
   fecha_creacion_personalizada: string | null;
   motivo_rechazo: string | null;
-  denunciantes: { nombre: string }[];
-  denunciados: { nombre: string }[];
+  denunciantes: { nombre: string; ci?: string }[];
+  denunciados: { nombre: string; cargo?: string }[];
 }
 
 interface Evidencia {
@@ -206,6 +208,67 @@ export default function DenunciaDetailPage() {
 
     fetchData();
   }, [id, router]);
+
+  // 3.1 Actualización automática: refresca en segundo plano los datos que otro usuario
+  //     puede cambiar (p. ej. el Encargado aprueba el cronograma) sin recargar la página.
+  const cronogramaPrevioRef = useRef<Cronograma | null>(null);
+  useEffect(() => {
+    cronogramaPrevioRef.current = cronograma;
+  }, [cronograma]);
+
+  const actualizarSiCambio = <S, T extends S>(setter: Dispatch<SetStateAction<S>>, nuevo: T) =>
+    setter((previo) => (JSON.stringify(previo) === JSON.stringify(nuevo) ? previo : nuevo));
+
+  const refrescarSilencioso = async () => {
+    if (!id) return;
+    try {
+      const [denunciaRes, cronogramaRes] = await Promise.all([
+        fetch(`/api/denuncias/${id}`, { credentials: 'include' }),
+        fetch(`/api/denuncias/${id}/cronograma`, { credentials: 'include' }),
+      ]);
+
+      if (denunciaRes.status === 401) {
+        router.push('/login');
+        return;
+      }
+
+      if (cronogramaRes.ok) {
+        const nuevoCronograma: Cronograma = await cronogramaRes.json();
+        const previo = cronogramaPrevioRef.current;
+        if (previo && previo.estado !== nuevoCronograma.estado) {
+          if (nuevoCronograma.estado === 'APROBADO') toast.success('El Encargado aprobó el cronograma.');
+          else if (nuevoCronograma.estado === 'RECHAZADO') toast.warning('El Encargado rechazó el cronograma.');
+        }
+        if (
+          previo &&
+          previo.estado_ampliacion !== nuevoCronograma.estado_ampliacion &&
+          nuevoCronograma.estado_ampliacion
+        ) {
+          if (nuevoCronograma.estado_ampliacion === 'APROBADA') toast.success('La ampliación de plazo fue aprobada.');
+          else if (nuevoCronograma.estado_ampliacion === 'RECHAZADA') toast.warning('La ampliación de plazo fue rechazada.');
+        }
+        actualizarSiCambio(setCronograma, nuevoCronograma);
+      }
+
+      if (denunciaRes.ok) {
+        const nuevaDenuncia = await denunciaRes.json();
+        actualizarSiCambio(setDenuncia, nuevaDenuncia);
+
+        if (nuevaDenuncia.estado === 'admitida' || nuevaDenuncia.estado === 'rechazada') {
+          const [evidenciasRes, informeRes] = await Promise.all([
+            fetch(`/api/denuncias/${id}/evidencias`, { credentials: 'include' }),
+            fetch(`/api/denuncias/${id}/informe`, { credentials: 'include' }),
+          ]);
+          if (evidenciasRes.ok) actualizarSiCambio(setEvidencias, await evidenciasRes.json());
+          if (informeRes.status === 200) actualizarSiCambio(setInforme, await informeRes.json());
+        }
+      }
+    } catch {
+      // Actualización silenciosa: un fallo de red momentáneo no debe molestar al usuario.
+    }
+  };
+
+  usePolling(refrescarSilencioso, 5000, !!id && !isLoading);
 
   // 4. Manejador de Acción: Actualizar el estado de la denuncia (Admitir/Rechazar)
   const handleUpdateState = async (newState: 'admitida' | 'rechazada') => {
@@ -522,7 +585,7 @@ export default function DenunciaDetailPage() {
               <div className="space-y-3">
                 <h3 className="font-bold text-green-900 text-[15px] tracking-tight">Relato de los Hechos</h3>
                 <div className="p-4 border border-green-200/40 rounded-[14px] bg-green-50/30 backdrop-blur-sm">
-                  <p className="whitespace-pre-wrap break-words text-green-900/80 text-[14px] leading-relaxed">{denuncia.relato_hechos}</p>
+                  <p className="whitespace-pre-wrap break-words text-green-900/80 text-[14px] leading-relaxed">{decodeEntities(denuncia.relato_hechos)}</p>
                 </div>
               </div>
 
@@ -678,7 +741,7 @@ export default function DenunciaDetailPage() {
 
                               <div className="p-5 border border-amber-200/40 rounded-[14px] bg-amber-50/40 backdrop-blur-sm">
                                 <p className="text-[14px] whitespace-pre-wrap break-words text-amber-900 leading-relaxed">
-                                  {cronograma.descripcion_actividades}
+                                  {decodeEntities(cronograma.descripcion_actividades)}
                                 </p>
                               </div>
 
@@ -725,7 +788,7 @@ export default function DenunciaDetailPage() {
 
                               <div className="p-5 border border-green-200/40 rounded-[14px] bg-green-50/40 backdrop-blur-sm">
                                 <p className="text-[14px] whitespace-pre-wrap break-words text-green-900 leading-relaxed">
-                                  {cronograma.descripcion_actividades}
+                                  {decodeEntities(cronograma.descripcion_actividades)}
                                 </p>
                               </div>
 
@@ -779,7 +842,7 @@ export default function DenunciaDetailPage() {
                                   </div>
                                   <Textarea
                                     name="descripcion_actividades"
-                                    defaultValue={cronograma.descripcion_actividades}
+                                    defaultValue={decodeEntities(cronograma.descripcion_actividades)}
                                     required
                                     className="min-h-[120px] bg-white/70 backdrop-blur-sm border-amber-300/30 text-amber-900 text-[15px] placeholder:text-amber-400/60 p-4 rounded-[14px] focus:ring-0 focus:border-amber-500/60 focus:bg-white/90 transition-all duration-300 border shadow-sm focus:shadow-md hover:border-amber-400/50 resize-vertical"
                                   />
@@ -792,7 +855,7 @@ export default function DenunciaDetailPage() {
                                 <div className="space-y-4">
                                   <div className="p-5 border border-amber-200/40 rounded-[14px] bg-amber-50/40 backdrop-blur-sm">
                                     <p className="text-[14px] whitespace-pre-wrap break-words text-amber-900 leading-relaxed">
-                                      {cronograma.descripcion_actividades}
+                                      {decodeEntities(cronograma.descripcion_actividades)}
                                     </p>
                                   </div>
                                   <p className="text-[13px] text-amber-700/70">
@@ -862,7 +925,7 @@ export default function DenunciaDetailPage() {
                                         >
                                           {ev.nombre_archivo}
                                         </button>
-                                        <p className="text-[13px] text-blue-600/70 mt-1">{ev.descripcion}</p>
+                                        <p className="text-[13px] text-blue-600/70 mt-1">{decodeEntities(ev.descripcion)}</p>
                                       </div>
                                     </div>
                                     <Button
@@ -959,7 +1022,7 @@ export default function DenunciaDetailPage() {
                                   >
                                     {ev.nombre_archivo}
                                   </button>
-                                  <p className="text-[13px] text-blue-600/70 mt-1">{ev.descripcion}</p>
+                                  <p className="text-[13px] text-blue-600/70 mt-1">{decodeEntities(ev.descripcion)}</p>
                                 </div>
                               </div>
                               <Button
@@ -1110,7 +1173,7 @@ export default function DenunciaDetailPage() {
                   <div className="p-5 bg-purple-50/60 backdrop-blur-sm rounded-[14px] border border-purple-200/40 space-y-4">
                     <h4 className="font-bold text-purple-900 text-[15px]">Solicitud de Ampliación Pendiente</h4>
                     <blockquote className="text-[13px] border-l-[3px] border-purple-400 pl-3.5 italic text-purple-700 leading-relaxed">
-                      {cronograma.justificacion_ampliacion}
+                      {decodeEntities(cronograma.justificacion_ampliacion)}
                     </blockquote>
                     <div className="flex gap-3">
                       <Button
@@ -1251,8 +1314,13 @@ export default function DenunciaDetailPage() {
                   <div className="space-y-2.5">
                     {denuncia.denunciantes.map((persona, index) => (
                       <div key={index} className="flex items-center gap-2.5 p-3 rounded-[12px] bg-slate-50/60 backdrop-blur-sm border border-slate-200/30">
-                        <div className="w-2 h-2 bg-green-500 rounded-full shadow-sm"></div>
-                        <span className="text-[14px] text-slate-700 font-medium">{persona.nombre}</span>
+                        <div className="w-2 h-2 bg-green-500 rounded-full shadow-sm shrink-0"></div>
+                        <div className="min-w-0">
+                          <span className="block text-[14px] text-slate-700 font-medium">{decodeEntities(persona.nombre)}</span>
+                          {persona.ci && (
+                            <span className="block text-[12px] text-slate-500">CI: {decodeEntities(persona.ci)}</span>
+                          )}
+                        </div>
                       </div>
                     ))}
                   </div>
@@ -1272,8 +1340,13 @@ export default function DenunciaDetailPage() {
                   <div className="space-y-2.5">
                     {denuncia.denunciados.map((persona, index) => (
                       <div key={index} className="flex items-center gap-2.5 p-3 rounded-[12px] bg-slate-50/60 backdrop-blur-sm border border-slate-200/30">
-                        <div className="w-2 h-2 bg-red-500 rounded-full shadow-sm"></div>
-                        <span className="text-[14px] text-slate-700 font-medium">{persona.nombre}</span>
+                        <div className="w-2 h-2 bg-red-500 rounded-full shadow-sm shrink-0"></div>
+                        <div className="min-w-0">
+                          <span className="block text-[14px] text-slate-700 font-medium">{decodeEntities(persona.nombre)}</span>
+                          {persona.cargo && (
+                            <span className="block text-[12px] text-slate-500">Cargo: {decodeEntities(persona.cargo)}</span>
+                          )}
+                        </div>
                       </div>
                     ))}
                   </div>
@@ -1301,7 +1374,7 @@ export default function DenunciaDetailPage() {
           <div className="py-4">
             <div className="p-5 border border-red-200/40 rounded-[14px] bg-red-50/40 backdrop-blur-sm max-h-[60vh] overflow-y-auto">
               <p className="text-[14px] text-red-900 whitespace-pre-wrap break-all leading-relaxed">
-                {denuncia?.motivo_rechazo}
+                {decodeEntities(denuncia?.motivo_rechazo)}
               </p>
             </div>
           </div>

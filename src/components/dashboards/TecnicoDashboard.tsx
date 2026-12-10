@@ -3,6 +3,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { usePolling } from "@/lib/usePolling";
 import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
@@ -57,8 +58,7 @@ export default function TecnicoDashboard() {
   const [stats, setStats] = useState<Stats | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  useEffect(() => {
-    const fetchData = async () => {
+  const fetchData = async (silent = false) => {
       try {
         // PROTECCIÓN CSRF: httpOnly cookies se envían automáticamente
         const [statsRes, denunciasRes] = await Promise.all([
@@ -79,6 +79,7 @@ export default function TecnicoDashboard() {
         setStats(statsData);
         setDenunciasRecientes(denunciasData);
       } catch (error) {
+        if (silent) return; // actualización automática: no molestar con errores momentáneos
         if (error instanceof Error) {
           toast.error(error.message);
         } else {
@@ -87,9 +88,15 @@ export default function TecnicoDashboard() {
       } finally {
         setIsLoading(false);
       }
-    };
+  };
+
+  useEffect(() => {
     fetchData();
   }, []);
+
+  // Actualización automática: los contadores y las denuncias recientes se refrescan solos
+  // (p. ej. cuando otro técnico registra una denuncia), sin recargar la página.
+  usePolling(() => fetchData(true), 5000);
 
   const getStatusVariant = (status: string) => {
     switch (status) {

@@ -3,6 +3,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { usePolling } from "@/lib/usePolling";
 import Link from "next/link";
 import {
   Card,
@@ -61,9 +62,11 @@ export default function EncargadoDashboard() {
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
 
-  const fetchTareas = async (showMainLoading = true) => {
-    if (showMainLoading) setIsLoading(true);
-    else setIsRefreshing(true);
+  const fetchTareas = async (showMainLoading = true, silent = false) => {
+    if (!silent) {
+      if (showMainLoading) setIsLoading(true);
+      else setIsRefreshing(true);
+    }
     
     try {
       // PROTECCIÓN CSRF: httpOnly cookies se envían automáticamente  
@@ -93,7 +96,7 @@ export default function EncargadoDashboard() {
     } catch (error) {
       if (error instanceof Error) {
         console.error(error.message);
-        toast.error(error.message);
+        if (!silent) toast.error(error.message);
       }
     } finally {
       setIsLoading(false);
@@ -104,6 +107,10 @@ export default function EncargadoDashboard() {
   useEffect(() => {
     fetchTareas(true);
   }, []);
+
+  // Actualización automática: cuando un técnico envía un cronograma o solicita una
+  // ampliación, aparece en este panel sin tener que recargar la página.
+  usePolling(() => fetchTareas(false, true), 5000);
 
   const getStatusVariant = (status: string) => {
     switch (status) {

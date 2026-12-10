@@ -7,6 +7,7 @@ import fontkit from "@pdf-lib/fontkit";
 import { withAuth, JwtPayload } from "@/lib/auth";
 import fs from "fs";
 import path from "path";
+import { decodeEntities } from "@/lib/htmlEntities";
 
 const getFullRoleName = (roleName: string) => {
   switch (roleName.toLowerCase()) {
@@ -310,8 +311,8 @@ async function handleGET(
     generator.drawField(
       "A:",
       `${
-        informe.destinatario_nombre
-      }\n${informe.destinatario_cargo.toUpperCase()}`,
+        decodeEntities(informe.destinatario_nombre)
+      }\n${decodeEntities(informe.destinatario_cargo).toUpperCase()}`,
       { multiline: true },
     );
 
@@ -324,7 +325,7 @@ async function handleGET(
       { multiline: true },
     );
 
-    generator.drawField("REF.:", informe.referencia);
+    generator.drawField("REF.:", decodeEntities(informe.referencia));
 
     const fechaFormateada = `Trinidad, ${new Date(
       informe.fecha_creacion,
@@ -339,14 +340,14 @@ async function handleGET(
 
     // Secciones de contenido
     const sections = [
-      { title: "I.- ANTECEDENTES.-", content: informe.antecedentes },
-      { title: "II. MARCO NORMATIVO.-", content: informe.marco_normativo },
+      { title: "I.- ANTECEDENTES.-", content: decodeEntities(informe.antecedentes) },
+      { title: "II. MARCO NORMATIVO.-", content: decodeEntities(informe.marco_normativo) },
       {
         title: "III. ANÁLISIS Y DESARROLLO DEL CASO.-",
-        content: informe.analisis_desarrollo,
+        content: decodeEntities(informe.analisis_desarrollo),
       },
-      { title: "IV. CONCLUSIONES.-", content: informe.conclusiones },
-      { title: "V. RECOMENDACIÓN.-", content: informe.recomendaciones },
+      { title: "IV. CONCLUSIONES.-", content: decodeEntities(informe.conclusiones) },
+      { title: "V. RECOMENDACIÓN.-", content: decodeEntities(informe.recomendaciones) },
     ];
 
     const contentMaxWidth =
